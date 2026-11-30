@@ -8,6 +8,7 @@ void BooleAsmTestleriniCalistir();
 void PuanTestleriniCalistir();
 void HashTestleriniCalistir();
 void HeapTestleriniCalistir();
+void StackTestleriniCalistir();
 
 int main() {
     PaketTestleriniCalistir();
@@ -17,5 +18,6 @@ int main() {
     PuanTestleriniCalistir();
     HashTestleriniCalistir();
     HeapTestleriniCalistir();
+    StackTestleriniCalistir();
     return 0;
 }

@@ -6,6 +6,7 @@
 #include "../src/paket.h"
 #include "../src/hash.h"
 #include "../src/heap.h"
+#include "../src/yigin_kuyruk.h"
 
 // Yardimci: Belirli bir kovadaki dugum sayisini sayar (guncelleme sirasinda yeni dugum eklenmedigini dogrulamak icin)
 static int KovaDugumSayisi(const HashTablosu& tablo, int indis) {
@@ -137,4 +138,53 @@ void HeapTestleriniCalistir() {
 
     printf("[BASARILI] Gorev 2.3: Max-Heap 50 talep siralama ve bos heap testleri gecti!\n");
 }
+
+void StackTestleriniCalistir() {
+    IslemYigini yigin;
+    IslemKaydi cikti;
+
+    // 1. Bos yigin kontrolu: Pop ve Tepe cokmeden false dondurmeli
+    assert(yigin.BosMu() == true);
+    assert(yigin.DoluMu() == false);
+    assert(yigin.Pop(cikti) == false);
+    assert(yigin.Tepe(cikti) == false);
+
+    // 2. Sirasiyla 3 farkli IslemKaydi (ogrenci numaralari 101, 102, 103) Push et
+    assert(yigin.Push(IslemKaydi(1, KodlaCpp(1, 5, 10, 2, 1), 101u)) == true);
+    assert(yigin.Push(IslemKaydi(2, KodlaCpp(2, 8, 20, 4, 2), 102u)) == true);
+    assert(yigin.Push(IslemKaydi(3, KodlaCpp(3, 12, 30, 6, 4), 103u)) == true);
+    assert(yigin.Boyut() == 3);
+
+    // 3. Tepe fonksiyonunun en son eklenen 103 kaydini gosterdigini ve boyutu degistirmedigini dogrula
+    assert(yigin.Tepe(cikti) == true);
+    assert(cikti.ogrNo == 103u);
+    assert(cikti.islemTuru == 3);
+    assert(yigin.Boyut() == 3);
+
+    // 4. 3 kez Pop cagirarak kayitlarin LIFO ters sirada (103 -> 102 -> 101) geldigini dogrula
+    assert(yigin.Pop(cikti) == true);
+    assert(cikti.ogrNo == 103u);
+
+    assert(yigin.Pop(cikti) == true);
+    assert(cikti.ogrNo == 102u);
+
+    assert(yigin.Pop(cikti) == true);
+    assert(cikti.ogrNo == 101u);
+
+    assert(yigin.BosMu() == true);
+    assert(yigin.Pop(cikti) == false);
+
+    // 5. Kapasite siniri testi: 64 elemani tamamen doldur, 65. elemanda false dondugunu dogrula
+    for (int i = 0; i < IslemYigini::KAPASITE; ++i) {
+        assert(yigin.Push(IslemKaydi(1, static_cast<unsigned>(i), 1000u + static_cast<unsigned>(i))) == true);
+    }
+    assert(yigin.DoluMu() == true);
+    assert(yigin.Boyut() == IslemYigini::KAPASITE);
+
+    // 65. eleman eklenmeye calisildiginda uyari yazip false dondurmeli
+    assert(yigin.Push(IslemKaydi(1, 999u, 9999u)) == false);
+
+    printf("[BASARILI] Gorev 2.4: Dizi tabanli Stack (LIFO) ve sinir testleri gecti!\n");
+}
+
 
