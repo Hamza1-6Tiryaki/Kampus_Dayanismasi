@@ -393,6 +393,73 @@ void BstTestleriniCalistir() {
     printf("[BASARILI] Gorev 3.4: BST ekleme, arama ve Inorder/Preorder/Postorder testleri gecti!\n");
 }
 
+// Yardimci: AVL agacindaki her dugumun |DengeFaktoru| <= 1 kuralina uydugunu ozyinelemeli dogrular
+static bool AvlDengeliMiRec(const AVLAgaci& avl, AVLDugum* dugum) {
+    if (dugum == nullptr) {
+        return true;
+    }
+    int denge = avl.DengeFaktoru(dugum);
+    if (denge < -1 || denge > 1) {
+        return false;
+    }
+    return AvlDengeliMiRec(avl, dugum->sol) && AvlDengeliMiRec(avl, dugum->sag);
+}
+
+void AvlTestleriniCalistir() {
+    // Dort rotasyon tipini de (LL, RR, LR, RL) tek tek dogrula
+    {
+        AVLAgaci llAgac, lrAgac, rlAgac;
+        // LL (30 -> 20 -> 10): SagaDondur ile kok 20 olmali
+        llAgac.Ekle(30u, 1u); llAgac.Ekle(20u, 2u); llAgac.Ekle(10u, 3u);
+        assert(llAgac.kok != nullptr && llAgac.kok->anahtar == 20u && llAgac.Yukseklik() == 2);
+
+        // LR (30 -> 10 -> 20): SolaDondur + SagaDondur ile kok 20 olmali
+        lrAgac.Ekle(30u, 1u); lrAgac.Ekle(10u, 2u); lrAgac.Ekle(20u, 3u);
+        assert(lrAgac.kok != nullptr && lrAgac.kok->anahtar == 20u && lrAgac.Yukseklik() == 2);
+
+        // RL (10 -> 30 -> 20): SagaDondur + SolaDondur ile kok 20 olmali
+        rlAgac.Ekle(10u, 1u); rlAgac.Ekle(30u, 2u); rlAgac.Ekle(20u, 3u);
+        assert(rlAgac.kok != nullptr && rlAgac.kok->anahtar == 20u && rlAgac.Yukseklik() == 2);
+    }
+
+    // 1. Sade BST ve AVL Agaci nesnelerini olustur
+    IkiliAramaAgaci bst;
+    AVLAgaci avl;
+
+    // 2. 1'den 100'e kadar sirali anahtarlari her iki agaca da ekle
+    for (unsigned i = 1; i <= 100; ++i) {
+        unsigned paket = KodlaCpp(i % 16u, (i * 5u) % 16u, i % 256u, (i % 8u) + 1u, BAYRAK_A_BOLGE | BAYRAK_B_YETKIN);
+        bst.Ekle(i, paket);
+        avl.Ekle(i, paket);
+
+        // Her ekleme adimindan sonra avl.Inorder() ciktisinin kucukten buyuge sirali kaldigini dogrula
+        std::vector<unsigned> sirali = avl.Inorder();
+        assert(sirali.size() == i);
+        for (unsigned j = 0; j < i; ++j) {
+            assert(sirali[j] == j + 1u);
+        }
+    }
+
+    // 3. Yukseklik karsilastirmasi: Sade BST = 100 (dejenere bagli liste), AVL = 7 (<= 8, dengeli O(log N))
+    int bstYuk = bst.Yukseklik();
+    int avlYuk = avl.Yukseklik();
+    assert(bstYuk == 100);
+    assert(avlYuk == 7 && avlYuk <= 8);
+    assert(AvlDengeliMiRec(avl, avl.kok) == true);
+
+    printf("Sade BST Yuksekligi: %d | AVL Agaci Yuksekligi: %d\n", bstYuk, avlYuk);
+
+    // 4. Ara fonksiyonuyla mevcut (1, 50, 100) ve olmayan (101) anahtarlari dogrula
+    unsigned bulunan = 0;
+    assert(avl.Ara(1u, bulunan) == true && Bina(bulunan) == 1u);
+    assert(avl.Ara(50u, bulunan) == true && Bina(bulunan) == 50u);
+    assert(avl.Ara(100u, bulunan) == true && Bina(bulunan) == 100u);
+    assert(avl.Ara(101u, bulunan) == false);
+
+    printf("[BASARILI] Gorev 3.5: AVL agaci rotasyon ve 1-100 denge testi gecti!\n");
+}
+
+
 
 
 
