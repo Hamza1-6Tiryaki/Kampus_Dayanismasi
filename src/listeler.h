@@ -230,3 +230,90 @@ public:
     }
 };
 
+// Dairesel bagli liste dugumu (Donusumlu gonullu nobet sirasi icin)
+struct NobetDugum {
+    unsigned gonulluId;
+    unsigned paket;
+    NobetDugum* sonraki;
+
+    NobetDugum(unsigned id = 0, unsigned p = 0, NobetDugum* s = nullptr)
+        : gonulluId(id), paket(p), sonraki(s) {}
+};
+
+// Gonullu nobet rotasyonunu yoneten Dairesel Bagli Liste (Circular Linked List) sinifi
+class DaireselListe {
+public:
+    NobetDugum* bas = nullptr;
+    NobetDugum* son = nullptr;
+    NobetDugum* aktif = nullptr;
+
+    DaireselListe() = default;
+
+    // Yuzeysel kopyalamayi (double-free riskini) engelle
+    DaireselListe(const DaireselListe&) = delete;
+    DaireselListe& operator=(const DaireselListe&) = delete;
+
+    // Listenin bos olup olmadigini dondurur — O(1)
+    bool BosMu() const {
+        return bas == nullptr;
+    }
+
+    // Halkanin sonuna yeni gonullu ekler ve dairesel baglantiyi (son->sonraki = bas) korur — O(1)
+    void Ekle(unsigned gonulluId, unsigned paket) {
+        NobetDugum* yeni = new NobetDugum(gonulluId, paket, nullptr);
+        if (bas == nullptr) {
+            yeni->sonraki = yeni;
+            bas = son = aktif = yeni;
+        } else {
+            son->sonraki = yeni;
+            yeni->sonraki = bas;
+            son = yeni;
+        }
+    }
+
+    // Aktif nobetciyi ciktiya yazar ve aktif isaretcisini halkada bir sonraki gonulluye ilerletir — O(1)
+    bool SiradakiNobetci(unsigned& gonulluId) {
+        if (aktif == nullptr) {
+            return false;
+        }
+        gonulluId = aktif->gonulluId;
+        aktif = aktif->sonraki;
+        return true;
+    }
+
+    // do-while dongusuyle basa donene kadar halkadaki toplam dugum sayisini sayar — O(N)
+    int ElemanSayisi() const {
+        if (bas == nullptr) {
+            return 0;
+        }
+
+        int sayac = 0;
+        const NobetDugum* gecici = bas;
+        do {
+            ++sayac;
+            gecici = gecici->sonraki;
+        } while (gecici != bas);
+
+        return sayac;
+    }
+
+    // Yikici (Destructor): son->sonraki = nullptr ile halkayi kirip tum dugumleri guvenle siler — O(N)
+    ~DaireselListe() {
+        if (bas == nullptr) {
+            return;
+        }
+
+        son->sonraki = nullptr; // Sonsuz donguyu onlemek icin dairesel halkayi kir
+        NobetDugum* simdiki = bas;
+        while (simdiki != nullptr) {
+            NobetDugum* silinecek = simdiki;
+            simdiki = simdiki->sonraki;
+            delete silinecek;
+        }
+        bas = nullptr;
+        son = nullptr;
+        aktif = nullptr;
+    }
+};
+
+

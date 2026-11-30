@@ -322,6 +322,38 @@ void CiftYonluListeTestleriniCalistir() {
     printf("[BASARILI] Gorev 3.2: Cift yonlu bagli liste ileri-geri gezinti ve silme testleri gecti!\n");
 }
 
+void DaireselListeTestleriniCalistir() {
+    DaireselListe halka;
+    unsigned nobetci = 0;
+
+    // 1. Bos listede SiradakiNobetci ve ElemanSayisi cokmeden dogru donmeli
+    assert(halka.BosMu() == true);
+    assert(halka.ElemanSayisi() == 0);
+    assert(halka.SiradakiNobetci(nobetci) == false);
+
+    // 2. Sirasiyla 3 gonullu ekle (1, 2, 3)
+    halka.Ekle(1u, KodlaCpp(1, 0, 10, 4, BAYRAK_A_BOLGE | BAYRAK_B_YETKIN));
+    assert(halka.ElemanSayisi() == 1);
+    assert(halka.bas->sonraki == halka.bas); // Tek dugumde kendine isaret kontrolu
+
+    halka.Ekle(2u, KodlaCpp(2, 0, 20, 6, BAYRAK_B_YETKIN | BAYRAK_C_BOS_SAAT));
+    halka.Ekle(3u, KodlaCpp(3, 0, 30, 8, BAYRAK_A_BOLGE | BAYRAK_UST_DONEM));
+
+    // 3. ElemanSayisi() == 3 ve dairesel halka baglantisi kontrolu
+    assert(halka.ElemanSayisi() == 3);
+    assert(halka.son != nullptr && halka.son->sonraki == halka.bas);
+
+    // 4. 7 kez art arda SiradakiNobetci cagir; donen siranin {1, 2, 3, 1, 2, 3, 1} oldugunu dogrula
+    const unsigned beklenenSira[7] = { 1u, 2u, 3u, 1u, 2u, 3u, 1u };
+    for (int i = 0; i < 7; ++i) {
+        assert(halka.SiradakiNobetci(nobetci) == true);
+        assert(nobetci == beklenenSira[i]);
+    }
+
+    printf("[BASARILI] Gorev 3.3: Dairesel bagli liste (1,2,3,1,2,3,1 nobet sirasi) testi gecti!\n");
+}
+
+
 
 
 
