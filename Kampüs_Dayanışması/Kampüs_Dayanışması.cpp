@@ -10,6 +10,7 @@ void HashTestleriniCalistir();
 void HeapTestleriniCalistir();
 void StackTestleriniCalistir();
 void QueueTestleriniCalistir();
+void TekYonluListeTestleriniCalistir();
 
 int main() {
     PaketTestleriniCalistir();
@@ -21,5 +22,6 @@ int main() {
     HeapTestleriniCalistir();
     StackTestleriniCalistir();
     QueueTestleriniCalistir();
+    TekYonluListeTestleriniCalistir();
     return 0;
 }

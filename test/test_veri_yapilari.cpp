@@ -7,6 +7,7 @@
 #include "../src/hash.h"
 #include "../src/heap.h"
 #include "../src/yigin_kuyruk.h"
+#include "../src/listeler.h"
 
 // Yardimci: Belirli bir kovadaki dugum sayisini sayar (guncelleme sirasinda yeni dugum eklenmedigini dogrulamak icin)
 static int KovaDugumSayisi(const HashTablosu& tablo, int indis) {
@@ -225,6 +226,63 @@ void QueueTestleriniCalistir() {
 
     printf("[BASARILI] Gorev 2.5: Dairesel Queue (FIFO) ve bas-son sarma testleri gecti!\n");
 }
+
+void TekYonluListeTestleriniCalistir() {
+    TekYonluListe liste;
+    unsigned bulunanPaket = 0;
+
+    // 1. Bos listede Sil(99) ve Ara(99) cokmeden false dondurmeli
+    assert(liste.BosMu() == true);
+    assert(liste.Sil(99u) == false);
+    assert(liste.Ara(99u, bulunanPaket) == false);
+
+    // 2. EkleSona ve EkleBasa birlikte kullanilarak 10 -> 20 -> 30 -> 40 -> 50 sirasinda 5 dugum olustur
+    unsigned p10 = KodlaCpp(1, 5, 10, 1, BAYRAK_A_BOLGE);
+    unsigned p20 = KodlaCpp(2, 7, 20, 2, BAYRAK_B_YETKIN);
+    unsigned p30 = KodlaCpp(3, 9, 30, 3, BAYRAK_C_BOS_SAAT);
+    unsigned p40 = KodlaCpp(4, 11, 40, 4, BAYRAK_UST_DONEM);
+    unsigned p50 = KodlaCpp(5, 13, 50, 5, BAYRAK_REFAKAT);
+
+    liste.EkleSona(30u, p30); // [30]
+    liste.EkleBasa(20u, p20); // [20 -> 30]
+    liste.EkleBasa(10u, p10); // [10 -> 20 -> 30]
+    liste.EkleSona(40u, p40); // [10 -> 20 -> 30 -> 40]
+    liste.EkleSona(50u, p50); // [10 -> 20 -> 30 -> 40 -> 50]
+    assert(liste.Boyut() == 5);
+
+    printf("\n[Tek Yonlu Liste - Baslangic (5 dugum: 10, 20, 30, 40, 50)]\n");
+    liste.Yazdir();
+
+    // 3. Bastaki dugumu (10) sil ve yazdir
+    assert(liste.Sil(10u) == true);
+    printf("[Bastaki dugum (10) silindikten sonra]\n");
+    liste.Yazdir();
+
+    // Ortadaki dugumu (30) sil ve yazdir
+    assert(liste.Sil(30u) == true);
+    printf("[Ortadaki dugum (30) silindikten sonra]\n");
+    liste.Yazdir();
+
+    // Sondaki dugumu (50) sil ve yazdir
+    assert(liste.Sil(50u) == true);
+    printf("[Sondaki dugum (50) silindikten sonra]\n");
+    liste.Yazdir();
+
+    // Olmayan bir kimligi silmeye calismak false dondurmeli
+    assert(liste.Sil(999u) == false);
+    assert(liste.Boyut() == 2);
+
+    // 4. Kalan elemanlarin (20 ve 40) Ara ile bulundugunu, silinenlerin (10, 30, 50) bulunamadigini dogrula
+    assert(liste.Ara(20u, bulunanPaket) == true && bulunanPaket == p20);
+    assert(liste.Ara(40u, bulunanPaket) == true && bulunanPaket == p40);
+
+    assert(liste.Ara(10u, bulunanPaket) == false);
+    assert(liste.Ara(30u, bulunanPaket) == false);
+    assert(liste.Ara(50u, bulunanPaket) == false);
+
+    printf("[BASARILI] Gorev 3.1: Tek yonlu bagli liste bas-orta-son silme testleri gecti!\n");
+}
+
 
 
 
