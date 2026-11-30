@@ -283,6 +283,46 @@ void TekYonluListeTestleriniCalistir() {
     printf("[BASARILI] Gorev 3.1: Tek yonlu bagli liste bas-orta-son silme testleri gecti!\n");
 }
 
+void CiftYonluListeTestleriniCalistir() {
+    CiftYonluListe liste;
+
+    // Bos liste guvenlik kontrolu
+    assert(liste.BosMu() == true);
+    assert(liste.Sil(999u) == false);
+    assert(liste.IleriGez().empty());
+    assert(liste.GeriGez().empty());
+
+    // 1. 5 kayit ekle (kimlikler: 100, 200, 300, 400, 500)
+    liste.EkleSona(100u, KodlaCpp(1, 5, 10, 2, 1));
+    liste.EkleSona(200u, KodlaCpp(2, 6, 20, 3, 2));
+    liste.EkleSona(300u, KodlaCpp(3, 7, 30, 4, 4));
+    liste.EkleSona(400u, KodlaCpp(4, 8, 40, 5, 8));
+    liste.EkleSona(500u, KodlaCpp(5, 9, 50, 6, 16));
+
+    // 2. IleriGez ve GeriGez ciktilarinin birbirinin tam tersi oldugunu dogrula
+    assert((liste.IleriGez() == std::vector<unsigned>{100u, 200u, 300u, 400u, 500u}));
+    assert((liste.GeriGez() == std::vector<unsigned>{500u, 400u, 300u, 200u, 100u}));
+
+    // 3. Ortadaki kaydi (300) sil; iki yonlu baglantilarin da bozulmadigini dogrula
+    assert(liste.Sil(300u) == true);
+    assert((liste.IleriGez() == std::vector<unsigned>{100u, 200u, 400u, 500u}));
+    assert((liste.GeriGez() == std::vector<unsigned>{500u, 400u, 200u, 100u}));
+
+    // 4. Bastaki (100) ve sondaki (500) kayitlari da silip kalan iki yonlu baglantilari dogrula
+    assert(liste.Sil(100u) == true);
+    assert(liste.Sil(500u) == true);
+    assert((liste.IleriGez() == std::vector<unsigned>{200u, 400u}));
+    assert((liste.GeriGez() == std::vector<unsigned>{400u, 200u}));
+    assert(liste.bas != nullptr && liste.bas->onceki == nullptr);
+    assert(liste.son != nullptr && liste.son->sonraki == nullptr);
+
+    // Olmayan kayit silme denemesi false dondurmeli
+    assert(liste.Sil(300u) == false);
+
+    printf("[BASARILI] Gorev 3.2: Cift yonlu bagli liste ileri-geri gezinti ve silme testleri gecti!\n");
+}
+
+
 
 
 

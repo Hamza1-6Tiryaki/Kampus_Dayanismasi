@@ -2,6 +2,7 @@
 // Amac: Tek yonlu, cift yonlu ve dairesel bagli liste yapilari
 
 #include <cstdio>
+#include <vector>
 #include "paket.h"
 
 // Tek yonlu bagli liste dugumu (Aktif destek ilanlari icin)
@@ -125,3 +126,107 @@ public:
         bas = nullptr;
     }
 };
+
+// Cift yonlu bagli liste dugumu (Gecmis eslesme / islem tarihcesi icin)
+struct CiftDugum {
+    unsigned kayitId;
+    unsigned paket;
+    CiftDugum* onceki;
+    CiftDugum* sonraki;
+
+    CiftDugum(unsigned id = 0, unsigned p = 0, CiftDugum* o = nullptr, CiftDugum* s = nullptr)
+        : kayitId(id), paket(p), onceki(o), sonraki(s) {}
+};
+
+// Ileri ve geri gezinmeyi destekleyen Cift Yonlu Bagli Liste (Doubly Linked List) sinifi
+class CiftYonluListe {
+public:
+    CiftDugum* bas = nullptr;
+    CiftDugum* son = nullptr;
+
+    CiftYonluListe() = default;
+
+    // Yuzeysel kopyalamayi (double-free riskini) engelle
+    CiftYonluListe(const CiftYonluListe&) = delete;
+    CiftYonluListe& operator=(const CiftYonluListe&) = delete;
+
+    // Listenin bos olup olmadigini dondurur — O(1)
+    bool BosMu() const {
+        return bas == nullptr;
+    }
+
+    // Listenin sonuna yeni dugum ekler; bos ve dolu durumlarda tum (bas, son, onceki, sonraki) baglantilarini kurar — O(1)
+    void EkleSona(unsigned kayitId, unsigned paket) {
+        CiftDugum* yeni = new CiftDugum(kayitId, paket, son, nullptr);
+        if (bas == nullptr) {
+            bas = yeni;
+            son = yeni;
+        } else {
+            son->sonraki = yeni;
+            son = yeni;
+        }
+    }
+
+    // Verilen kayitId'ye sahip dugumu listeden koparip delete ile siler — O(N)
+    // Bos liste, tek dugum, bas, orta, son dugum ve olmayan kayit durumlarinin tamamini yonetir.
+    bool Sil(unsigned kayitId) {
+        CiftDugum* simdiki = bas;
+        while (simdiki != nullptr) {
+            if (simdiki->kayitId == kayitId) {
+                if (simdiki->onceki != nullptr) {
+                    simdiki->onceki->sonraki = simdiki->sonraki;
+                } else {
+                    // Silinen dugum bastaydi
+                    bas = simdiki->sonraki;
+                }
+
+                if (simdiki->sonraki != nullptr) {
+                    simdiki->sonraki->onceki = simdiki->onceki;
+                } else {
+                    // Silinen dugum sondaydi
+                    son = simdiki->onceki;
+                }
+
+                delete simdiki;
+                return true;
+            }
+            simdiki = simdiki->sonraki;
+        }
+        return false;
+    }
+
+    // bas'tan baslayip sonraki isaretcileriyle son'a kadar giderek kayitId listesini dondurur — O(N)
+    std::vector<unsigned> IleriGez() const {
+        std::vector<unsigned> sonuc;
+        const CiftDugum* gecici = bas;
+        while (gecici != nullptr) {
+            sonuc.push_back(gecici->kayitId);
+            gecici = gecici->sonraki;
+        }
+        return sonuc;
+    }
+
+    // son'dan baslayip onceki isaretcileriyle bas'a kadar giderek kayitId listesini dondurur — O(N)
+    std::vector<unsigned> GeriGez() const {
+        std::vector<unsigned> sonuc;
+        const CiftDugum* gecici = son;
+        while (gecici != nullptr) {
+            sonuc.push_back(gecici->kayitId);
+            gecici = gecici->onceki;
+        }
+        return sonuc;
+    }
+
+    // Yikici (Destructor): Tum dugumleri delete ile bellekten serbest birakir — O(N)
+    ~CiftYonluListe() {
+        CiftDugum* simdiki = bas;
+        while (simdiki != nullptr) {
+            CiftDugum* silinecek = simdiki;
+            simdiki = simdiki->sonraki;
+            delete silinecek;
+        }
+        bas = nullptr;
+        son = nullptr;
+    }
+};
+
