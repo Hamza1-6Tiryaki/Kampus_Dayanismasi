@@ -9,6 +9,7 @@ void PuanTestleriniCalistir();
 void HashTestleriniCalistir();
 void HeapTestleriniCalistir();
 void StackTestleriniCalistir();
+void QueueTestleriniCalistir();
 
 int main() {
     PaketTestleriniCalistir();
@@ -19,5 +20,6 @@ int main() {
     HashTestleriniCalistir();
     HeapTestleriniCalistir();
     StackTestleriniCalistir();
+    QueueTestleriniCalistir();
     return 0;
 }

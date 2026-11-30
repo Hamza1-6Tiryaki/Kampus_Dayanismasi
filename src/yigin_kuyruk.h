@@ -68,3 +68,64 @@ public:
         return true;
     }
 };
+
+// Sabit/Sablon kapasiteli Dairesel Kuyruk (Circular Queue - FIFO)
+// Varsayilan KAPASITE = 32; birim testlerde DaireselKuyruk<4> ile wrap-around kolayca sinanabilir.
+template <int KAPASITE = 32>
+class DaireselKuyruk {
+private:
+    unsigned veri[KAPASITE] = {};
+    int bas = 0;
+    int son = 0;
+    int adet = 0;
+
+public:
+    DaireselKuyruk() = default;
+
+    // Kuyrugun bos olup olmadigini dondurur — O(1)
+    bool BosMu() const {
+        return adet == 0;
+    }
+
+    // Kuyrugun tamamen dolup dolmadigini dondurur — O(1)
+    bool DoluMu() const {
+        return adet == KAPASITE;
+    }
+
+    // Kuyruktaki mevcut eleman sayisini dondurur — O(1)
+    int Boyut() const {
+        return adet;
+    }
+
+    // Kuyrugun sonuna eleman ekler (moduler aritmetik ile dairesel ilerler) — O(1)
+    bool Ekle(unsigned x) {
+        if (DoluMu()) {
+            return false;
+        }
+        veri[son] = x;
+        son = (son + 1) % KAPASITE;
+        ++adet;
+        return true;
+    }
+
+    // Kuyrugun basindan eleman cikarir (moduler aritmetik ile dairesel ilerler) — O(1)
+    bool Cikar(unsigned& x) {
+        if (BosMu()) {
+            return false;
+        }
+        x = veri[bas];
+        bas = (bas + 1) % KAPASITE;
+        --adet;
+        return true;
+    }
+
+    // Kuyrugun basindaki elemani silmeden kopyalar — O(1)
+    bool On(unsigned& x) const {
+        if (BosMu()) {
+            return false;
+        }
+        x = veri[bas];
+        return true;
+    }
+};
+

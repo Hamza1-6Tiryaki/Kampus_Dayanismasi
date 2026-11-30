@@ -187,4 +187,44 @@ void StackTestleriniCalistir() {
     printf("[BASARILI] Gorev 2.4: Dizi tabanli Stack (LIFO) ve sinir testleri gecti!\n");
 }
 
+void QueueTestleriniCalistir() {
+    DaireselKuyruk<4> q;
+    unsigned cikan = 0;
+
+    // Baslangicta bos olmali
+    assert(q.BosMu() == true);
+    assert(q.DoluMu() == false);
+
+    // 1. Sirasiyla 10, 20, 30, 40 ekle; 5. eleman (50) dolu oldugu icin false donmeli
+    assert(q.Ekle(10u) == true);
+    assert(q.Ekle(20u) == true);
+    assert(q.Ekle(30u) == true);
+    assert(q.Ekle(40u) == true);
+    assert(q.DoluMu() == true);
+    assert(q.Ekle(50u) == false);
+
+    // 2. 2 eleman cikar (10 ve 20 cikmali; bas indeksi 2'ye ilerler)
+    assert(q.Cikar(cikan) == true && cikan == 10u);
+    assert(q.Cikar(cikan) == true && cikan == 20u);
+    assert(q.Boyut() == 2);
+
+    // 3. Simdi 50 ve 60 ekle (son indeksi mod 4 ile dizinin 0. ve 1. gozune dairesel sarar)
+    assert(q.Ekle(50u) == true);
+    assert(q.Ekle(60u) == true);
+    assert(q.DoluMu() == true);
+
+    // 4. Tum elemanlari tek tek cikar; siranin bozulmadan 30, 40, 50, 60 (FIFO) geldigini dogrula
+    assert(q.Cikar(cikan) == true && cikan == 30u);
+    assert(q.Cikar(cikan) == true && cikan == 40u);
+    assert(q.Cikar(cikan) == true && cikan == 50u);
+    assert(q.Cikar(cikan) == true && cikan == 60u);
+
+    // 5. Bos kuyruktan tekrar Cikar cagrildiginda cokmemeli ve false dondurmeli
+    assert(q.BosMu() == true);
+    assert(q.Cikar(cikan) == false);
+
+    printf("[BASARILI] Gorev 2.5: Dairesel Queue (FIFO) ve bas-son sarma testleri gecti!\n");
+}
+
+
 
