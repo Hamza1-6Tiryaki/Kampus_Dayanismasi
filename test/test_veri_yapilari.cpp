@@ -8,6 +8,7 @@
 #include "../src/heap.h"
 #include "../src/yigin_kuyruk.h"
 #include "../src/listeler.h"
+#include "../src/agac.h"
 
 // Yardimci: Belirli bir kovadaki dugum sayisini sayar (guncelleme sirasinda yeni dugum eklenmedigini dogrulamak icin)
 static int KovaDugumSayisi(const HashTablosu& tablo, int indis) {
@@ -352,6 +353,46 @@ void DaireselListeTestleriniCalistir() {
 
     printf("[BASARILI] Gorev 3.3: Dairesel bagli liste (1,2,3,1,2,3,1 nobet sirasi) testi gecti!\n");
 }
+
+void BstTestleriniCalistir() {
+    IkiliAramaAgaci bst;
+    unsigned bulunanPaket = 0;
+
+    // Bos agac guvenlik kontrolu
+    assert(bst.BosMu() == true);
+    assert(bst.Yukseklik() == 0);
+    assert(bst.Ara(50u, bulunanPaket) == false);
+
+    // 1. Rehberdeki ornek sirayla 50, 30, 70, 20, 40, 60, 80 anahtarlarini ekle
+    const unsigned anahtarlar[7] = { 50u, 30u, 70u, 20u, 40u, 60u, 80u };
+    for (int i = 0; i < 7; ++i) {
+        unsigned k = anahtarlar[i];
+        unsigned p = KodlaCpp(static_cast<unsigned>(i + 1), 8u, k, 3u, BAYRAK_B_YETKIN);
+        bst.Ekle(k, p);
+    }
+
+    // 2. Uc dolasma (Inorder, Preorder, Postorder) ciktilarini dogrula
+    assert((bst.Inorder() == std::vector<unsigned>{20u, 30u, 40u, 50u, 60u, 70u, 80u}));
+    assert((bst.Preorder() == std::vector<unsigned>{50u, 30u, 20u, 40u, 70u, 60u, 80u}));
+    assert((bst.Postorder() == std::vector<unsigned>{20u, 40u, 30u, 60u, 80u, 70u, 50u}));
+
+    // 3. Yukseklik, AralikSay ve Ara testlerini dogrula
+    assert(bst.Yukseklik() == 3);
+    assert(bst.AralikSay(30u, 70u) == 5); // {30, 40, 50, 60, 70}
+
+    assert(bst.Ara(40u, bulunanPaket) == true);
+    assert(Bina(bulunanPaket) == 40u);
+    assert(bst.Ara(999u, bulunanPaket) == false);
+
+    // Ayni anahtarla Ekle cagrildiginda paket guncellenmeli ve yukseklik degismemeli
+    unsigned guncelPaket = KodlaCpp(9u, 15u, 40u, 7u, BAYRAK_REFAKAT);
+    bst.Ekle(40u, guncelPaket);
+    assert(bst.Yukseklik() == 3);
+    assert(bst.Ara(40u, bulunanPaket) == true && bulunanPaket == guncelPaket);
+
+    printf("[BASARILI] Gorev 3.4: BST ekleme, arama ve Inorder/Preorder/Postorder testleri gecti!\n");
+}
+
 
 
 

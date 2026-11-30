@@ -13,6 +13,7 @@ void QueueTestleriniCalistir();
 void TekYonluListeTestleriniCalistir();
 void CiftYonluListeTestleriniCalistir();
 void DaireselListeTestleriniCalistir();
+void BstTestleriniCalistir();
 
 int main() {
     PaketTestleriniCalistir();
@@ -27,5 +28,6 @@ int main() {
     TekYonluListeTestleriniCalistir();
     CiftYonluListeTestleriniCalistir();
     DaireselListeTestleriniCalistir();
+    BstTestleriniCalistir();
     return 0;
 }
