@@ -5,10 +5,13 @@ void PaketTestleriniCalistir();
 void AsmKarsilastirmaTesti();
 void BooleTestleriniCalistir();
 void BooleAsmTestleriniCalistir();
+void PuanTestleriniCalistir();
+
 int main() {
     PaketTestleriniCalistir();
     AsmKarsilastirmaTesti();
     BooleTestleriniCalistir();
     BooleAsmTestleriniCalistir();
+    PuanTestleriniCalistir();
     return 0;
 }

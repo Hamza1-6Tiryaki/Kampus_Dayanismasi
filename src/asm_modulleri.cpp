@@ -133,3 +133,69 @@ int EslesmeUygunMu_ASM(unsigned int paket) {
     return sonuc;
 }
 
+// 7. Oncelik Puani Hesaplayici (x86 Assembly Surumu)
+// Formul: puan = aciliyet * 10 + beklemeGunu + (refakat ? 30 : 0) - |binaTalep - binaDestekci|
+// Sonuc < 0 ise alt sinir korumasi ile 0 dondurulur.
+int OncelikPuani_ASM(unsigned talepPaketi, unsigned destekciPaketi, int beklemeGunu) {
+    int puan = 0;
+    _asm {
+        // 1. Adim: Talepten Aciliyet (Bit 27..24) alanini coz ve 10 ile carp
+        MOV  EAX, talepPaketi       // Talep paketini EAX yazmacina yukle
+        SHR  EAX, 24                // Bit 27-24 arasindaki aciliyet alanini en alt 4 bite kaydir
+        AND  EAX, 0x0F              // Ustteki kategori bitlerini maskele: EAX = aciliyet (0-15)
+        IMUL EAX, EAX, 10           // Isaretli carpma: EAX = aciliyet * 10
+
+        // 2. Adim: Bekleme gunu sayisini puana ekle
+        ADD  EAX, beklemeGunu       // EAX = aciliyet * 10 + beklemeGunu
+
+        // 3. Adim: Engelsiz refakat bayragini (Bit 6 = 64 = 0x40) kontrol et
+        MOV  ECX, talepPaketi       // Bayrak kontrolu icin talep paketini ECX yazmacina al
+        TEST ECX, 0x40              // Bit 6 (BAYRAK_REFAKAT = 64) 1 mi diye bit testi yap (ZF guncellenir)
+        JZ   REFAKAT_YOK            // ZF=1 (refakat bayragi 0) ise +30 eklemeden REFAKAT_YOK etiketine atla
+        ADD  EAX, 30                // Engelsiz refakat gerekli ise (ZF=0) puana +30 ekle
+    REFAKAT_YOK:
+
+        // 4. Adim: Bina farkini SUB ile bul, negatifse NEG (2'ye tumleyen) ile mutlak degere cevir
+        MOV  ECX, talepPaketi       // Talep paketini ECX yazmacina yukle
+        SHR  ECX, 16                // Talep bina kodunu (Bit 23-16) en alt bayta kaydir
+        AND  ECX, 0xFF              // ECX = binaTalep (0-255)
+
+        MOV  EDX, destekciPaketi    // Destekci paketini EDX yazmacina yukle
+        SHR  EDX, 16                // Destekci bina kodunu (Bit 23-16) en alt bayta kaydir
+        AND  EDX, 0xFF              // EDX = binaDestekci (0-255)
+
+        SUB  ECX, EDX               // Bina farkini bul: ECX = binaTalep - binaDestekci (Sign Flag SF guncellenir)
+        JNS  FARK_POZITIF           // SF=0 (sonuc >= 0) ise sayi zaten pozitiftir, FARK_POZITIF'e atla
+        NEG  ECX                    // SF=1 (sonuc < 0) ise 2'ye tumleyen alarak isareti ters cevir: ECX = |fark|
+    FARK_POZITIF:
+
+        // 5. Adim: Bina mesafe cezasini puandan cikar ve negatif alt sinir (< 0 -> 0) kontrolu yap
+        SUB  EAX, ECX               // EAX = toplamPuan - |binaTalep - binaDestekci| (SF guncellenir)
+        JNS  PUAN_POZITIF           // SF=0 (puan >= 0) ise gecerli puani koru, PUAN_POZITIF'e atla
+        XOR  EAX, EAX               // SF=1 (puan < 0) ise alt sinir korumasi olarak EAX yazmacini 0 yap
+    PUAN_POZITIF:
+
+        MOV  puan, EAX              // Hesaplanan nihai oncelik puanini C++ degiskenine aktar
+    }
+    return puan;
+}
+
+// 8. Bonus: 32-bit Yazmaclarla 64-bit Tam Sayi Toplama (ADD + ADC Carry Zinciri)
+// 1. Sayi = (ust1 : alt1), 2. Sayi = (ust2 : alt2) -> Sonuc = EDX:EAX (64-bit unsigned long long)
+unsigned long long Topla64_ASM(unsigned alt1, unsigned ust1, unsigned alt2, unsigned ust2) {
+    unsigned long long sonuc = 0;
+    _asm {
+        MOV EAX, alt1               // 1. sayinin alt 32 bitini EAX yazmacina yukle
+        MOV EDX, ust1               // 1. sayinin ust 32 bitini EDX yazmacina yukle
+
+        ADD EAX, alt2               // Alt 32 bitleri topla: EAX = alt1 + alt2 (32-bit tasma olursa Carry Flag CF=1 olur)
+        ADC EDX, ust2               // Ust 32 bitleri elde (CF) ile birlikte topla: EDX = ust1 + ust2 + CF
+
+        LEA ECX, sonuc              // 64-bit C++ degiskeninin bellek baslangic adresini ECX'e al (Little-Endian)
+        MOV [ECX], EAX              // Alt 32 biti dusuk adrese (sonuc'un ilk 4 baytina) yaz
+        MOV [ECX + 4], EDX          // Ust 32 biti yuksek adrese (sonuc'un son 4 baytina) yaz
+    }
+    return sonuc;
+}
+
+

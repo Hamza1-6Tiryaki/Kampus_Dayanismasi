@@ -1,6 +1,8 @@
 #pragma once
 // Amac: 32-bit veri paketi kodlama, cozme ve bayrak sabitleri
 
+#include <cstdlib>
+
 // Bayrak bayti (Bit 7 - Bit 0) bit maskesi sabitleri
 const unsigned BAYRAK_A_BOLGE = 1u << 0; // Bit 0 (1)  : Ayni fakulte/bolge
 const unsigned BAYRAK_B_YETKIN = 1u << 1; // Bit 1 (2)  : Ders/materyal yetkinligi
@@ -40,6 +42,19 @@ inline bool FCpp(bool A, bool B, bool C, bool D) {
     return B && (A || (C && !D));
 }
 
+// Oncelik Puani Hesaplayici (C++ Referans Surumu)
+// Formul: puan = aciliyet * 10 + beklemeGunu + (refakat ? 30 : 0) - abs(binaTalep - binaDestekci)
+// Alt sinir korumasi: puan < 0 ise 0 dondurulur.
+inline int OncelikPuaniCpp(unsigned talepPaketi, unsigned destekciPaketi, int beklemeGunu) {
+    int aciliyet = static_cast<int>(Aciliyet(talepPaketi));
+    int binaTalep = static_cast<int>(Bina(talepPaketi));
+    bool refakat = (Bayrak(talepPaketi) & BAYRAK_REFAKAT) != 0;
+    int binaDestekci = static_cast<int>(Bina(destekciPaketi));
+
+    int puan = aciliyet * 10 + beklemeGunu + (refakat ? 30 : 0) - std::abs(binaTalep - binaDestekci);
+    return (puan < 0) ? 0 : puan;
+}
+
 // x86 Assembly (src/asm_modulleri.cpp) Paket Kodlayici ve Cozucu Prototipleri
 unsigned KampusVeriKodla_ASM(unsigned kat, unsigned acil, unsigned bina, unsigned donem, unsigned bayrak);
 unsigned Kategori_ASM(unsigned p);
@@ -48,4 +63,7 @@ unsigned Bina_ASM(unsigned p);
 unsigned Donem_ASM(unsigned p);
 unsigned Bayrak_ASM(unsigned p);
 int EslesmeUygunMu_ASM(unsigned int paket);
+int OncelikPuani_ASM(unsigned talepPaketi, unsigned destekciPaketi, int beklemeGunu);
+unsigned long long Topla64_ASM(unsigned alt1, unsigned ust1, unsigned alt2, unsigned ust2);
+
 

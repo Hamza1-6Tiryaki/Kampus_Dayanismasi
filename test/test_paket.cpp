@@ -75,3 +75,40 @@ void AsmKarsilastirmaTesti() {
 
     printf("[BASARILI] Gorev 1.2: %u kombinasyon icin C++ ve x86 ASM kodlayici/cozucu birebir eslesti!\n", toplamTest);
 }
+
+void PuanTestleriniCalistir() {
+    // Test 1: aciliyet=12, bekleme=3, refakat=yok, binaTalep=45, binaDestekci=40 -> 12*10 + 3 + 0 - |45-40| = 118
+    unsigned talep1 = KodlaCpp(2, 12, 45, 4, BAYRAK_A_BOLGE | BAYRAK_B_YETKIN);
+    unsigned destekci1 = KodlaCpp(2, 0, 40, 6, BAYRAK_A_BOLGE | BAYRAK_B_YETKIN);
+    int p1Cpp = OncelikPuaniCpp(talep1, destekci1, 3);
+    int p1Asm = OncelikPuani_ASM(talep1, destekci1, 3);
+    assert(p1Cpp == 118);
+    assert(p1Cpp == p1Asm);
+
+    // Test 2: Binalar ters sirada (40 ve 45) -> 40 - 45 = -5, NEG ile +5 -> sonuc yine 118 olmali
+    unsigned talep2 = KodlaCpp(2, 12, 40, 4, BAYRAK_A_BOLGE | BAYRAK_B_YETKIN);
+    unsigned destekci2 = KodlaCpp(2, 0, 45, 6, BAYRAK_A_BOLGE | BAYRAK_B_YETKIN);
+    int p2Cpp = OncelikPuaniCpp(talep2, destekci2, 3);
+    int p2Asm = OncelikPuani_ASM(talep2, destekci2, 3);
+    assert(p2Cpp == 118);
+    assert(p2Cpp == p2Asm);
+
+    // Test 3: Cok uzak binalar (aciliyet=1, bekleme=0, refakat=yok, binaTalep=250, binaDestekci=10) -> 10 - 240 = -230 -> 0'a kirpilmali
+    unsigned talep3 = KodlaCpp(1, 1, 250, 2, 0);
+    unsigned destekci3 = KodlaCpp(1, 0, 10, 4, 0);
+    int p3Cpp = OncelikPuaniCpp(talep3, destekci3, 0);
+    int p3Asm = OncelikPuani_ASM(talep3, destekci3, 0);
+    assert(p3Cpp == 0);
+    assert(p3Cpp == p3Asm);
+
+    // Ek Kontrol: Engelsiz refakat (BAYRAK_REFAKAT) aktifken +30 bonus (118 + 30 = 148)
+    unsigned talepRefakat = KodlaCpp(2, 12, 45, 4, BAYRAK_REFAKAT);
+    assert(OncelikPuaniCpp(talepRefakat, destekci1, 3) == 148);
+    assert(OncelikPuaniCpp(talepRefakat, destekci1, 3) == OncelikPuani_ASM(talepRefakat, destekci1, 3));
+
+    // Bonus Test: 64-bit ADD + ADC elde (Carry Flag) aktarimi testi (0x1FFFFFFFF + 1 = 0x200000000)
+    assert(Topla64_ASM(0xFFFFFFFFu, 1u, 1u, 0u) == 0x200000000ULL);
+
+    printf("[BASARILI] Oncelik puani (C++ == ASM) ve 64-bit ADD/ADC testleri gecti!\n");
+}
+
