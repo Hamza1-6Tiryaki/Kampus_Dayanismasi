@@ -5,6 +5,7 @@
 #include <cassert>
 #include "../src/paket.h"
 #include "../src/hash.h"
+#include "../src/heap.h"
 
 // Yardimci: Belirli bir kovadaki dugum sayisini sayar (guncelleme sirasinda yeni dugum eklenmedigini dogrulamak icin)
 static int KovaDugumSayisi(const HashTablosu& tablo, int indis) {
@@ -93,3 +94,47 @@ void HashTestleriniCalistir() {
 
     printf("[BASARILI] Gorev 2.2: 1000 ogrencilik zincirlemeli Hash tablosu testi gecti!\n");
 }
+
+void HeapTestleriniCalistir() {
+    MaxHeap heap;
+    HeapDugum gecici;
+
+    // 1. Bos heap kontrolu: Cek ve Tepe cokmeden false dondurmeli
+    assert(heap.BosMu() == true);
+    assert(heap.Boyut() == 0);
+    assert(heap.Cek(gecici) == false);
+    assert(heap.Tepe(gecici) == false);
+
+    // 2. 50 adet rastgele puanli talep uretip Ekle ile Max-Heap'e at
+    unsigned tohum = 20261130u;
+    for (unsigned i = 0; i < 50; ++i) {
+        tohum = tohum * 1664525u + 1013904223u; // Tekrarlanabilir sozde rastgele sayi uretici (LCG)
+        int rastgelePuan = static_cast<int>((tohum >> 16) % 250u);
+        unsigned paket = KodlaCpp(i % 16u, (tohum >> 8) % 16u, tohum % 256u, (i % 8u) + 1u, i % 128u);
+
+        heap.Ekle(1000u + i, paket, rastgelePuan);
+    }
+
+    assert(heap.BosMu() == false);
+    assert(heap.Boyut() == 50);
+
+    // 3. 50 talebin tamamini Cek ile cikar; her cikan eleman bir oncekinden kucuk veya esit olmali
+    HeapDugum ilk;
+    assert(heap.Tepe(ilk) == true);
+    int oncekiPuan = ilk.puan;
+
+    for (int sayac = 0; sayac < 50; ++sayac) {
+        HeapDugum cikan;
+        assert(heap.Cek(cikan) == true);
+        assert(cikan.puan <= oncekiPuan);
+        oncekiPuan = cikan.puan;
+    }
+
+    // Tamami cikarildiktan sonra heap tekrar bos olmali
+    assert(heap.BosMu() == true);
+    assert(heap.Boyut() == 0);
+    assert(heap.Cek(gecici) == false);
+
+    printf("[BASARILI] Gorev 2.3: Max-Heap 50 talep siralama ve bos heap testleri gecti!\n");
+}
+
