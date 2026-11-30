@@ -20,7 +20,7 @@ void PaketTestleriniCalistir() {
 
     // 4. Gidis-Donus (Round-Trip) Testi: Kodla -> Coz, orijinal degerler geri donmeli
     unsigned p3 = KodlaCpp(7, 9, 142, 12, BAYRAK_A_BOLGE | BAYRAK_B_YETKIN | BAYRAK_REFAKAT);
-    assert(Kategori(p3) == 7u);
+    assert(Kategori(p3) == 7u); 
     assert(Aciliyet(p3) == 9u);
     assert(Bina(p3) == 142u);
     assert(Donem(p3) == 12u);

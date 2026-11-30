@@ -30,6 +30,9 @@
     <ClCompile Include="..\test\test_boole.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
+    <ClCompile Include="..\test\test_veri_yapilari.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\src\Üst Bilgi.h">

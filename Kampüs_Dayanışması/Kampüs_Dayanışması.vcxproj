@@ -144,6 +144,7 @@
     <ClCompile Include="..\src\kalicilik.cpp" />
     <ClCompile Include="..\test\test_boole.cpp" />
     <ClCompile Include="..\test\test_paket.cpp" />
+    <ClCompile Include="..\test\test_veri_yapilari.cpp" />
     <ClCompile Include="Kampüs_Dayanışması.cpp" />
   </ItemGroup>
   <ItemGroup>

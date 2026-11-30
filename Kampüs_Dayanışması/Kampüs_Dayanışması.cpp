@@ -6,6 +6,7 @@ void AsmKarsilastirmaTesti();
 void BooleTestleriniCalistir();
 void BooleAsmTestleriniCalistir();
 void PuanTestleriniCalistir();
+void HashTestleriniCalistir();
 
 int main() {
     PaketTestleriniCalistir();
@@ -13,5 +14,6 @@ int main() {
     BooleTestleriniCalistir();
     BooleAsmTestleriniCalistir();
     PuanTestleriniCalistir();
+    HashTestleriniCalistir();
     return 0;
 }
