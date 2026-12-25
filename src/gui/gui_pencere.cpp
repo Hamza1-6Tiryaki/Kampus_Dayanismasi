@@ -771,7 +771,6 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
         }
 
         GuiDurum durum;
-        DemoBaslat(durum, 0);                          // rapor goruntuleri 14 kisilik kucuk ornekle alinir
         TestVeBenchmarkCalistir(durum);
         // Profil formu dolu: kayitli ogrenci #1007 (ust donem, lab yetkisi, yetkinlik, bos saatler, sinav gunu)
         durum.formOgrNo = "1007";
@@ -885,6 +884,7 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
         }
 
         // Ek durum 2: Aday bulunamayan talep (B5 bolge 5 + saat={0,0,0} + kat=1 -> 0 aday, elenme sayilari dolu)
+        DemoBaslat(durum, 0);                          // 500 destekcide ayni binadan aday bulunur; kucuk ornek kullanilir
         durum.sistem.Motor().bolgeAta(5, 5);
         {
             kampus::yz::DestekciKaydi izole{};

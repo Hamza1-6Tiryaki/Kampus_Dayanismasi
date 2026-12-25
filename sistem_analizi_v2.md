@@ -2322,7 +2322,7 @@ Uyum Ağı yedi durumun hepsinde sabit yöntemlerden yüksek sonuç vermiştir. 
 | Model | Kişilerin öğrenilen puan değişimi, ağırlıklar, yeniden eğitim, önceki sürüm | Tamamlandı |
 | KDA-32 | Boru hattı ve CPI | Var |
 
-Program 500 sentetik destekçi ve 6 açık taleple açılır. Bunların 14'ü elle yazılmış, 486'sı farklı yetkinlik, haftalık program, sınav günü ve geçmişle üretilmiştir; yaklaşık beşte biri hiç görev almamış yeni gönüllüdür. Aşağıdaki görüntüler, hesaplar kolay izlensin diye 14 kişilik küçük örnekle çalışan programdan alınmıştır.
+Program 500 sentetik destekçi ve 6 açık taleple açılır. Bunların 14'ü elle yazılmış, 486'sı farklı yetkinlik, haftalık program, sınav günü ve geçmişle üretilmiştir; yaklaşık beşte biri hiç görev almamış yeni gönüllüdür. Aşağıdaki görüntüler bu veriyle çalışan programdan alınmıştır.
 
 @@RESIM 02_profil_talep_aydinlik|Profil ve talep ekranı
 
@@ -2330,11 +2330,13 @@ Profil ekranında yetkinlikler, haftalık boş saatler ve sınav günleri girili
 
 @@RESIM 05b_oneriler_sunum_aydinlik|Destekçi önerileri (sunum modu)
 
+Görüntüdeki talepte 500 öğrenciden 363'ü elenmiştir: 313'ünde yetkinlik yoktur, 38'i haftalık sınırdadır, 10'u Boole kapısından geçmemiştir, 1'i görev sınırındadır, 1'i talebin sahibidir. Uyum Ağı kalan 137 adayı puanlamıştır. Birinci sıradaki #1353, 480 metre uzaktadır; 100 metredeki #1026 üçüncüdür. #1353'ün 12 ortak saati ve %100 kabul geçmişi, #1026'nın 4 ortak saati ve %85 kabul geçmişi vardır. En yakın aday her zaman en uygun aday değildir.
+
 Öneriler ekranında en fazla üç aday bulunacaktır. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alacaktır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilecektir. Sayısal puan yalnızca sunum modunda görünecektir. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
 
 @@RESIM 05f_oneriler_sonra_aydinlik|Geçmişten öğrenme: dört hafta sonra aynı türden talep
 
-Bu görüntüden önce aynı türden taleplerde #1009 birinci sıradaydı. #1009 bir talebi reddetmiş, #1008 üç talebi tamamlamıştır. Sonuçta #1008 birinci olmuş, #1009 ilk üçün dışında kalmıştır. Bu sırada yeniden eğitim yapılmamıştır; puan değişimleri aşağıdaki model ekranında görülmektedir.
+Bu görüntüden önce aynı türden taleplerde #1256 birinci, #1349 ikinci sıradaydı. #1256 bir talebi reddetmiş, #1349 üç talebi tamamlamıştır. Sonuçta #1349 birinci olmuş, #1256 ilk üçün dışında kalmıştır. Bu sırada yeniden eğitim yapılmamıştır; puan değişimleri aşağıdaki model ekranında görülmektedir.
 
 @@RESIM 09_kdas_aydinlik|KDA-S ekranı: çalışan PE'ler koyu gösterilir
 
@@ -2342,7 +2344,7 @@ KDA-S ekranında kullanıcı çevrimleri tek tek ilerletebilecektir. O anda çal
 
 @@RESIM 10_model_aydinlik|Uyum Ağı model ekranı
 
-Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğini gösterir. Her kişi son önerisiyle aynı koşullarda iki kez puanlanır: sonuçlar hiç olmasaydı ve şimdi. Örnekte #1009'un puanı bir ret sonrasında 196'dan 182'ye inmiş, #1008'in puanı üç tamamlanan işle 205'ten 212'ye çıkmıştır. Yeniden eğitim, ek kazancı ölçülemediği için ekranda ikincil bir bölümdür. "Önceki Sürüme Dön" işlemi onay ister.
+Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğini gösterir. Her kişi son önerisiyle aynı koşullarda iki kez puanlanır: sonuçlar hiç olmasaydı ve şimdi. Örnekte #1256'nın puanı bir ret sonrasında 208'den 199'a inmiş, #1349'un puanı üç tamamlanan işle 211'den 218'e çıkmıştır. Yeniden eğitim, ek kazancı ölçülemediği için ekranda ikincil bir bölümdür. "Önceki Sürüme Dön" işlemi onay ister.
 
 **Arayüzde gösterilecek durum mesajları**
 
