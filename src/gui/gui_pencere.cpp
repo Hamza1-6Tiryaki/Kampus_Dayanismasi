@@ -771,6 +771,7 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
         }
 
         GuiDurum durum;
+        DemoBaslat(durum, 0);                          // rapor goruntuleri 14 kisilik kucuk ornekle alinir
         TestVeBenchmarkCalistir(durum);
         // Profil formu dolu: kayitli ogrenci #1007 (ust donem, lab yetkisi, yetkinlik, bos saatler, sinav gunu)
         durum.formOgrNo = "1007";

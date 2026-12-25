@@ -18,6 +18,7 @@
 #include "../kda32/islemci.h"
 #include "../uygulama/demo_sunum.h"
 #include "../veri_yapilari/agaclar.h"
+#include "../yapay_zeka/uyum_agi.h"
 #include "../veri_yapilari/bagli_listeler.h"
 #include "../veri_yapilari/hash_tablosu.h"
 #include "../veri_yapilari/max_heap.h"
@@ -290,7 +291,49 @@ bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
     return false;
 }
 
-void DemoBaslat(GuiDurum& d) {
+namespace {
+// Birbirinden farkli yardim eden ogrenciler: yetkinlik, haftalik program, sinav gunu, gecmis ve yuk.
+void EkDestekcileriOlustur(GuiDurum& d, int adet) {
+    using namespace kampus;
+    auto& motor = d.sistem.Motor();
+    const int bugun = static_cast<int>(motor.bugun());
+    yz::Rng r(2026u);
+    for (int i = 0; i < adet; ++i) {
+        yz::DestekciKaydi k;
+        k.ogrNo = 1015u + static_cast<std::uint32_t>(i);
+        while (k.yetkinlik == 0u)
+            for (int c = 0; c < yz::KATEGORI_SAYISI; ++c) if (r.birim() < 0.35) k.yetkinlik = static_cast<std::uint16_t>(k.yetkinlik | (1u << c));
+        for (int g = 0; g < 5; ++g) {                  // gunlerin cogunda 2-6 saatlik bir bos aralik
+            if (r.birim() >= 0.75) continue;
+            const int bas = r.tam(13), son = (std::min)(16, bas + 2 + r.tam(5));
+            for (int s = bas; s < son; ++s) k.saat[(g * 16 + s) / 32] |= 1u << ((g * 16 + s) % 32);
+        }
+        if (r.birim() < 0.25) k.sinavGun = static_cast<std::uint8_t>(1u << r.tam(5));
+        if (r.birim() >= 0.2) {                        // beste biri yeni gonullu: gecmisi yok
+            const double kabulEgilimi = 0.3 + 0.65 * r.birim(), guven = 0.5 + 0.5 * r.birim();
+            k.oneri = 1u + static_cast<std::uint32_t>(r.tam(16));
+            for (std::uint32_t j = 0u; j < k.oneri; ++j) if (r.birim() < kabulEgilimi) {
+                ++k.kabul;
+                if (r.birim() >= guven) continue;
+                ++k.tamam;
+                int c = r.tam(yz::KATEGORI_SAYISI);
+                while (((k.yetkinlik >> c) & 1u) == 0u) c = (c + 1) % yz::KATEGORI_SAYISI;
+                if (k.deneyim[c] < 15u) ++k.deneyim[c];
+            }
+            k.aktifGorev = static_cast<std::uint8_t>((std::min)(k.kabul - k.tamam, static_cast<std::uint32_t>(r.tam(4))));
+            if (k.kabul > 0u && bugun > 1) k.kabulGun[1] = static_cast<std::uint16_t>(1 + r.tam(bugun - 1));
+            if (k.kabul > 1u && k.kabulGun[1] > 1u) k.kabulGun[0] = static_cast<std::uint16_t>(1 + r.tam(k.kabulGun[1]));
+        }
+        const int donem = 1 + r.tam(8);
+        const std::uint32_t paket = asm_cekirdek::Paketle_ASM(0u, 1u, static_cast<std::uint8_t>(r.tam(9)), static_cast<std::uint8_t>(donem),
+            static_cast<std::uint8_t>((donem >= 5 ? BAYRAK_UST_DONEM : 0u) | (r.birim() < 0.4 ? BAYRAK_LAB_YETKI : 0u)));
+        motor.destekciKaydet(k, paket);
+        d.sistem.ProfilEkleVeyaGuncelle(k.ogrNo, paket);
+    }
+}
+} // namespace
+
+void DemoBaslat(GuiDurum& d, int ekDestekci) {
     std::ostringstream sessiz;
     kampus::uygulama::HazirDemoVerisiYukle(d.sistem, sessiz);
     Sekil34GrafiYukle(d.kampusGrafi);
@@ -406,6 +449,7 @@ void DemoBaslat(GuiDurum& d) {
         motor.talepAc(o.ogr, pv, 0u);
     }
     motor.gunAyarla(10u);
+    EkDestekcileriOlustur(d, ekDestekci);
 
     // Bekleme sirasi ve gonullu nobet
     d.canliKuyruk = { 1001u, 1004u, 1008u };

@@ -24,7 +24,7 @@ static void Yaz(GuiDurum& d, const char* s) { for (; *s; ++s) KlavyeKarakterIsle
 static std::wstring DosyaYaz(const wchar_t* ad, const std::string& s) { const auto y = std::filesystem::absolute(std::filesystem::path(L"veri") / ad); std::ofstream(y, std::ios::binary) << s; return y.wstring(); }
 static std::vector<std::uint8_t> Goruntu(GuiDurum& d) { kalicilik::Anlik2 a; d.sistem.Motor().anlikAl(a); std::vector<std::uint8_t> v; kalicilik::serilestir2(a, v); return v; }
 static void DosyadanYukleme() {
-    static GuiDurum d; DemoBaslat(d); auto& m = d.sistem.Motor();
+    static GuiDurum d; DemoBaslat(d, 0); auto& m = d.sistem.Motor();
     const auto kok = std::filesystem::u8path(__FILE__).parent_path().parent_path() / "ornek_veri";
     const std::wstring ogr = (kok / "ogrenciler.csv").wstring(), tal = (kok / "talepler.csv").wstring();
     auto once = Goruntu(d);
@@ -50,11 +50,11 @@ static void DosyadanYukleme() {
     for (int i = 0; i < 700; ++i) EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 15, false); K(d.talepSayfa == sonSayfa, "son sayfada durur");
     // .bin olarak kaydet, baska oturumda (demo takvimi) ac: bekleme gunleri korunur
     K(d.sistem.Kaydet("veri/buyuk.bin").basarili(), "kaydedilir"); once = Goruntu(d);
-    static GuiDurum d2; DemoBaslat(d2); s = DosyadanYukle(d2, {std::filesystem::absolute(L"veri/buyuk.bin").wstring()}, false);
+    static GuiDurum d2; DemoBaslat(d2, 0); s = DosyadanYukle(d2, {std::filesystem::absolute(L"veri/buyuk.bin").wstring()}, false);
     K(s.basarili && Goruntu(d2) == once && d2.sistem.Motor().bugun() == m.bugun(), ".bin secilen yoldan yuklenir, takvim uyar");
     s = DosyadanYukle(d2, {DosyaYaz(L"sahte.bin", "KDA")}, false); K(!s.basarili && s.ayrinti.find("Mevcut verilerin korunuyor") != std::string::npos && s.ayrinti.find("yedek") != std::string::npos && Goruntu(d2) == once, "bozuk .bin veriyi degistirmez");
     // Ekleme kipi, virgul + tirnak, Windows-1254 ve UTF-16, sutun sirasi serbest, guncelleme gecmisi korur
-    DemoBaslat(d); m.destekciGetir(1004u, k, pk); const std::uint32_t oneri = k.oneri;
+    DemoBaslat(d, 0); m.destekciGetir(1004u, k, pk); const std::uint32_t oneri = k.oneri;
     s = DosyadanYukle(d, {DosyaYaz(L"karisik.csv", "\xD6\xD0RENC\xDD_NO,Yetkinlik,D\xF6nem,Bina,Bo\xFE_Saat,S\xFDnav_G\xFCn\xFC\r\n1004,\"kitap,Ders Notu\",7,B3,\"Pzt 08:00-10:00,\xC7" "ar 22-24\",Sal\r\n\r\n55,hepsi,2,0,Cuma,\r\n56,resim,2,0,Cum,\r\n57,not,2,0,Pzt 12-9,\r\n")}, false);
     K(m.destekciGetir(1004u, k, pk) && k.oneri == oneri && k.yetkinlik == 5u && k.saat[0] == 3u && k.saat[1] == 0xC000u && k.saat[2] == 0u && k.sinavGun == 2u && asm_cekirdek::Coz_ASM(pk).bina == 3u && asm_cekirdek::Coz_ASM(pk).donem == 7u, "Windows-1254, virgul ve tirnak; gecmis korunur");
     K(m.destekciGetir(55u, k, pk) && k.yetkinlik == 63u && k.saat[2] == 0xFFFFu && k.saat[0] == 0u && !m.destekciGetir(56u, k, pk) && !m.destekciGetir(57u, k, pk) && m.destekciSayisi() == 15 && s.ayrinti.find("Satır 5") != std::string::npos && s.ayrinti.find("Satır 6") != std::string::npos, "hatali satirlar atlanir, bos satir sayilir");
@@ -71,9 +71,24 @@ static void DosyadanYukleme() {
     std::printf("  20.000 ogrenci + 4.095 talep: yukleme %.0f ms, ekran yenileme %.0f ms, destekci bul %.0f ms\n", y, z, q);
     K(s.basarili && m.destekciSayisi() == 20000 && d.canliTalepler.size() == 4095u && s.ozet.find("105 satır atlandı") != std::string::npos && d.sonOneri.kartSayisi == 3, "20.000 ogrenci ve talep siniri");
 }
+static void AcilisDestekcileri() {
+    static GuiDurum d; auto& m = d.sistem.Motor(); int yeni = 0, saatsiz = 0, tutarsiz = 0, sinirda = 0; int kat[6] = {}, bina[9] = {};
+    K(m.destekciSayisi() == 500 && d.canliTalepler.size() == 6u, "program 500 destekciyle acilir");
+    for (std::uint32_t no = 1015u; no <= 1500u; ++no) {
+        yz::DestekciKaydi k; std::uint32_t p = 0u; if (!m.destekciGetir(no, k, p)) { ++tutarsiz; continue; }
+        yeni += k.oneri == 0u; saatsiz += (k.saat[0] | k.saat[1] | k.saat[2]) == 0u; sinirda += k.aktifGorev >= 5u; for (int c = 0; c < 6; ++c) kat[c] += (k.yetkinlik >> c) & 1; ++bina[asm_cekirdek::Coz_ASM(p).bina];
+        int is = 0; for (auto x : k.deneyim) is += x; tutarsiz += k.yetkinlik == 0u || k.tamam > k.kabul || k.kabul > k.oneri || is > static_cast<int>(k.tamam) || k.aktifGorev > k.kabul - k.tamam || (k.kabulGun[1] != yz::GUN_YOK && k.kabulGun[1] >= m.bugun());
+    }
+    std::printf("  486 ek destekci: %d yeni gonullu, %d saatsiz; kategoriler %d %d %d %d %d %d\n", yeni, saatsiz, kat[0], kat[1], kat[2], kat[3], kat[4], kat[5]);
+    bool dolu = true; for (int c : kat) dolu = dolu && c > 100; for (int b : bina) dolu = dolu && b > 25;
+    K(tutarsiz == 0 && dolu && yeni > 50 && yeni < 150 && saatsiz < 10 && sinirda == 0, "ek destekciler tutarli ve cesitli");
+    int uc = 0; for (const auto& t : std::vector<AktifTalepKart>(d.canliTalepler)) { OneriEkraniAc(d, t.kaynakId); uc += d.sonOneri.kartSayisi == 3 && d.sonOneri.uygunAday > 14; } K(uc == 6, "her talebe 14'ten cok aday ve uc oneri");
+    const auto a = Goruntu(d); DemoBaslat(d); const auto b = Goruntu(d); DemoBaslat(d); K(b == Goruntu(d) && b.size() == a.size(), "demo her acilista ayni");
+}
 int main() {
+    AcilisDestekcileri();
     DosyadanYukleme();
-    static GuiDurum d; DemoBaslat(d);
+    static GuiDurum d; DemoBaslat(d, 0);
     auto& m = d.sistem.Motor(); uygulama::TalepBilgisi b; uygulama::TalepBilgisi l[64];
     K(d.canliTalepler.size() == 6u && m.acikTalepler(l, 64) == 6 && m.destekciSayisi() >= 12, "demo 6 talep, 12+ destekci");
     // Oneri -> ret -> sec -> yarida -> geri al -> tamamlandi

@@ -2322,7 +2322,7 @@ Uyum Ağı yedi durumun hepsinde sabit yöntemlerden yüksek sonuç vermiştir. 
 | Model | Kişilerin öğrenilen puan değişimi, ağırlıklar, yeniden eğitim, önceki sürüm | Tamamlandı |
 | KDA-32 | Boru hattı ve CPI | Var |
 
-Aşağıdaki görüntüler çalışan programdan alınmıştır. Kişiler ve değerler sentetiktir.
+Program 500 sentetik destekçi ve 6 açık taleple açılır. Bunların 14'ü elle yazılmış, 486'sı farklı yetkinlik, haftalık program, sınav günü ve geçmişle üretilmiştir; yaklaşık beşte biri hiç görev almamış yeni gönüllüdür. Aşağıdaki görüntüler, hesaplar kolay izlensin diye 14 kişilik küçük örnekle çalışan programdan alınmıştır.
 
 @@RESIM 02_profil_talep_aydinlik|Profil ve talep ekranı
 
@@ -2533,7 +2533,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kalicilik_v2` | Sürüm 2 ve 3 dosyaları | 114 | 0 |
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
-| `test_gui` | Düğmeler, dosyadan yükleme, günlük ve 40.000 rastgele tıklama | 35 | 0 |
+| `test_gui` | Düğmeler, dosyadan yükleme, günlük ve 40.000 rastgele tıklama | 39 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca bu rapordaki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 

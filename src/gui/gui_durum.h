@@ -208,7 +208,9 @@ struct GuiDurum {
 };
 
 // Baslangicta 12 profil, Sekil 3.4 (9 bina B0..B8), 6 talep, kuyruk ve nobet yukler.
-void DemoBaslat(GuiDurum& d);
+// Elle yazilmis 14 destekciye ekDestekci kadar sentetik destekci eklenir (numara 1015'ten baslar, her acilista ayni).
+constexpr int DEMO_EK_DESTEKCI = 486;            // toplam 500
+void DemoBaslat(GuiDurum& d, int ekDestekci = DEMO_EK_DESTEKCI);
 
 // Canli veri metriklerini (Ekran 0, 3, 5) gunceller.
 void CanliVeriMetrikleriniGuncelle(GuiDurum& d);
