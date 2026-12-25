@@ -43,6 +43,7 @@ struct TestMaddeSonucu {
     std::string kod;
     std::string ad;
     bool gecti = false;
+    bool harici = false; // T-21 gibi ayri test programindaki maddeler
 };
 
 struct BenchmarkSonucu {
@@ -114,7 +115,13 @@ struct GuiDurum {
     std::uint32_t formAcil = 10u;
     std::uint32_t formBina = 0u;
     std::uint32_t formDonem = 4u;
-    std::uint32_t formBayrak = 0x07u; // A+B+C acik
+    std::uint32_t formBayrak = 0u;
+    std::uint16_t formYetkinlik = 0x2Du;
+    std::uint32_t formSaat[3] = {0x0F0F0F0Fu, 0x00FF00FFu, 0x00FFu};
+    std::uint8_t  formSinavGun = 0x01u;
+    bool          formLabYetki = false;
+    bool          formRefakat = false;
+    bool          formProfilKayitli = false;
     std::string formBeklemeStr = "1";
     std::string formHataMesaji;
 
@@ -184,7 +191,7 @@ struct GuiDurum {
     kda32::BoruHattiSonuc kdaCpiOnbellek[4];
     bool kdaGuncel = false;
 
-    // T-01..T-16 Test & Benchmark
+    // T-01..T-22 + YZ-1 Test & Karsilastirma
     std::vector<TestMaddeSonucu> testSonuclari;
     BenchmarkSonucu benchmark;
 
@@ -222,6 +229,9 @@ const wchar_t* BinaAdi(std::uint32_t bina);
 void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
                          D2D1_RECT_F alan, HitListesi& hitler);
 bool EkranOgrenciAkisTikla(GuiDurum& d, int hitId, bool sagTik);
+
+// Formdaki ogrenci numarasina ait kayitli profil varsa forma yukler.
+void FormProfilYukle(GuiDurum& d);
 
 void EkranOgrenciFormCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
                          D2D1_RECT_F alan, HitListesi& hitler);

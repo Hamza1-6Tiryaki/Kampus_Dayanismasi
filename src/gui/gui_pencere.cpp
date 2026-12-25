@@ -10,6 +10,7 @@
 #include "ekran_kdas.h"
 #include "ekran_model.h"
 #include "ekran_oneri.h"
+#include "../asm_cekirdek/paket_asm.h"
 #include "../uygulama/demo_sunum.h"
 
 namespace gui {
@@ -303,6 +304,7 @@ bool YanMenuTikla(HWND hwnd, int hitId, GuiDurum& d) {
     if (hitId == HIT_BIN_YUKLE) {
         const auto s = d.sistem.Yukle();
         CanliOzetYenile(d);
+        FormProfilYukle(d);
         OneriEkraniGuncelle(d);
         KdasBasaDon(d);
         GunlukEkle(d, s.basarili() ? "Veriler .bin dosyasından yüklendi." : ("Yükleme hatası: " + s.mesaj));
@@ -587,59 +589,69 @@ bool EkranGenelBakisTikla(GuiDurum& d, int hitId, bool sagTik) {
 
 void EkranTestBenchmarkCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
                            D2D1_RECT_F alan, HitListesi& hitler) {
-    c.Yazi(L"T-01..T-16 Kabul Matrisi, Benchmark ve 5 Adımlı Demo",
+    c.Yazi(L"T-01..T-22 + YZ-1 Kabul Matrisi, Karşılaştırma ve Demo",
            D2D1::RectF(alan.left, alan.top, alan.right - 450.0f, alan.top + 32.0f),
            c.baslik20, tema.yaziAna);
 
-    const D2D1_RECT_F sunumBtn = D2D1::RectF(alan.right - 442.0f, alan.top + 2.0f, alan.right - 234.0f, alan.top + 38.0f);
+    const D2D1_RECT_F sunumBtn = D2D1::RectF(alan.right - 442.0f, alan.top + 2.0f, alan.right - 234.0f, alan.top + 36.0f);
     c.TintButon(sunumBtn, L"5 Adımlı Sunumu Çalıştır", tema.mavi, false,
                 hitler.HoverMi(HIT_SUNUM_CALISTIR), hitler, HIT_SUNUM_CALISTIR);
 
-    const D2D1_RECT_F btn = D2D1::RectF(alan.right - 224.0f, alan.top + 2.0f, alan.right, alan.top + 38.0f);
-    c.TintButon(btn, L"Testleri & Benchmarkı Çalıştır", tema.yesil, true,
+    const D2D1_RECT_F btn = D2D1::RectF(alan.right - 224.0f, alan.top + 2.0f, alan.right, alan.top + 36.0f);
+    c.TintButon(btn, L"Testleri & Karşılaştırmayı Çalıştır", tema.yesil, true,
                 hitler.HoverMi(HIT_TEST_CALISTIR), hitler, HIT_TEST_CALISTIR);
 
-    const float gridY = alan.top + 52.0f;
-    const float gridH = (alan.bottom - gridY) * 0.54f;
-    const float sutW = (alan.right - alan.left - 36.0f) / 4.0f;
-    const float satH = gridH / 4.0f;
+    const float gridY = alan.top + 46.0f;
+    const float gridH = (alan.bottom - gridY) * 0.62f;
+    const int sutSayi = 4;
+    const int satirSayi = (std::max)(4, static_cast<int>((d.testSonuclari.size() + 3u) / 4u));
+    const float sutGap = 8.0f;
+    const float sutW = (alan.right - alan.left - static_cast<float>(sutSayi - 1) * sutGap) / static_cast<float>(sutSayi);
+    const float satH = gridH / static_cast<float>(satirSayi);
 
     int gecen = 0;
-    for (std::size_t i = 0u; i < d.testSonuclari.size() && i < 16u; ++i) {
+    int calisan = 0;
+    for (std::size_t i = 0u; i < d.testSonuclari.size(); ++i) {
         const auto& t = d.testSonuclari[i];
-        if (t.gecti) ++gecen;
+        if (!t.harici) {
+            ++calisan;
+            if (t.gecti) ++gecen;
+        }
         const int sut = static_cast<int>(i % 4u);
         const int sat = static_cast<int>(i / 4u);
-        const float x = alan.left + static_cast<float>(sut) * (sutW + 12.0f);
+        const float x = alan.left + static_cast<float>(sut) * (sutW + sutGap);
         const float y = gridY + static_cast<float>(sat) * satH;
-        const D2D1_RECT_F r = D2D1::RectF(x, y, x + sutW, y + satH - 10.0f);
+        const D2D1_RECT_F r = D2D1::RectF(x, y, x + sutW, y + satH - 6.0f);
 
-        const D2D1_COLOR_F durumRenk = t.gecti ? tema.yesil : tema.kirmizi;
-        c.Kutu(r, 9.0f, tema.yuzey1, tema.kenarlik, 1.0f);
+        const D2D1_COLOR_F durumRenk = t.harici ? tema.mor : (t.gecti ? tema.yesil : tema.kirmizi);
+        const wchar_t* rozetYazi = t.harici ? L"test_motor" : (t.gecti ? L"PASS" : L"FAIL");
+        const float rozetW = t.harici ? 76.0f : 48.0f;
 
-        const D2D1_RECT_F rozet = D2D1::RectF(r.left + 10.0f, r.top + 10.0f, r.left + 62.0f, r.top + 32.0f);
+        c.Kutu(r, 7.0f, tema.yuzey1, tema.kenarlik, 1.0f);
+
+        const D2D1_RECT_F rozet = D2D1::RectF(r.left + 8.0f, r.top + 6.0f, r.left + 8.0f + rozetW, r.top + 25.0f);
         c.Kutu(rozet, 5.0f, AlfaIle(durumRenk, 0.16f), AlfaIle(durumRenk, 0.65f), 1.0f);
-        c.Yazi(t.gecti ? L"PASS" : L"FAIL", rozet, c.mono11, durumRenk, DWRITE_TEXT_ALIGNMENT_CENTER);
+        c.Yazi(rozetYazi, rozet, c.mono11, durumRenk, DWRITE_TEXT_ALIGNMENT_CENTER);
 
-        c.Yazi(Utf8ToWide(t.kod), D2D1::RectF(r.left + 70.0f, r.top + 10.0f, r.right - 10.0f, r.top + 32.0f),
+        c.Yazi(Utf8ToWide(t.kod), D2D1::RectF(rozet.right + 8.0f, r.top + 6.0f, r.right - 8.0f, r.top + 25.0f),
                c.mono12, tema.yaziAna);
-        c.Yazi(Utf8ToWide(t.ad), D2D1::RectF(r.left + 10.0f, r.top + 34.0f, r.right - 10.0f, r.bottom - 6.0f),
-               c.govde13, tema.yaziIkincil);
+        c.Yazi(Utf8ToWide(t.ad), D2D1::RectF(r.left + 8.0f, r.top + 27.0f, r.right - 8.0f, r.bottom - 4.0f),
+               c.mono11, tema.yaziIkincil);
     }
 
-    const float benchY = gridY + gridH + 14.0f;
+    const float benchY = gridY + gridH + 10.0f;
     const D2D1_RECT_F benchKutu = D2D1::RectF(alan.left, benchY, alan.right, alan.bottom);
     c.Kutu(benchKutu, 12.0f, tema.yuzey1, tema.kenarlik, 1.0f);
 
     std::wostringstream baslik;
-    baslik << L"100.000 Tekrarlı C++ vs x86 __asm Performans (mikrosaniye)  •  Kabul: "
-           << gecen << L"/" << d.testSonuclari.size() << L" PASS";
-    c.Yazi(baslik.str(), D2D1::RectF(alan.left + 18.0f, benchY + 12.0f, alan.right - 18.0f, benchY + 36.0f),
+    baslik << L"100.000 Tekrarlı C++ vs x86 __asm Süre Karşılaştırması (µs)  •  Kabul: "
+           << gecen << L"/" << calisan << L" PASS (+ T-21 test_motor)";
+    c.Yazi(baslik.str(), D2D1::RectF(alan.left + 16.0f, benchY + 10.0f, alan.right - 16.0f, benchY + 32.0f),
            c.altBaslik15, tema.yaziAna);
 
     if (!d.benchmark.olculdu) {
-        c.Yazi(L"Ölçüm için sağ üstteki butona tıklayın.",
-               D2D1::RectF(alan.left + 18.0f, benchY + 52.0f, alan.right - 18.0f, benchY + 76.0f),
+        c.Yazi(L"Karşılaştırma için sağ üstteki butona tıklayın.",
+               D2D1::RectF(alan.left + 16.0f, benchY + 46.0f, alan.right - 16.0f, benchY + 70.0f),
                c.govde13, tema.yaziIkincil);
         return;
     }
@@ -655,42 +667,60 @@ void EkranTestBenchmarkCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum&
         maksUs = (std::max)(maksUs, (std::max)(b.cppUs, b.asmUs));
     }
 
-    const float barBasX = alan.left + 116.0f;
-    const float maksBarW = (std::max)(160.0f, (alan.right - alan.left) - 410.0f);
-    const float blokH = (alan.bottom - benchY - 52.0f) / 3.0f;
+    const float barBasX = alan.left + 104.0f;
+    const float rozetGen = 152.0f;
+    const float maksBarW = (std::max)(140.0f, (alan.right - alan.left) - 430.0f);
+    const float blokH = (alan.bottom - benchY - 44.0f) / 3.0f;
 
     for (int i = 0; i < 3; ++i) {
-        const float y = benchY + 44.0f + static_cast<float>(i) * blokH;
-        c.Yazi(barlar[i].ad, D2D1::RectF(alan.left + 18.0f, y, barBasX - 8.0f, y + blokH - 6.0f),
+        const float y = benchY + 38.0f + static_cast<float>(i) * blokH;
+        c.Yazi(barlar[i].ad, D2D1::RectF(alan.left + 16.0f, y, barBasX - 8.0f, y + blokH - 4.0f),
                c.govde12Kalin, tema.yaziAna);
 
         const float wCpp = static_cast<float>((barlar[i].cppUs / maksUs) * maksBarW);
         const float wAsm = static_cast<float>((barlar[i].asmUs / maksUs) * maksBarW);
-        const float barH = (std::max)(14.0f, (std::min)(20.0f, blokH * 0.36f));
-        const float y1 = y + 4.0f;
-        const float y2 = y1 + barH + 6.0f;
+        const float barH = (std::max)(13.0f, (std::min)(18.0f, blokH * 0.36f));
+        const float y1 = y + 3.0f;
+        const float y2 = y1 + barH + 5.0f;
 
         c.Kutu(D2D1::RectF(barBasX, y1, barBasX + (std::max)(8.0f, wCpp), y1 + barH),
                4.0f, AlfaIle(tema.mavi, 0.78f), tema.mavi, 1.0f);
         c.Kutu(D2D1::RectF(barBasX, y2, barBasX + (std::max)(8.0f, wAsm), y2 + barH),
                4.0f, AlfaIle(tema.yesil, 0.78f), tema.yesil, 1.0f);
 
-        std::ostringstream s1, s2, oran;
+        std::ostringstream s1, s2;
         s1 << "C++   " << std::fixed << std::setprecision(1) << barlar[i].cppUs << " us";
         s2 << "__asm " << std::fixed << std::setprecision(1) << barlar[i].asmUs << " us";
-        const double r = (barlar[i].asmUs > 0.0) ? (barlar[i].cppUs / barlar[i].asmUs) : 0.0;
-        oran << std::fixed << std::setprecision(2) << r << "x";
 
+        std::ostringstream oran;
+        D2D1_COLOR_F oranRenk = tema.yaziIkincil;
+        if (barlar[i].asmUs > 0.0 && barlar[i].cppUs > 0.0) {
+            if (barlar[i].asmUs < barlar[i].cppUs) {
+                oran << "__asm " << std::fixed << std::setprecision(2)
+                     << (barlar[i].cppUs / barlar[i].asmUs) << "x hızlı";
+                oranRenk = tema.yesil;
+            } else if (barlar[i].cppUs < barlar[i].asmUs) {
+                oran << "C++ " << std::fixed << std::setprecision(2)
+                     << (barlar[i].asmUs / barlar[i].cppUs) << "x hızlı";
+                oranRenk = tema.amber;
+            } else {
+                oran << "Eşit (1.00x)";
+            }
+        } else {
+            oran << "-";
+        }
+
+        const float etiketSag = alan.right - rozetGen - 24.0f;
         c.Yazi(Utf8ToWide(s1.str()),
-               D2D1::RectF(barBasX + wCpp + 10.0f, y1 - 2.0f, alan.right - 110.0f, y1 + barH + 2.0f),
+               D2D1::RectF(barBasX + wCpp + 10.0f, y1 - 2.0f, etiketSag, y1 + barH + 2.0f),
                c.mono11, tema.yaziIkincil);
         c.Yazi(Utf8ToWide(s2.str()),
-               D2D1::RectF(barBasX + wAsm + 10.0f, y2 - 2.0f, alan.right - 110.0f, y2 + barH + 2.0f),
+               D2D1::RectF(barBasX + wAsm + 10.0f, y2 - 2.0f, etiketSag, y2 + barH + 2.0f),
                c.mono11, tema.yaziIkincil);
 
-        const D2D1_RECT_F oranKutu = D2D1::RectF(alan.right - 96.0f, y1 + 4.0f, alan.right - 18.0f, y2 + barH - 4.0f);
-        c.Kutu(oranKutu, 6.0f, AlfaIle(tema.amber, 0.14f), AlfaIle(tema.amber, 0.55f), 1.0f);
-        c.Yazi(Utf8ToWide(oran.str()), oranKutu, c.mono12, tema.amber, DWRITE_TEXT_ALIGNMENT_CENTER);
+        const D2D1_RECT_F oranKutu = D2D1::RectF(alan.right - rozetGen - 16.0f, y1 + 3.0f, alan.right - 16.0f, y2 + barH - 3.0f);
+        c.Kutu(oranKutu, 6.0f, AlfaIle(oranRenk, 0.14f), AlfaIle(oranRenk, 0.55f), 1.0f);
+        c.Yazi(Utf8ToWide(oran.str()), oranKutu, c.mono11, oranRenk, DWRITE_TEXT_ALIGNMENT_CENTER);
     }
 }
 
@@ -740,6 +770,13 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
 
         GuiDurum durum;
         TestVeBenchmarkCalistir(durum);
+        // Profil formu dolu: kayitli ogrenci #1007 (ust donem, lab yetkisi, yetkinlik, bos saatler, sinav gunu)
+        durum.formOgrNo = "1007";
+        FormProfilYukle(durum);
+        durum.formKat = 1u;
+        durum.formAcil = 12u;
+        durum.formBeklemeStr = "2";
+
         OneriEkraniAc(durum, 0u);
         KdasBasaDon(durum);
         for (int s = 0; s < 12; ++s) {
@@ -784,7 +821,7 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
         const wchar_t* temaAdlari[2] = {L"koyu", L"aydinlik"};
         for (int t = 0; t < 2; ++t) {
             durum.koyuTema = (t == 0);
-            // KDA-S'yi her tema turu basinda AKIT fazina al
+            // KDA-S'yi her tema turu basinda AKIT fazina al (doluluk "-" gorunmeli)
             KdasBasaDon(durum);
             for (int s = 0; s < 12; ++s) {
                 durum.kdas.dizi.cevrimIlerle();
@@ -794,11 +831,41 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
                 const bool sunum = (e >= EKRAN_PAKET);
                 kareCizVeKaydet(e, sunum, std::wstring(ekranAdlari[e]) + L"_" + temaAdlari[t] + L".png");
             }
-            // Ek dogrulama kareleri: Oneriler sunum modu (puan gorunur) ve KDA-S BITTI (C++ karsilastirma)
+            // Ek dogrulama kareleri: Oneriler sunum modu ve KDA-S BITTI
             kareCizVeKaydet(EKRAN_ONERI, true, std::wstring(L"05b_oneriler_sunum_") + temaAdlari[t] + L".png");
             for (int s = 0; s < 4096 && durum.kdas.dizi.cevrimIlerle(); ++s) {
             }
             kareCizVeKaydet(EKRAN_KDAS, true, std::wstring(L"09b_kdas_bitti_") + temaAdlari[t] + L".png");
+        }
+
+        // Ek durum 1: Eslesmis talep (Tamamlandi / Yarida kaldi dugmeleri gorunur)
+        if (durum.sonOneriVar && durum.sonOneri.kartSayisi > 0) {
+            durum.sistem.Motor().sec(durum.sonOneri.talepNo, durum.sonOneri.kartlar[0].ogrNo);
+            OneriEkraniGuncelle(durum);
+            CanliOzetYenile(durum);
+            for (int t = 0; t < 2; ++t) {
+                durum.koyuTema = (t == 0);
+                kareCizVeKaydet(EKRAN_ONERI, false, std::wstring(L"05c_oneriler_eslesti_") + temaAdlari[t] + L".png");
+            }
+        }
+
+        // Ek durum 2: Aday bulunamayan talep (B5 bolge 5 + saat={0,0,0} + kat=1 -> 0 aday, elenme sayilari dolu)
+        durum.sistem.Motor().bolgeAta(5, 5);
+        {
+            kampus::yz::DestekciKaydi izole{};
+            izole.ogrNo = 9001u;
+            const std::uint32_t pkt = kampus::asm_cekirdek::Paketle_ASM(1u, 11u, 5u, 3u, 0u);
+            durum.sistem.ProfilEkleVeyaGuncelle(9001u, pkt);
+            durum.sistem.Motor().destekciKaydet(izole, pkt);
+            const std::uint32_t tAdayYok = durum.sistem.Motor().talepAc(
+                9001u, kampus::PaketVerisi{1u, 11u, 5u, 3u, 0u});
+            if (tAdayYok != 0u) {
+                OneriEkraniAc(durum, tAdayYok);
+                for (int t = 0; t < 2; ++t) {
+                    durum.koyuTema = (t == 0);
+                    kareCizVeKaydet(EKRAN_ONERI, false, std::wstring(L"05d_oneriler_aday_yok_") + temaAdlari[t] + L".png");
+                }
+            }
         }
     }
 

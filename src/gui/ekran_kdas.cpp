@@ -162,15 +162,21 @@ void EkranKdasCiz(D2dCizici& c,
         c.Yazi(metin, hr, c.mono11, rnk, DWRITE_TEXT_ALIGNMENT_CENTER);
     };
 
-    const int toplamKaro = (olcum.karo > 0u) ? static_cast<int>(olcum.karo) : 2;
-    const int aktifKaroNo = (std::min)(k.dizi.aktifKaro() + 1, toplamKaro);
-    char dolBuf[32]{};
-    std::snprintf(dolBuf, sizeof(dolBuf), "Doluluk: %%%.1f", olcum.doluluk() * 100.0);
+    const int toplamKaro = (kampus::yz::OZNITELIK_SAYISI + 7) / 8;
+    const int aktifKaroNo = (durum == kampus::kda_s::Durum::BOSTA)
+        ? 0
+        : (std::min)(k.dizi.aktifKaro() + 1, toplamKaro);
+    std::wstring dolMetin = L"Doluluk: -";
+    if (durum == kampus::kda_s::Durum::BITTI) {
+        char dolBuf[32]{};
+        std::snprintf(dolBuf, sizeof(dolBuf), "Doluluk: %%%.1f", olcum.doluluk() * 100.0);
+        dolMetin = Utf8ToWide(dolBuf);
+    }
 
     hapCiz(0, L"Durum: " + Utf8ToWide(kampus::kda_s::DurumMetni(durum)), drRenk);
     hapCiz(1, L"Çevrim: " + std::to_wstring(olcum.cevrim) + L"/" + std::to_wstring(beklenen), tema.mavi);
-    hapCiz(2, L"Karo: " + std::to_wstring(aktifKaroNo) + L"/" + std::to_wstring(toplamKaro), tema.turkuaz);
-    hapCiz(3, Utf8ToWide(dolBuf), tema.mor);
+    hapCiz(2, L"Karo: " + std::to_wstring(aktifKaroNo) + L" / " + std::to_wstring(toplamKaro), tema.turkuaz);
+    hapCiz(3, dolMetin, tema.mor);
 
     // Ana icerik: Sol 8x8 PE Izgarasi (%57), Sag PE Paneli + C++ Karsilastirma (%43)
     const float anaY = barY + barH + 12.0f;

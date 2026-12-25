@@ -359,12 +359,14 @@ void EkranOneriCiz(D2dCizici& c,
         return;
     }
 
-    // En fazla 3 aday karti
+    // En fazla 3 aday karti (kompakt yukseklik: gereksiz dikey bosluk olmadan)
     const int adet = (std::min)(d.sonOneri.kartSayisi, 3);
     const float kartGap = 14.0f;
     const float kartW = (gen - 2.0f * kartGap) / 3.0f;
-    const float altSeritH = 74.0f;
-    const float kartAlt = (std::max)(anaY + 320.0f, altY - altSeritH - 12.0f);
+    const float altSeritH = 68.0f;
+    const float maksKartH = (altY - altSeritH - 12.0f) - anaY;
+    const float kartH = (std::max)(336.0f, (std::min)(maksKartH, 352.0f));
+    const float kartAlt = anaY + kartH;
 
     for (int i = 0; i < adet; ++i) {
         const auto& k = d.sonOneri.kartlar[i];
@@ -376,35 +378,35 @@ void EkranOneriCiz(D2dCizici& c,
                i == 0 ? 1.4f : 1.0f);
 
         // Ust sira: sira rozeti + ogrenci no
-        RozetCiz(c, OneriRect(kr.left + 14.0f, kr.top + 14.0f, kr.left + 72.0f, kr.top + 38.0f),
+        RozetCiz(c, OneriRect(kr.left + 14.0f, kr.top + 12.0f, kr.left + 72.0f, kr.top + 36.0f),
                  L"#" + std::to_wstring(i + 1) + L" Aday", i == 0 ? tema.mavi : tema.yaziIkincil);
         c.Yazi(L"Öğrenci #" + std::to_wstring(k.ogrNo),
-               OneriRect(kr.left + 80.0f, kr.top + 14.0f, kr.right - 14.0f, kr.top + 38.0f),
+               OneriRect(kr.left + 80.0f, kr.top + 12.0f, kr.right - 14.0f, kr.top + 36.0f),
                c.altBaslik15, tema.yaziAna);
 
         // Uyum rozeti (+ yalnizca sunumModu acikken sayisal puan)
-        const float uyumY = kr.top + 48.0f;
+        const float uyumY = kr.top + 44.0f;
         if (d.sunumModu) {
             const float halfW = (kartW - 36.0f) * 0.56f;
-            RozetCiz(c, OneriRect(kr.left + 14.0f, uyumY, kr.left + 14.0f + halfW, uyumY + 30.0f),
+            RozetCiz(c, OneriRect(kr.left + 14.0f, uyumY, kr.left + 14.0f + halfW, uyumY + 28.0f),
                      UyumEtiketi(k.puan), uyumRenk);
-            RozetCiz(c, OneriRect(kr.left + 22.0f + halfW, uyumY, kr.right - 14.0f, uyumY + 30.0f),
+            RozetCiz(c, OneriRect(kr.left + 22.0f + halfW, uyumY, kr.right - 14.0f, uyumY + 28.0f),
                      L"Puan: " + std::to_wstring(k.puan) + L"/255", tema.mor);
         } else {
-            RozetCiz(c, OneriRect(kr.left + 14.0f, uyumY, kr.right - 14.0f, uyumY + 30.0f),
+            RozetCiz(c, OneriRect(kr.left + 14.0f, uyumY, kr.right - 14.0f, uyumY + 28.0f),
                      UyumEtiketi(k.puan), uyumRenk);
         }
 
         // Gerekce satirlari
-        float sy = uyumY + 42.0f;
+        float sy = uyumY + 36.0f;
         auto bilgiSatiri = [&](const std::wstring& baslik, const std::wstring& deger, D2D1_COLOR_F degerRenk) {
-            const D2D1_RECT_F sr = OneriRect(kr.left + 14.0f, sy, kr.right - 14.0f, sy + 32.0f);
+            const D2D1_RECT_F sr = OneriRect(kr.left + 14.0f, sy, kr.right - 14.0f, sy + 29.0f);
             c.Kutu(sr, 6.0f, tema.yuzey2, tema.kenarlik, 0.7f);
-            c.Yazi(baslik, OneriRect(sr.left + 10.0f, sr.top, sr.left + 114.0f, sr.bottom),
+            c.Yazi(baslik, OneriRect(sr.left + 10.0f, sr.top, sr.left + 110.0f, sr.bottom),
                    c.govde12Kalin, tema.yaziIkincil);
-            c.Yazi(deger, OneriRect(sr.left + 116.0f, sr.top, sr.right - 10.0f, sr.bottom),
+            c.Yazi(deger, OneriRect(sr.left + 112.0f, sr.top, sr.right - 10.0f, sr.bottom),
                    c.mono12, degerRenk, DWRITE_TEXT_ALIGNMENT_TRAILING);
-            sy += 38.0f;
+            sy += 34.0f;
         };
 
         bilgiSatiri(L"Mesafe",
@@ -421,12 +423,27 @@ void EkranOneriCiz(D2dCizici& c,
                         k.kabulYuzde >= 70 ? tema.yesil : tema.yaziAna);
         }
 
+        // Kisa gerekce cumlesi
+        std::wostringstream gerekce;
+        gerekce << k.mesafe << L" m uzakta, " << k.ortakSaat << L" ortak saat, ";
+        if (k.yeniGonullu) {
+            gerekce << L"yeni gönüllü.";
+        } else {
+            gerekce << L"geçmiş kabul oranı %" << k.kabulYuzde << L".";
+        }
+        const D2D1_RECT_F gerKutu = OneriRect(kr.left + 14.0f, sy + 2.0f, kr.right - 14.0f, kr.bottom - 74.0f);
+        c.Kutu(gerKutu, 7.0f, AlfaIle(uyumRenk, 0.08f), AlfaIle(uyumRenk, 0.35f), 0.9f);
+        c.Yazi(gerekce.str(),
+               OneriRect(gerKutu.left + 10.0f, gerKutu.top + 4.0f, gerKutu.right - 10.0f, gerKutu.bottom - 4.0f),
+               c.govde12Kalin, tema.yaziAna, DWRITE_TEXT_ALIGNMENT_LEADING,
+               DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
+
         c.Yazi(L"Son karar öğrencidedir.",
-               OneriRect(kr.left + 14.0f, kr.bottom - 78.0f, kr.right - 14.0f, kr.bottom - 56.0f),
+               OneriRect(kr.left + 14.0f, kr.bottom - 70.0f, kr.right - 14.0f, kr.bottom - 52.0f),
                c.mono11, tema.yaziSoluk, DWRITE_TEXT_ALIGNMENT_CENTER);
 
         // 3 eylem dugmesi: Rota, Sec, Reddet
-        const float btnY = kr.bottom - 50.0f;
+        const float btnY = kr.bottom - 48.0f;
         const float btnGap = 8.0f;
         const float btnW = (kartW - 28.0f - 2.0f * btnGap) / 3.0f;
         const int rotaId = HIT_ONERI_ROTA_BASE + i;
@@ -442,8 +459,8 @@ void EkranOneriCiz(D2dCizici& c,
                     L"Reddet", tema.kirmizi, false, hitler.HoverMi(redId), hitler, redId);
     }
 
-    // Alt ozet ve elenme seridi
-    const D2D1_RECT_F altSerit = OneriRect(sol, kartAlt + 12.0f, sag, altY);
+    // Alt ozet ve elenme seridi (kartlarin hemen altinda)
+    const D2D1_RECT_F altSerit = OneriRect(sol, kartAlt + 12.0f, sag, (std::min)(altY, kartAlt + 12.0f + altSeritH));
     c.Kutu(altSerit, 10.0f, tema.yuzey1, tema.kenarlik, 1.0f);
 
     std::wostringstream elOzet;

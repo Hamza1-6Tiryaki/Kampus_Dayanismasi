@@ -107,7 +107,7 @@ void EkranModelCiz(D2dCizici& c,
            ModelRect(solKart.left + 16.0f, solKart.top + 12.0f, solKart.right - 16.0f, solKart.top + 36.0f),
            c.altBaslik15, tema.yaziAna);
 
-    // Yeni sonuc ilerleme cubugu (0..32)
+    // Yeni sonuc ilerleme cubugu (0..32) + deneme esigi bilgi satiri
     const float barY = solKart.top + 44.0f;
     c.Yazi(L"Otomatik / Manuel Eğitim Eşiği (32 yeni etiketli sonuç):",
            ModelRect(solKart.left + 16.0f, barY, solKart.right - 16.0f, barY + 20.0f),
@@ -122,8 +122,13 @@ void EkranModelCiz(D2dCizici& c,
                6.0f, bRenk, AlfaIle(bRenk, 0.0f), 0.0f);
     }
 
+    c.Yazi(L"Deneylerde anlamlı uyum için yaklaşık 500+ sonuç gerekti; 32 sonuç yalnızca deneme eşiğidir.",
+           ModelRect(solKart.left + 16.0f, barY + 42.0f, solKart.right - 16.0f, barY + 74.0f),
+           c.mono11, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING,
+           DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
+
     // Dugmeler: "Yeniden Egit" ve "Onceki Surume Don" (ikinci tiklamada onay)
-    const float btnY = barY + 52.0f;
+    const float btnY = barY + 80.0f;
     c.TintButon(ModelRect(solKart.left + 16.0f, btnY, solKart.left + 190.0f, btnY + 40.0f),
                 L"Yeniden Eğit", tema.yesil, true,
                 hitler.HoverMi(HIT_MODEL_YENIDEN_EGIT), hitler, HIT_MODEL_YENIDEN_EGIT);
@@ -248,7 +253,7 @@ void EkranModelCiz(D2dCizici& c,
                c.mono11, rnk, DWRITE_TEXT_ALIGNMENT_CENTER);
     }
 
-    c.Yazi(L"Güvenlik: Aday model yalnızca ayrı doğrulama verisinde daha kötü değilse etkinleştirilir.",
+    c.Yazi(L"Güvenlik: Aday model yalnızca ayrılmış veride daha iyiyse etkinleştirilir.",
            ModelRect(sagKart.left + 16.0f, sagKart.bottom - 44.0f, sagKart.right - 16.0f, sagKart.bottom - 10.0f),
            c.mono11, tema.yaziSoluk, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
 }

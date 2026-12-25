@@ -8,6 +8,7 @@
 #include "ekran_oneri.h"
 #include "../asm_cekirdek/boole_asm.h"
 #include "../asm_cekirdek/mux_sayac_asm.h"
+#include "../asm_cekirdek/noron_asm.h"
 #include "../asm_cekirdek/onbellek_l1.h"
 #include "../asm_cekirdek/oncelik_asm.h"
 #include "../asm_cekirdek/paket_asm.h"
@@ -247,6 +248,9 @@ bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
     if (ch == L'\b') {
         if (!hedef->empty()) {
             hedef->pop_back();
+            if (d.odakliGirdiId == HIT_INPUT_FORM_OGR) {
+                FormProfilYukle(d);
+            }
             return true;
         }
         return false;
@@ -267,6 +271,9 @@ bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
     if (ch >= L'0' && ch <= L'9') {
         if (hedef->size() < maksUz) {
             hedef->push_back(static_cast<char>(ch));
+            if (d.odakliGirdiId == HIT_INPUT_FORM_OGR) {
+                FormProfilYukle(d);
+            }
             return true;
         }
     }
@@ -422,6 +429,7 @@ void DemoBaslat(GuiDurum& d) {
     d.avlYukseklik = avl.yukseklik();
 
     CanliOzetYenile(d);
+    FormProfilYukle(d);
     KdasBasaDon(d);
     for (int step = 0; step < 10; ++step) {
         d.kdas.dizi.cevrimIlerle();
@@ -459,8 +467,8 @@ void Kda32YenidenHesapla(GuiDurum& d) {
 
 void TestVeBenchmarkCalistir(GuiDurum& d) {
     d.testSonuclari.clear();
-    auto ekle = [&](const char* kod, const char* ad, bool ok) {
-        d.testSonuclari.push_back(TestMaddeSonucu{kod, ad, ok});
+    auto ekle = [&](const char* kod, const char* ad, bool ok, bool harici = false) {
+        d.testSonuclari.push_back(TestMaddeSonucu{kod, ad, ok, harici});
     };
 
     {
@@ -576,6 +584,119 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
              b0.toplamCevrim == 16u && b0.beklemeSayisi == 6u &&
              b1.toplamCevrim == 10u && b1.beklemeSayisi == 0u);
     }
+    {
+        // T-17: Adaysiz talep kuyrukta kalir, gecmise gecmez
+        kampus::uygulama::DayanismaMotoru m;
+        kampus::veri::KampusGrafi g;
+        g.kenarEkle(0, 1, 100, true, true);
+        m.grafAta(g);
+        m.bolgeAta(0, 0);
+        m.bolgeAta(1, 0);
+        m.gunAyarla(10u);
+        kampus::yz::DestekciKaydi k1{};
+        k1.ogrNo = 1u;
+        k1.saat[0] = 0xFFu;
+        kampus::yz::DestekciKaydi k2{};
+        k2.ogrNo = 2u;
+        k2.yetkinlik = static_cast<std::uint16_t>(1u << 3u);
+        k2.saat[0] = 0xFFu;
+        m.destekciKaydet(k1, kampus::asm_cekirdek::Paketle_ASM(0u, 1u, 0u, 4u, 0u));
+        m.destekciKaydet(k2, kampus::asm_cekirdek::Paketle_ASM(0u, 1u, 1u, 4u, 0u));
+        const std::uint32_t tno = m.talepAc(1u, kampus::PaketVerisi{2u, 10u, 0u, 4u, 0u});
+        kampus::uygulama::OneriSonucu on{};
+        kampus::uygulama::TalepBilgisi tb[4]{};
+        const bool onerYok = !m.oner(on, tno) && on.kartSayisi == 0 && on.elenen.yetkinlik == 1;
+        const bool kuyrukta = (m.acikTalepler(tb, 4) == 1) && (tb[0].no == tno) &&
+                              (tb[0].durum == kampus::yz::TalepDurumu::ACIK) && (m.gecmis(tb, 4) == 0);
+        ekle("T-17", "Adaysiz talep kuyrukta", tno != 0u && onerYok && kuyrukta);
+    }
+    {
+        // T-18: Dijkstra en kisa mesafe, BFS en az durak
+        kampus::veri::KampusGrafi g;
+        g.kenarEkle(0, 3, 500, true, true);
+        g.kenarEkle(0, 1, 10, true, true);
+        g.kenarEkle(1, 2, 10, true, true);
+        g.kenarEkle(2, 3, 10, false, true);
+        kampus::veri::YolSonucu yd{}, yb{}, ye{};
+        const bool okD = g.dijkstra(0, 3, yd, false) && yd.toplamMesafe == 30 && yd.yolUzunlugu == 4;
+        const bool okB = g.bfs(0, 3, yb, false) && yb.yolUzunlugu == 2 && yb.toplamMesafe == 500;
+        const bool okE = g.dijkstra(0, 3, ye, true) && ye.toplamMesafe == 500;
+        ekle("T-18", "Dijkstra / BFS farki", okD && okB && okE);
+    }
+    {
+        // T-19: NoronTopla ASM == CPP
+        const std::int8_t g1[16] = { 12, -5, 127, -128, 0, 33, -71, 64, 15, -9, 100, -100, 7, 8, -1, 42 };
+        const std::int8_t w1[16] = { -3, 11, 2, -4, 99, -12, 8, -7, 127, -128, 1, -1, 5, -6, 13, 21 };
+        const bool ok16 = kampus::asm_cekirdek::NoronTopla_ASM(g1, w1, 16, 1234) ==
+                          kampus::asm_cekirdek::NoronTopla_CPP(g1, w1, 16, 1234);
+        const bool ok0  = kampus::asm_cekirdek::NoronTopla_ASM(g1, w1, 0, -77) == -77;
+        const bool ok8  = kampus::asm_cekirdek::NoronTopla_ASM(g1, w1, 8, -500) ==
+                          kampus::asm_cekirdek::NoronTopla_CPP(g1, w1, 8, -500);
+        ekle("T-19", "NoronTopla ASM == C++", ok16 && ok0 && ok8);
+    }
+    {
+        // T-20: OrtakSaat ASM == CPP
+        const std::uint32_t aDizi[5] = { 0u, 0xFFFFFFFFu, 0x0F0F0F0Fu, 0xAAAAAAAAu, 0x13579BDFu };
+        const std::uint32_t bDizi[5] = { 0xFFFFFFFFu, 0xFFFFFFFFu, 0x00FF00FFu, 0x55555555u, 0xFDB97531u };
+        bool ok = true;
+        for (int i = 0; i < 5; ++i) {
+            ok = ok && (kampus::asm_cekirdek::OrtakSaat_ASM(aDizi[i], bDizi[i]) ==
+                        kampus::asm_cekirdek::OrtakSaat_CPP(aDizi[i], bDizi[i]));
+        }
+        ekle("T-20", "OrtakSaat ASM == C++", ok);
+    }
+    // T-21 dosya testi ayri test programinda (test_motor) calistirilir
+    ekle("T-21", "KDA1->KDA2 (test_motor)", false, true);
+    {
+        // T-22: Esit puanda once acilan talep one gecer
+        kampus::uygulama::DayanismaMotoru m;
+        kampus::veri::KampusGrafi g;
+        g.kenarEkle(0, 1, 100, true, true);
+        m.grafAta(g);
+        m.gunAyarla(10u);
+        kampus::yz::DestekciKaydi k1{};
+        k1.ogrNo = 1u;
+        k1.saat[0] = 0xFFu;
+        m.destekciKaydet(k1, kampus::asm_cekirdek::Paketle_ASM(0u, 1u, 0u, 4u, 0u));
+        const std::uint32_t t1 = m.talepAc(1u, kampus::PaketVerisi{0u, 8u, 0u, 4u, 0u});
+        const std::uint32_t t2 = m.talepAc(1u, kampus::PaketVerisi{0u, 8u, 0u, 4u, 0u});
+        const std::uint32_t t3 = m.talepAc(1u, kampus::PaketVerisi{0u, 12u, 0u, 4u, 0u});
+        kampus::uygulama::TalepBilgisi tb[4]{};
+        const int n = m.acikTalepler(tb, 4);
+        const bool ok = (n == 3) && (tb[0].no == t3) && (tb[1].no == t1) &&
+                        (tb[2].no == t2) && (tb[1].oncelik == tb[2].oncelik);
+        ekle("T-22", "Esit puanda once acilan", ok);
+    }
+    {
+        // YZ-1: KDA-S sistolik dizi ciktisi == MatrisCarp_CPP
+        constexpr int YIGIN = 4;
+        constexpr int GIRIS = kampus::yz::OZNITELIK_SAYISI;
+        constexpr int CIKIS = kampus::yz::GIZLI_SAYISI;
+        std::int8_t girdi[YIGIN * GIRIS]{};
+        for (int i = 0; i < YIGIN * GIRIS; ++i) {
+            girdi[i] = static_cast<std::int8_t>((i * 19 + 7) % 128);
+        }
+        const auto& mdl = d.sistem.Motor().model();
+        std::int8_t agirlik[GIRIS * CIKIS]{};
+        for (int r = 0; r < GIRIS; ++r) {
+            for (int c = 0; c < CIKIS; ++c) {
+                agirlik[r * CIKIS + c] = mdl.w1[r][c];
+            }
+        }
+        std::int32_t ciktiKdas[YIGIN * CIKIS]{};
+        std::int32_t ciktiCpp[YIGIN * CIKIS]{};
+        kampus::kda_s::SistolikDizi dizi;
+        kampus::kda_s::IsAlanlari isA{0, 0, YIGIN, GIRIS, CIKIS};
+        const auto h = dizi.calistir(kampus::kda_s::IsPaketle(isA), girdi, agirlik, mdl.q1, ciktiKdas);
+        kampus::kda_s::MatrisCarp_CPP(YIGIN, GIRIS, CIKIS, girdi, agirlik, mdl.q1, ciktiCpp);
+        bool ok = (h == kampus::kda_s::Hata::YOK);
+        for (int i = 0; i < YIGIN * CIKIS; ++i) {
+            if (ciktiKdas[i] != ciktiCpp[i]) {
+                ok = false;
+            }
+        }
+        ekle("YZ-1", "KDA-S == MatrisCarp_CPP", ok);
+    }
 
     constexpr int TEKRAR = 100000;
     volatile std::uint32_t sink = 0u;
@@ -617,7 +738,16 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         sink = static_cast<std::uint32_t>(a);
     });
     d.benchmark.olculdu = true;
-    GunlukEkle(d, "T-01..T-16 kabul testleri (16/16) ve 100.000x benchmark tamamlandı.");
+    int gecen = 0;
+    int calisan = 0;
+    for (const auto& t : d.testSonuclari) {
+        if (!t.harici) {
+            ++calisan;
+            if (t.gecti) ++gecen;
+        }
+    }
+    GunlukEkle(d, "T-01..T-22 + YZ-1 kabul testleri (" + std::to_string(gecen) + "/" +
+                  std::to_string(calisan) + ", T-21 test_motor) ve 100.000x C++ vs __asm karşılaştırması tamamlandı.");
 }
 
 } // namespace gui
