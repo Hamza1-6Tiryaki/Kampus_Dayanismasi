@@ -14,7 +14,7 @@ def main():
     src=[p for p in (K/"src").rglob("*.cpp")]; tst=list((K/"test").glob("*.cpp")); hep=src+tst
     bas=max((p.stat().st_mtime for q in("src","test") for p in (K/q).rglob("*.h")),default=0)
     eski=[p for p in hep if not (n:=o/(p.stem+".obj")).exists() or n.stat().st_mtime<max(p.stat().st_mtime,bas)]
-    fl="/nologo /c /utf-8 /std:c++17 /W4 /EHsc /Isrc /MP4".split()+(["/O2","/MT","/GS","/DNDEBUG"] if rel else ["/Od","/Z7","/MTd","/D_DEBUG"])
+    fl="/nologo /c /utf-8 /std:c++17 /W4 /EHsc /Isrc /MP4".split()+(["/O2","/MT","/GS","/DNDEBUG"] if rel else ["/O1","/Z7","/MTd","/D_DEBUG"])
     if eski:
         r=subprocess.run([A("cl.exe"),*fl,f"/Fo{o}\\",*map(str,eski)],env=env,capture_output=True,text=True,errors="replace")
         u=[l for l in r.stdout.splitlines() if "warning" in l or "error" in l]; print("\n".join(dict.fromkeys(u)))

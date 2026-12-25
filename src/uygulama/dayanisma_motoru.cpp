@@ -6,9 +6,9 @@
 #include "../asm_cekirdek/mux_sayac_asm.h"
 #include "../asm_cekirdek/oncelik_asm.h"
 #include "../asm_cekirdek/paket_asm.h"
-#include "../simulator/davranis.h"
 #include "../yapay_zeka/adaylar.h"
 #include "../yapay_zeka/uyum_agi.h"
+#include "../yapay_zeka/yeniden_egitim.h"
 
 namespace kampus::uygulama {
 
@@ -169,16 +169,6 @@ struct DayanismaMotoru::Ic {
         u.tur = tur; u.talepNo = t.no; u.destekci = destekci; u.talep = t;
         if (const Destekci* d = destekciler.bul(destekci)) u.kayit = d->k;
         undo.it(u);
-    }
-    std::vector<yz::Ornek> sim(std::uint32_t tohum, std::size_t enFazla) const {
-        std::vector<yz::Ornek> v;
-        while (v.size() < enFazla) {
-            simulator::SimAyar a;
-            a.tohum = tohum++; a.rastgeleSira = true; a.secim = simulator::Secim::RASTGELE; a.ornekler = &v;
-            simulator::Calistir(a);
-        }
-        v.resize(enFazla);
-        return v;
     }
 };
 
@@ -493,26 +483,16 @@ EgitimSonucu DayanismaMotoru::yenidenEgit(bool zorla) {
         return r;
     }
     r.calisti = true;
-    // Gercek sonuclarin her besincisi egitime girmez, karsilastirma icin ayrilir.
-    const std::uint32_t t = 40000u + 100u * s.model.surum;
-    std::vector<yz::Ornek> egitim = s.sim(t, 4000u), dogrulama = s.sim(t + 20u, 1000u), ayrilmis = s.sim(t + 40u, 2000u);
-    int n = 0;
+    std::vector<yz::Ornek> sonuclar;
     for (int i = 0; i < s.gbSayi; ++i) {
         if (s.gb[i].sonuc == Sonuc::BEKLIYOR) continue;
         yz::Ornek o;
         std::copy(s.gb[i].oz, s.gb[i].oz + yz::OZNITELIK_SAYISI, o.oz);
         o.etiket = s.gb[i].sonuc == Sonuc::TAMAMLANDI ? 1u : 0u;
-        std::vector<yz::Ornek>& hedef = (n++ % 5 == 4) ? ayrilmis : egitim;
-        hedef.insert(hedef.end(), 8u, o);          // az sayidaki gercek sonuc 8 kez sayilir
+        sonuclar.push_back(o);
     }
-    yz::UyumModeli aday = s.model;
-    yz::EgitimAyari ayar;
-    ayar.gecis = 5;
-    ayar.ogrenme = 0.005f;
-    aday.tohum = t;
-    yz::AgEgit(aday, egitim, dogrulama, ayar, t);
-    const bool donustu = yz::Int8Donustur(aday, dogrulama);
-    r.kabulEdildi = yz::ModelKabul(s.model, aday, ayrilmis, r.eskiHata, r.yeniHata) && donustu;
+    yz::UyumModeli aday;
+    r.kabulEdildi = yz::YenidenEgit(s.model, sonuclar, aday, r.eskiHata, r.yeniHata);
     s.egitilenSonuc = b.etiketliSonuc;
     if (r.kabulEdildi) {
         s.onceki = s.model;
@@ -550,7 +530,9 @@ void DayanismaMotoru::anlikAl(kalicilik::Anlik2& a) const {
         k.geriBildirimSirasi = (t->gbId == YOK || t->gbId < s.gbTaban) ? YOK : t->gbId - s.gbTaban;
         a.talepler.push_back(k);
     };
-    for (std::uint32_t no : s.kimlikler(s.acik)) yaz(no);
+    std::vector<std::uint32_t> acik = s.kimlikler(s.acik);
+    std::sort(acik.begin(), acik.end());            // geri alma liste sirasini degistirse de dosya ayni kalir
+    for (std::uint32_t no : acik) yaz(no);
     std::vector<veri::ListeOgesi> g(s.gecmis.boyut());
     const std::size_t m = g.empty() ? 0u : s.gecmis.ileriKopyala(g.data(), g.size());
     for (std::size_t i = 0u; i < m; ++i) yaz(g[i].id);
