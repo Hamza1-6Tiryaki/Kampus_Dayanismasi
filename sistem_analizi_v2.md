@@ -396,9 +396,9 @@ Açılış, öneri, kabul ve tamamlanma günleri kaydedilecektir. Böylece gecik
 - Hazır yapay zeka kütüphaneleri, dış yapay zeka servisleri ve büyük dil modelleri.
 - Serbest sohbet ve metin üretme. Sistem yalnızca yardım isteyen kısa cümleleri sınıflandıracaktır.
 - FPGA/Verilog sentezi. KDA-S yalnızca yazılım benzetimi olacaktır.
-- Gerçek öğrenci verisi.
+- Gerçek öğrenci verisi. Gönüllülerin uydurma durumlar için yazdığı adsız sınav cümleleri bunun dışındadır.
 
-Dışlanan özelliklerin her biri ayrı bir uzmanlık ve doğrulama gerektirir. Cümle anlama kapsamdadır, ancak gerçek öğrenci mesajları toplanmayacağı için Türkçe eğitim cümleleri üretilecektir. Bu sınır arayüzde ve raporda belirtilecek, başarı ayrı hazırlanmış cümlelerle ölçülecektir.
+Dışlanan özelliklerin her biri ayrı bir uzmanlık ve doğrulama gerektirir. Cümle anlama kapsamdadır, ancak grup yazışmaları kullanılmayacağı için Türkçe eğitim cümleleri üretilecektir. Bu sınır arayüzde ve raporda belirtilecek, başarı ayrı hazırlanmış cümlelerle ölçülecektir.
 
 ### 1.3.3. VARSAYIMLAR VE KISITLAR
 
@@ -687,7 +687,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-17 | Popüler kaynaklar için bekleme sırası ve gönüllüler için nöbet sırası tutulacaktır. | Ö | H-6 |
 | FG-18 | Eğitim hatasının değişimi grafik arayüzde gösterilecektir. | E | H-4 |
 | FG-19 | Öğrenci ve talepler, kullanıcının seçtiği CSV dosyalarından toplu yüklenebilecektir. | Ö | H-1 |
-| FG-20 | Öğrenci ihtiyacını tek cümleyle yazabilecek; kategori, aciliyet ve bina Anlam Ağı ile çıkarılacaktır. Ağın emin olmadığı alan işaretlenecek, kullanıcı düzeltebilecektir. | Z | H-3 |
+| FG-20 | Öğrenci ihtiyacını tek cümleyle yazabilecek; kategori, aciliyet ve bina, kelime kurallarıyla desteklenen Anlam Ağı ile çıkarılacaktır. Sistemin emin olmadığı alan işaretlenecek, kullanıcı düzeltebilecektir. | Z | H-3 |
 | FG-21 | Sistem en uygun destekçiyi kendisi seçip teklif gönderecek, ret gelirse sıradaki adaya kendiliğinden geçecektir. Cevap bekleyen kişiye ikinci teklif gitmeyecektir. | Z | H-3 |
 | FG-22 | Yapay zeka kapatılabilecek; kapalıyken cümle anlaşılmayacak ve hiçbir talep eşleşmeyecektir. | Ö | H-3 |
 
@@ -1280,7 +1280,7 @@ T-01 – T-16 önceki test listesidir; T-03 genişletilmiştir. Mevcut derlemeni
 | YZ-8 | Etiketli bir eşleşme | Geri al, eğitim kümesini listele | Kayıt kümede yok |
 | YZ-9 | Bir baytı değiştirilmiş dosya | Program açılır | Başlangıç ağırlıkları yüklenir, uyarı görünür |
 | YZ-10 | YZ-6 çalışması | En yoğun %10'un payı hesaplanır | En fazla %60 |
-| YZ-11 | 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler anahtar kelime kurallarına da verilir | KDA-S ile x86 sonucu aynı; iki yöntemin oranları raporda |
+| YZ-11 | 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler yalnız ağa ve yalnız kurallara da verilir | KDA-S ile x86 sonucu aynı; üç yöntemin oranları raporda |
 | YZ-12 | 40 açık talep, 60 destekçi | Rastgele teklif, kabul, ret, sonuç ve geri alma; ayrıca yapay zeka kapatılır | Hiç kimsede iki bekleyen teklif yok; kapalıyken eşleşme yok |
 
 YZ-1 için rastgele değerlerin yanında −128, 127 ve 0'dan oluşan uç matrisler de kullanılacaktır. YZ-7'de bozuk modelin reddedilmesi yeterli değildir; ret nedeninin günlükte görülmesi de beklenecektir.
@@ -2059,7 +2059,7 @@ Sınırlar modelin dışında, ayrı kod olarak uygulanacaktır. Ağa yalnızca 
 | YZ-8 | Geri alınan eşleştirmenin sonucu eğitim verisinde kalmayacaktır. |
 | YZ-9 | Bozuk ağırlık dosyasında program başlangıç ağırlıklarıyla açılacaktır. |
 | YZ-10 | En yoğun %10 destekçinin tamamlanan işlerdeki payı %60'ı geçmeyecektir. |
-| YZ-11 | Anlam Ağı KDA-S'de ve x86'da aynı int32 sonuçları verecektir. Başarısı, eğitimde ve geliştirmede kullanılmayan cümlelerle ölçülecek ve anahtar kelime kurallarıyla yan yana raporlanacaktır. |
+| YZ-11 | Anlam Ağı KDA-S'de ve x86'da aynı int32 sonuçları verecektir. Başarısı, eğitimde ve geliştirmede kullanılmayan cümlelerle ölçülecek; birleşik yöntem, yalnız ağ ve yalnız kurallar yan yana raporlanacaktır. |
 | YZ-12 | Ret sonrasında teklif kendiliğinden sıradaki adaya geçecek, hiç kimsede iki bekleyen teklif olmayacak, yapay zeka kapalıyken hiçbir talep eşleşmeyecektir. |
 
 Sabit destekçi seçme yöntemleri yalnızca kıyas için kullanılacaktır.
@@ -2368,9 +2368,17 @@ Anlam Ağı, öğrencinin yazdığı cümleden talebin üç alanını çıkaraca
 
 **Güven yüzdesi.** Her alan için softmax ile bir yüzde hesaplanacaktır. Yüzde 60'ın altındaki alan sarı gösterilip kullanıcıdan denetlemesi istenecektir. Kategori "yardım isteği değil" çıkarsa kullanıcı düzeltmeden talep açılmayacaktır. Bina söylenmemişse öğrencinin profilindeki bina kullanılacaktır.
 
-**Eğitim verisi.** Gerçek öğrenci mesajı toplanmayacaktır. Cümleler; istek kalıpları, ders ve malzeme adları, aciliyet ve yer ifadelerinin rastgele birleştirilmesiyle üretilecek, yazım hataları ve ilgisiz kelimeler eklenecektir. Satış, kayıp eşya, duyuru ve şikâyet cümleleri "yardım isteği değil" sınıfını oluşturacaktır.
+**Kelime kurallarıyla birleştirme.** Her alan için kısa bir anahtar kelime listesi de tutulacaktır. Listenin gösterdiği sınıfa, ağın çıktısına eklenen sabit bir oy verilecektir:
 
-**Ölçme kuralı.** Üretilen cümlelerle ölçüm tek başına yeterli değildir, çünkü sınav ile eğitim aynı kalıplardan gelir. Bu nedenle üretici kodu görmeden yazılmış ayrı cümleler kullanılacaktır. Hatalarına bakılarak eğitimin iyileştirildiği cümleler **geliştirme kümesi** sayılacak, son sonuç ise model dondurulduktan sonra bir kez açılan yeni bir kümeden alınacaktır. Aynı cümleler elle yazılmış anahtar kelime kurallarıyla da sınıflandırılacak ve sonuç ağın lehine olmasa da yazılacaktır.
+`sonuç = en büyük(ağın çıktısı + kural oyu)`
+
+Oyun büyüklüğü, kelimenin bulunup bulunmadığına göre alan başına iki sayıdır. Bu sayılar ağın eğitiminde kullanılmamış geliştirme cümlelerinde seçilecek ve çapraz sınamayla denetlenecektir. Ağın kendi seçtiği sınıfa verdiği puan üstünlüğü oydan büyükse ağın kararı kalır, küçükse kuralın gösterdiği sınıf seçilir. Güven yüzdesi birleşik sonuçtan hesaplanacaktır. Ağ KDA-S'de, kelime araması ve toplama x86'da çalışacaktır.
+
+**Eğitim verisi.** Eğitimde gerçek öğrenci mesajı kullanılmayacaktır. Cümleler; istek kalıpları, ders ve malzeme adları, aciliyet ve yer ifadelerinin rastgele birleştirilmesiyle üretilecek, yazım hataları ve ilgisiz kelimeler eklenecektir. Satış, kayıp eşya, duyuru ve şikâyet cümleleri "yardım isteği değil" sınıfını oluşturacaktır.
+
+**Ölçme kuralı.** Üretilen cümlelerle ölçüm tek başına yeterli değildir, çünkü sınav ile eğitim aynı kalıplardan gelir. Bu nedenle üretici kodu görmeden yazılmış ayrı cümleler kullanılacaktır. Hatalarına bakılarak eğitimin iyileştirildiği cümleler **geliştirme kümesi** sayılacak, son sonuç ise model dondurulduktan sonra bir kez açılan yeni bir kümeden alınacaktır. Aynı cümleler yalnız kurallarla ve yalnız ağla da sınıflandırılacak, farkın rastlantı olup olmadığı eşleştirilmiş işaret sınamasıyla incelenecek ve sonuç ağın lehine olmasa da yazılacaktır.
+
+**Gönüllü cümleleri.** Son aşamada gönüllü öğrencilerden kısa bir formla, uydurma durumlar için yazılmış adsız mesajlar istenecektir. Formda ad, e-posta, numara ve sağlık bilgisi istenmeyecek; bu mesajlar yalnızca ölçümde kullanılacaktır.
 
 ### 3.6.13. YAPAY ZEKA DESTEKLİ Mİ, YAPAY ZEKALI MI?
 
@@ -2378,7 +2386,7 @@ Yapay zeka **destekli** bir sistemde işi insan yapar, yapay zeka yardım eder; 
 
 | Adım | Kim yapacak? |
 |---|---|
-| Cümleyi anlama | Anlam Ağı |
+| Cümleyi anlama | Anlam Ağı ve destekleyen kelime kuralları |
 | Talep sırasını belirleme | Assembly öncelik formülü |
 | Uygunluk sınırları (sınav, görev sayısı, engelsiz yol) | Boole kapısı ve kurallar |
 | Kişiyi seçme ve teklifi gönderme | Uyum Ağı |
@@ -2537,7 +2545,7 @@ Sunumda ağın eğitilmesi beklenmeyecek, önceden eğitilmiş ağırlıklar kul
 
 **16. Neden en fazla 4.095 talep?** Talep numarası, 32 bitlik komut kelimesinde 12 bit yer kaplar ve 0 kullanılmaz. Öğrencinin tam numarası ayrıca 32 bit saklandığından öğrenci sayısında bu sınır yoktur.
 
-**17. Cümle anlama için anahtar kelime aramak yetmez miydi?** Yetebilir; bu nedenle iki yöntem aynı cümlelerle karşılaştırılacaktır. Kurallar elle yazılır ve her yeni ifade için güncellenir. Ağ ise örneklerden öğrenir, güven yüzdesi verir ve aynı KDA-S donanımını kullanır. Sonuç hangi yöntemin lehine olursa olsun yazılacaktır.
+**17. Cümle anlama için anahtar kelime aramak yetmez miydi?** Kurallar "haftaya", "acil" gibi açık ifadelerde güçlüdür, listede olmayan sözcükte ise yanıt veremez. Ağ yeni ifadeleri tanıyabilir, ama açık bir kelimeyi kaçırabilir. Bu nedenle ikisi birlikte kullanılacaktır. Yalnız ağ, yalnız kural ve birleşik yöntem aynı cümlelerle ölçülecek, sonuç hangisinin lehine olursa olsun yazılacaktır.
 
 **18. Yapay zeka araçları kullanılıyor mu?** Evet. Bu analizin hazırlanmasında kullanılmıştır, kodlama ve testte de kullanılacaktır. Kullanım beyan edilecek; tasarım kararları, varsayımlar ve bilinen sınırlar belgelerde açıklanacaktır.
 

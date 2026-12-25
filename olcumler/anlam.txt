@@ -1,86 +1,63 @@
-### GELISTIRME (240 cumle; egitim verisi bu hatalara bakilarak cesitlendirildi)
+### OY AGIRLIGI SECIMI (240 cumle, agin gormedigi)
+kategori: ag 88.8 kural 92.5 birlesik 97.9 (capraz 96.2) agirlik 3.25 / 4.00
+aciliyet: ag 85.4 kural 95.8 birlesik 97.5 (capraz 97.5) agirlik 3.50 / 7.50
+bina: ag 93.8 kural 94.6 birlesik 95.8 (capraz 95.4) agirlik 1.00 / 4.75
+
+### GELISTIRME (480 cumle)
 dogrulama, sentetik ve kismen gorulmemis ifadeler (6000): kategori 96.5 aciliyet 92.8 bina 96.0 hepsi 86.6
-bagimsiz sinav (240 cumle): kategori 98.3 aciliyet 95.4 bina 98.3 hepsi 92.9 | kategoride %60+ guvenli 228 cumlede dogruluk 99.6 | 23816 cevrim
+bagimsiz sinav (480 cumle): kategori 98.8 aciliyet 98.1 bina 97.7 hepsi 95.2 | kategoride %60+ guvenli 470 cumlede dogruluk 99.1 | 23816 cevrim
+karisiklik (satir gercek, sutun tahmin):
+  70   0   0   0   0   0   0
+   0  70   0   0   0   0   0
+   0   0  66   0   4   0   0
+   0   0   0  70   0   0   0
+   0   0   0   1  69   0   0
+   0   0   0   0   0  70   0
+   0   0   0   0   0   1  59
+anahtar kelime kurallari: kategori 94.4 aciliyet 97.1 bina 95.6 hepsi 87.9
+yalniz ag: kategori 93.5 aciliyet 90.4 bina 96.0 hepsi 83.8
+dogru talep (yardim istegi degilse yalniz kategori sayilir): birlesik 98.5 kural 93.1 yalniz ag 85.4
+birlesik - kural: yalniz birlesik dogru 35, yalniz digeri dogru 0, p = 0.000
+birlesik - yalniz ag: yalniz birlesik dogru 62, yalniz digeri dogru 7, p = 0.000
+
+### SON SINAV (kod donduktan sonra acildi)
+dogrulama, sentetik ve kismen gorulmemis ifadeler (6000): kategori 96.5 aciliyet 92.8 bina 96.0 hepsi 86.6
+  [2 2 0] -> [4 2 0] (%53 %99 %99) yarınki sınav için sinyal ve sistemler çıkmış soruları lazım mühendislik kantininde fotokopi çektirip geri verebilirim
+  [6 1 9] -> [6 2 9] (%99 %61 %99) slm arklar bu grup ne icin acildi yeni katildim da
+  [3 3 1] -> [6 3 1] (%47 %99 %97) kütüphane sessiz alan dışındaki masalardayım şu an integralde alan hesabında takıldım hemen 20 dk bakabilecek biri var mı
+  [0 3 1] -> [0 3 9] (%99 %99 %58) kütüp 2. kattayım şu an mikroiktisat kitabı lazım hemen ödünç verip 2 saat sonra geri alabilecek biri var mı
+  [6 1 9] -> [6 2 4] (%82 %99 %96) yemekhanedeki çorba bugün resmen su gibiydi bu yemek fiyatlarına yazık gerçekten
+  [3 2 2] -> [2 2 2] (%66 %99 %99) yarın sınavım var fen edebiyat kantininde kuantum mekaniği giriş konularını özetleyip anlatabilecek biri olur mu
+  [0 0 2] -> [0 1 2] (%99 %81 %93) slm gelecek hafta lazim, klasik mantik ders kitabini odunc verebilecek olan fen edebiyat binasinda bulusalim
+  [1 0 2] -> [1 1 2] (%97 %71 %99) gelecek hafta için lam ve lamel lazım fen-edebiyat fakültesinden alabilirim elinde fazladan olan var mı
+  [6 1 9] -> [6 2 9] (%72 %99 %99) yarın akşamki amatör tiyatro gösterisine iki tane biletim fazladan var isteyen alır mı
+  [3 2 3] -> [1 2 3] (%77 %99 %99) bugun icinde lab merkezinde osiloskop ekranini nasil okuyacagimizi gosterebilecek ust sinif varmi
+  [2 2 4] -> [4 2 4] (%62 %99 %99) bu akşam yemekhane önünde buluşup makroekonomi çıkmış sorularını fotokopi için ödünç verebilecek var mı
+  [6 1 9] -> [6 1 7] (%98 %99 %95) arkadaslar yurtlardaki camasir makinelerinin cogu bozuk kime sikayet edicez bunu
+  [6 1 9] -> [6 1 6] (%96 %99 %97) öğrenci işleri telefonlara hiç bakmıyor kaç gündür arıyorum açan yok
+  [1 1 5] -> [6 1 5] (%50 %99 %98) sbf binasında tansiyon aleti ödünç verebilecek üst sınıf arkadaş var mı acaba
+  [1 0 6] -> [1 1 6] (%99 %58 %99) önümüzdeki hafta için lab önlüğü arıyorum öğrenci işleri önünde buluşup alabilirim
+  [3 0 6] -> [6 0 6] (%38 %99 %98) acele değil önümüzdeki hafta öğrenci işleri önünde oturup borçlar hukuku temel kavramları üstünden geçecek üst sınıf var mı
+  [3 2 7] -> [6 2 7] (%35 %99 %96) yarın sabah sınava giricem bu akşam yurtlarda diferansiyel denklem çalışacak grup var mı katılabilir miyim
+  [6 1 9] -> [6 2 9] (%99 %70 %99) mrb bu sene yaz okulu açılacak mı kesin bilgisi olan varmı
+  [3 2 8] -> [6 2 8] (%78 %99 %96) bugün içinde kültür merkezi fuayede sunum provamı dinleyip geri bildirim verecek üst sınıf bir arkadaş var mı
+  [6 1 9] -> [6 3 4] (%98 %94 %81) yemekhane sırası kapıdan dışarı taşmış yarım saattir ilerlemiyoruz yeter artık
+  [6 1 9] -> [2 1 9] (%74 %99 %63) hafta sonu şehir merkezine gidecek olan var mı ortak taksi tutabiliriz
+  [6 1 9] -> [6 3 3] (%90 %99 %97) lab merkezindeki bilgisayarlar çok yavaş açılıyor yarım saat bekledik resmen
+  [6 1 9] -> [6 2 9] (%98 %99 %99) iyi akşamlar arkadaşlar yarın hava yağmurluymuş şemsiyenizi unutmayın
+  [1 1 9] -> [6 1 9] (%99 %99 %99) arklar fazladan mantar tıpa ve saat camı olan var mı bizimkiler kırıldı
+  [4 0 9] -> [4 1 9] (%99 %84 %99) gelecek hafta pazartesi için askıda yemek fişi paylaşabilecek arkadaş var mı şimdiden tşk
+bagimsiz sinav (240 cumle): kategori 95.4 aciliyet 95.4 bina 97.5 hepsi 89.6 | kategoride %60+ guvenli 234 cumlede dogruluk 97.4 | 23816 cevrim
 karisiklik (satir gercek, sutun tahmin):
   35   0   0   0   0   0   0
-   0  35   0   0   0   0   0
-   0   0  34   1   0   0   0
-   0   0   0  34   0   1   0
+   0  33   0   0   0   0   2
+   0   0  33   0   2   0   0
+   0   1   1  29   0   0   4
    0   0   0   0  35   0   0
    0   0   0   0   0  35   0
-   0   0   1   0   0   1  28
-anahtar kelime kurallari: kategori 95.0 aciliyet 97.5 bina 96.7 hepsi 89.6
-
-### SON SINAV (model donduktan sonra acildi)
-dogrulama, sentetik ve kismen gorulmemis ifadeler (6000): kategori 96.5 aciliyet 92.8 bina 96.0 hepsi 86.6
-  [4 0 0] -> [0 0 0] (%37 %99 %92) haftaya teknik cizim odevim baslayacak maddi olarak biraz sikistim elinde fazladan A3 cizim kagidi olan varsa muhendislik binasinda paylasabilir mi acelesi yok
-  [6 1 9] -> [1 1 9] (%69 %83 %91) mezun olduğum için M beden beyaz lab önlüğümü ve koruyucu gözlüğümü 300 liraya satıyorum
-  [3 2 2] -> [3 1 2] (%38 %57 %91) yarin sunumum var fen edebiyat kantininde bana ingilizce telaffuz ve sunum pratiginde yardimci olacak biri cikar mi
-  [3 3 3] -> [2 3 3] (%64 %99 %94) şu an lab merkezindeyim 1 saate vize var thevenin norton eşdeğer devresini bi türlü oturtamadım hemen 15 dk anlatabilecek biri var mı acil
-  [0 3 3] -> [0 3 2] (%99 %99 %48) acil su an lab merkezinin onundeyim 15 dk sonra acik kitap sinavi var analitik kimya ders kitabi olan hemen verebilir mi
-  [6 1 9] -> [6 2 4] (%53 %59 %69) bugün yemekhanedeki makarna tamamen hamur olmuştu her geçen gün kalite düşüyor resmen
-  [6 1 9] -> [1 3 9] (%34 %87 %39) kütüpte çanta bırakıp 4 saat kaybolanlar yüzünden oturacak masa yok resmen
-  [0 1 5] -> [0 2 5] (%97 %38 %99) mrb saglik bilimleri binasindayim, ilk sinifim da anatomi kitabini hic bulamadim kimsede bi ayligina odunc verebilecek ust sinif cikar mi acaba temiz kullanirim soz
-  [6 1 9] -> [2 2 9] (%85 %65 %24) tüm vize final çıkmışlarını ve özetlerini düzenledim 100 liraya pdf olarak satıyorum almak isteyen yazsın
-  [5 3 6] -> [5 3 2] (%99 %99 %48) hemen simdi ogrenci isleri onundeyim ayagim alcida merdivenleri inip cikamiyorum 10 dk icinde yanima gelip eslik edebilecek biri var mi cok acil
-  [3 3 7] -> [3 3 8] (%91 %99 %39) yurtlar etut salonundayim bir saate odev teslimi var python recursion mantigini hemen oturup anlatabilecek biri lazim cok acil
-  [6 1 9] -> [3 3 7] (%45 %64 %55) yurtlara yakın 2+1 daireme temiz düzenli erkek ev arkadaşı arıyorum kira 7 bin
-  [2 0 8] -> [2 3 8] (%78 %87 %94) önümüzdeki hafta çalışmaya başlayacağım, antik çağ felsefe tarihi ders notlarını kültür merkezi civarında verebilecek var mı
-  [5 1 8] -> [5 2 8] (%98 %48 %98) kültür merkezi önündeyim, tekerlekli sandalye ile yokuşu çıkmakta zorlanıyorum salona kadar itmeme yardımcı olacak biri var mı
-  [1 1 8] -> [1 0 8] (%97 %74 %95) spor merkezi tarafindayim elinde fazladan krokodil kablo bulunan varsa bi kac gunlugune alabilir miyim
-  [0 1 9] -> [0 0 9] (%99 %99 %95) bulamadim bi turlu su olasilik istatistik kitabini ya, pdf degil basili kitap lazim odunc vericek biri yok mu
-  [4 1 9] -> [4 2 9] (%94 %40 %94) merhaba ay sonu gelmeden param bitti bu hafta askida yemek hakki paylasabilecek hayirsever arkadaslar var mi acaba
-  [6 1 9] -> [2 1 0] (%56 %70 %94) eduroam yine müh binasında çekmiyo sınav haftası çıldırtıyo insanı ya
-  [3 1 9] -> [3 0 9] (%98 %94 %86) arkadaşlar merhaba ben ilk defa bu dersi alıyorum organik kimyada stereokimya kısmını derste hiç yakalayamadım videolardan da tam oturmadı müsait olan bi üst sınıf oturup beraber birkaç soru çözsek çok dua ederim
-  [3 2 0] -> [2 2 0] (%32 %99 %95) yarın sınavım var özdeğer özvektör sorularında sürekli takılıyorum mühendislik fakültesinde bugün yarım saat anlatabilecek biri var mı
-  [1 3 0] -> [2 3 0] (%50 %99 %91) 10 dkya proje teslimi var mühendislik binasındayım yan keski ya da kargaburun acil hemen lazım
-  [6 1 9] -> [1 2 9] (%63 %94 %95) bu akşam 9'da halı saha maçına 1 kaleci 1 oyuncu eksiğimiz var gelecek olan yazsın
-  [0 3 1] -> [0 3 8] (%96 %98 %34) kütüp 2. kat acill kalkülüs 1 kitabı lazım raflar bomboş 2 saatliğine ödünç verecek biri??
-  [1 1 2] -> [1 0 2] (%61 %97 %80) fen edebiyatta olup fazladan pipet puarı bulunan var mıdır bizimki yırtıldı da ödünç rica edecektim
-  [4 1 3] -> [4 2 3] (%99 %58 %97) lab merkezindeyim bugünlerde biraz dardayım askıda yemek fişi paylaşabilecek bir arkadaş varsa çok sevinirim
-  [0 1 3] -> [0 0 3] (%92 %99 %97) Merkezi lab civarında olup elinde Fizik 2 ders kitabı bulunan var mı, iki haftalığına ödünç rica edecektim.
-  [3 1 3] -> [3 0 3] (%98 %42 %99) merkezi labdayım matlab ile grafik çizdirme ve döngü mantığını birlikte bakıp anlatabilecek birisi var mı
-  [3 2 4] -> [2 2 4] (%37 %98 %96) aksama kadar muhasebe yevmiye kayitlari ve bilanco cikarmayi anlamam lazim yemekhane masalarinda bi yarim saat gosterebilecek var mi
-  [6 1 9] -> [6 3 9] (%71 %50 %97) ikinci el bilimsel hesap makinesi ve multimetre satılıktır çok az kullanıldı fiyat için yazın
-  [6 1 9] -> [5 1 0] (%89 %79 %99) mühendislik fakültesi asansörü üç haftadır bozuk hiçbir yetkili gelip tamir etmiyor rezalet
-  [2 0 6] -> [2 1 6] (%77 %67 %98) gelecek hafta lazim olacak idare hukuku ders notlari elinde duzenli olan varsa ogrenci isleri binasinda bulusup bakabilir miyim
-  [6 1 9] -> [3 0 9] (%60 %72 %51) yazılım alanında part-time stajyer arayan bir tanıdık firma var cv göndermek isteyen olursa iletebilirim
-  [4 0 6] -> [3 0 6] (%48 %99 %98) onumuzdeki hafta staj dosyasi hazirlayacagim telli dosya ve ayrac destegi yapabilecek var mi ogrenci isleri onunde alabilirim acelesi yok
-  [6 1 9] -> [4 1 9] (%43 %78 %63) cuma günkü rock konserine gidemeyeceğim için biletimi aldığım fiyattan devrediyorum
-  [2 1 7] -> [2 0 7] (%92 %51 %99) yurtlarda kalanlardan algoritma analizi gecmis donem final sorulari elinde olan var midir
-  [3 1 7] -> [5 0 7] (%65 %41 %95) yurtlarda kalip fizik 1 newton yasalarindan beraber soru cozmek isteyen arkadas var mi tek basima ilerleyemiyorum
-  [6 1 9] -> [6 2 9] (%46 %97 %88) bugün kampüste acayip rüzgar var çıkacak olanlar kalın giyinsin donduk resmen
-  [3 2 8] -> [0 2 8] (%65 %94 %98) bugun icinde C++ pointer ve bellek yonetimini kavramam gerek spor merkezi onunde bulusup anlatabilecek olan var mi
-  [1 3 8] -> [4 3 8] (%57 %99 %95) kültür merkezi önü çok acil pH kağıdı lazım yarım saate deney teslimi var birkaç yaprak yeter
-  [6 1 9] -> [6 3 9] (%86 %74 %98) ders seçimi saat 10'da açıldı sistem 10.01'de çöktü yine hiçbir seçmeli dersi alamadık
-  [5 0 9] -> [5 0 1] (%99 %99 %33) haftaya salı günü kampüste birkaç işim var tekerlekli sandalye kullanıyorum yokuşlarda refakat edebilecek gönüllü arkadaş arıyorum acelesi yok
-  [6 1 9] -> [3 1 6] (%34 %96 %89) öğrenci işleri önünde birinin öğrenci kartı düşmüş bankın üstüne koydum bilginiz olsun
-  [0 1 1] -> [0 0 1] (%75 %80 %96) kutuphanedeym organik kimya kitabini bi hafta odunc alabilecegim ust donem arkadas var mi acaba
-  [4 3 3] -> [3 3 3] (%66 %99 %92) hemen simdi lab merkezi onundeyim 15 dk icinde grafik cizip teslim etmem lazim alacak param kalmadi 2 yaprak milimetrik kagit verebilecek var mi acil
-  [1 0 3] -> [5 0 3] (%30 %99 %97) haftaya fizik deneyinde sure tutmak icin lab kronometresi lazim olacak lab merkezinde musait bir gun alabilirim
-  [3 0 4] -> [4 0 4] (%61 %99 %96) haftaya kadar acelesi yok yemekhanede öğle arası buluşup almanca A2 gramer konularını çalıştırabilecek bir arkadaş var mı
-  [5 1 4] -> [5 0 4] (%99 %56 %96) yemekhane önündeyim görme engelliyim yemek alıp boş bir masaya geçene kadar eşlik edebilecek biri var mı?
-  [6 1 9] -> [3 3 6] (%30 %68 %97) öğrenci işlerine telefonla ulaşmak imkansız yarım saattir çalıyor açan yok
-  [6 1 9] -> [6 0 9] (%64 %41 %50) yurtlarda iki gündür akşamları sıcak su akmıyor yönetime bildiren oldu mu
-  [4 1 5] -> [4 2 5] (%91 %90 %96) sağlık bilimleri kantinindeyim, bugünlerde maddi olarak biraz zorlanıyorum askıda yemek desteği alabileceğim biri var mı
-  [1 0 7] -> [0 0 7] (%37 %99 %86) Acelesi yok, ne zaman müsait olursanız lehim pompası ve pasta ödünç alabilir miyim? Yurtlar kantininde buluşabiliriz.
-  [3 2 8] -> [2 2 8] (%41 %97 %96) bugün içinde maliyet muhasebesi başabaş noktası sorularını anlamam lazım kültür merkezi önünde buluşup anlatabilecek var mı
-  [2 1 9] -> [2 3 9] (%99 %41 %75) finansal yönetim çıkmış vize ve final soruları elinde olan arkadaşlar paylaşabilirse çok makbule geçer
-  [6 1 9] -> [5 2 8] (%53 %56 %97) kültür merkezinde perşembe akşamı ücretsiz tiyatro gösterimi varmış gidecek olan var mı
-  [3 3 9] -> [3 2 9] (%99 %94 %86) anlatacak biri lazım acil fourier dönüşümünü, 45 dk sonra sınav var temel özellikleri yeter nolur
-  [5 2 9] -> [5 2 6] (%97 %94 %25) bugün içinde kampüs içi işlerim için bana yol tarifi edip yürürken refakat edebilecek bir arkadaş var mı görme engelliyim
-  [4 0 9] -> [3 0 9] (%56 %84 %93) acelesi yok önümüzdeki hafta proje posteri için fazladan karton ve yapıştırıcı paylaşabilecek biri çıkarsa çok mutlu olurum
-  [5 0 9] -> [5 0 8] (%72 %99 %24) onumuzdeki hafta boyunca koltuk degnegi kullanacagim ders aralarinda sinif degistirirken eslik edebilecek arkadas ariyorum hic acelesi yok
-  [3 1 9] -> [3 3 9] (%96 %82 %94) genetik çaprazlama ve olasılık problemlerini bir türlü çözemiyorum biriyle oturup çalışsak çok iyi olur
-  [0 0 9] -> [0 1 9] (%98 %71 %88) gelecek hafta projeye baslarken lazim olacak veritabani yonetim sistemleri ders kitabini odunc verebilecek var mi
-  [3 1 9] -> [3 0 3] (%99 %81 %36) finansal matematik bileşik faiz ve anüite sorularında destek olabilecek birlikte çalışacak bir arkadaş arıyorum
-bagimsiz sinav (240 cumle): kategori 88.8 aciliyet 85.4 bina 93.8 hepsi 74.6 | kategoride %60+ guvenli 213 cumlede dogruluk 95.3 | 23816 cevrim
-karisiklik (satir gercek, sutun tahmin):
-  35   0   0   0   0   0   0
-   1  31   1   0   1   1   0
-   0   0  35   0   0   0   0
-   1   0   4  28   1   1   0
-   1   0   0   3  31   0   0
-   0   0   0   0   0  35   0
-   0   3   2   4   1   2  18
-anahtar kelime kurallari: kategori 86.7 aciliyet 94.2 bina 94.2 hepsi 76.7
+   0   0   1   0   0   0  29
+anahtar kelime kurallari: kategori 90.4 aciliyet 96.2 bina 97.5 hepsi 85.4
+yalniz ag: kategori 95.4 aciliyet 90.8 bina 95.0 hepsi 85.4
+dogru talep (yardim istegi degilse yalniz kategori sayilir): birlesik 93.3 kural 89.6 yalniz ag 87.1
+birlesik - kural: yalniz birlesik dogru 15, yalniz digeri dogru 5, p = 0.041
+birlesik - yalniz ag: yalniz birlesik dogru 17, yalniz digeri dogru 7, p = 0.064

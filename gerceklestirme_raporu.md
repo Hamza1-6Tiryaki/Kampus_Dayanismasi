@@ -19,7 +19,7 @@ Uygulama tamamlanmıştır. Aşağıdaki sonuçlar çalışan C++ sürümünden 
 | FG-15, FG-16 | Tamam | YZ-1, KDA-S ekranı, bölüm 5 |
 | FG-17 | Tamam | Bekleme sırası ve nöbet ekranı |
 | FG-19 | Tamam | Dosya seçme penceresi, `test_gui` |
-| FG-20 | Tamam; başarısı sınırlı | YZ-11, bölüm 3 |
+| FG-20 | Tamam; gerçek öğrenci mesajıyla denenmedi | YZ-11, bölüm 3 |
 | FG-21, FG-22 | Tamam | YZ-12: `test_anlam`, `test_gui` |
 | FG-18 | Yapılmadı | İsteğe bağlıydı; eğitim grafiği arayüze eklenmedi |
 
@@ -39,7 +39,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kalicilik_v2` | Sürüm 2 ve 3 dosyaları | 114 | 0 |
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
-| `test_anlam` | Anlam Ağı, teklif, ret, geri alma ve kapatma testi | 23 | 0 |
+| `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma ve kapatma testi | 27 | 0 |
 | `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, günlük ve 40.000 rastgele tıklama | 49 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
@@ -101,20 +101,23 @@ Uyum Ağı on durumun hepsinde iki sabit yöntemi geçmiştir. Son satırda üç
 
 **YZ-11: Anlam Ağı'nın cümle anlama başarısı**
 
-| Cümle kümesi | Yöntem | Kategori | Aciliyet | Bina | Üçü birden |
+| Yöntem (son sınav, 240 cümle) | Kategori | Aciliyet | Bina | Üçü birden | Doğru talep |
 |---|---|---|---|---|---|
-| **Son sınav, 240 cümle** | **Anlam Ağı** | **%88,8** | **%85,4** | **%93,8** | **%74,6** |
-| Son sınav, 240 cümle | Anahtar kelime kuralları | %86,7 | %94,2 | %94,2 | %76,7 |
-| Geliştirme, 240 cümle | Anlam Ağı | %98,3 | %95,4 | %98,3 | %92,9 |
-| Üretilmiş doğrulama, 6.000 cümle | Anlam Ağı | %96,5 | %92,8 | %96,0 | %86,6 |
+| **Ağ ve kurallar birlikte (programdaki)** | **%95,4** | **%95,4** | **%97,5** | **%89,6** | **%93,3** |
+| Yalnız kelime kuralları | %90,4 | %96,2 | %97,5 | %85,4 | %89,6 |
+| Yalnız Anlam Ağı | %95,4 | %90,8 | %95,0 | %85,4 | %87,1 |
 
-Geçerli sonuç ilk satırdır. Son sınav cümleleri model dondurulduktan sonra bir kez açılmış, sonuç görüldükten sonra ne model ne de cümleler değiştirilmiştir.
+"Doğru talep" sütununda, yardım isteği olmayan mesajın yalnızca ayırt edilmesi yeterlidir; öyle bir mesajda aciliyet ve bina kullanılmaz. Bu ölçü sınav açılmadan önce tanımlanmıştır.
 
-**Ağ, elle yazılmış kurallardan daha iyi değildir.** Kategoride 2,1 puan öndedir; aciliyette 8,8 puan, üç alanın birlikte doğruluğunda 2,1 puan geridedir. 240 cümlede 2 puanlık fark rastlantı olabilir; aciliyetteki fark ise belirgindir. Aciliyet çoğunlukla "haftaya", "acil" gibi birkaç kelimeyle anlatıldığından basit arama burada iyi çalışır. Kategoride ağın en çok zorlandığı mesajlar yardım isteği olmayanlardır: 30 satış, şikâyet ve duyuru mesajının 18'ini doğru ayırmıştır. Kurallar da geliştirme cümleleri görüldükten sonra yazılmıştır.
+**İki yöntem birbirini tamamlamaktadır.** Ağ kategoride, kurallar aciliyette daha güçlüdür. Birleşik yöntem üç alanı birlikte her birinden 4,2 puan daha sık doğru bulmuştur. Eşleştirilmiş işaret sınamasında kurallara göre fark anlamlıdır (15'e 5 cümle, p = 0,041). Yalnız ağa göre fark sınırdadır (17'ye 7 cümle, p = 0,064); 240 cümle bu farkı kesinleştirmeye yetmez.
 
-Geliştirme ile son sınav arasındaki 18 puanlık fark, geliştirme cümlelerine göre yapılan iyileştirmelerin yeni cümlelere ancak kısmen taşındığını gösterir. Bu yüzden geliştirme sonucu başarı olarak sunulmamalıdır. İlk sınavda da 120 cümlelik ayrı bir küme bir kez açılmış, 1.024 girdili ağ orada kategoride %90,0, üçü birden %80,8 almıştır; bu cümleler ağ büyütülürken kullanıldığı için sonradan geliştirme kümesine katılmıştır.
+**Önceki deneme.** Kurallar eklenmeden önceki sınavda (başka 240 cümle) yalnız ağ üçü birden %74,6, kurallar %76,7 almıştı; ağ kurallardan iyi değildi. Birleştirme bu sonuç üzerine yapılmıştır. O cümleler sonradan geliştirme kümesine alınmış, kural listesi onlara bakılarak genişletilmiş ve oylar onlarda seçilmiştir. İki sınavın cümleleri farklı olduğundan sayılar doğrudan karşılaştırılmamalıdır: ağ değişmediği hâlde yeni sınavda %74,6 yerine %85,4 almıştır, yani yeni cümleler ağ için daha kolaydır.
 
-**Uygulamadaki karşılığı.** Kategoride %60 ve üzeri güven verilen 213 cümlede doğruluk %95,3'tür. Güven bu değerin altındaysa alan sarı gösterilir. Kullanıcı her durumda sonucu talep açılmadan görür ve düzeltebilir. Bütün cümleler yapay zeka araçlarıyla hazırlanmıştır; gerçek öğrenci mesajlarındaki başarı bilinmemektedir.
+**Dürüstlük kuralları.** Son sınav cümleleri kod dondurulduktan sonra bir kez açılmış, sonuç görüldükten sonra ağ, kurallar ve cümleler değiştirilmemiştir. 480 geliştirme cümlesinde birleşik yöntem üçü birden %95,2 almıştır; bu sayı başarı olarak sunulmamalıdır.
+
+**Uygulamadaki karşılığı.** Kategoride %60 ve üzeri güven verilen 234 cümlede doğruluk %97,4'tür. Güven bu değerin altındaysa alan sarı gösterilir. Kullanıcı her durumda sonucu talep açılmadan görür ve düzeltebilir.
+
+**Kalan sınır.** Bütün sınav cümleleri aynı yapay zeka aracıyla, aynı görev metninden yazılmıştır. Gerçek öğrenci mesajlarındaki başarı henüz bilinmemektedir. Bunun için adsız bir gönüllü formu ve ölçme betiği hazırlanmıştır (`form` klasörü); yanıt toplanmamıştır.
 
 Bir cümle KDA-S'de 23.816 çevrim sürmüş, analizdeki hesapla aynı çıkmıştır. Rastgele 40 girdide KDA-S ve x86 sonuçları aynıdır. Yazılım benzetimi bir cümleyi yaklaşık 3,5 ms'de, x86 yordamı 0,07 ms'de çözer.
 
@@ -263,7 +266,7 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 | H-2 | T-03, T-10, T-22 | – | Sağlandı |
 | H-3 | YZ-2, YZ-6 | Sağlandı | Sağlandı: +19,4 puan ilk öneri, +4,4 puan karşılanan talep |
 | H-3 | YZ-10 | %55 (sınır %60) | Sağlandı: %55 |
-| H-3 | YZ-11 | – | Ölçüldü: üç alan birden %74,6; anahtar kelime kuralları %76,7 |
+| H-3 | YZ-11 | – | Ölçüldü: üç alan birden %89,6; yalnız kurallar ve yalnız ağ %85,4 |
 | H-3 | YZ-12 | – | Sağlandı |
 | H-4 | YZ-7, YZ-8 | Denenmedi | Sağlandı: geçmişten öğrenme +0,4 – +2,2 puan karşılanan talep |
 | H-5 | YZ-1 | Ön modelde sağlandı | Sağlandı |
@@ -273,9 +276,9 @@ H-4 karşılanmıştır: sistem her sonuçtan sonra kişi ve kampüs geçmişini
 
 ## 9. SONUÇLARLA İLGİLİ SORULAR
 
-**Sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. Cümleyi Anlam Ağı çözer, kişiyi Uyum Ağı seçer, teklifi ve ret sonrasındaki yeni teklifi sistem gönderir. Yapay zeka kapatıldığında hiçbir talep eşleşmez. Talep sırası ve güvenlik sınırları bilerek formül ve kurallarda, kabul kararı destekçide bırakılmıştır.
+**Sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. Cümleyi Anlam Ağı, kelime kurallarının desteğiyle çözer; kişiyi Uyum Ağı seçer, teklifi ve ret sonrasındaki yeni teklifi sistem gönderir. Yapay zeka kapatıldığında hiçbir talep eşleşmez. Talep sırası ve güvenlik sınırları bilerek formül ve kurallarda, kabul kararı destekçide bırakılmıştır.
 
-**Anahtar kelime kuralları cümlede daha iyiyse ağ neden var?** Ölçüm, ağın bu işte kurallardan üstün olmadığını göstermiştir ve bu açıkça yazılmıştır. Ağın farkı, kuralların elle yazılmaması, her alan için güven yüzdesi vermesi ve ikinci bir ağın aynı KDA-S üzerinde çalıştığını göstermesidir. Asıl kazanç kişi seçimindedir: Uyum Ağı ilk seçimde en yakın yöntemden 19,4 puan daha başarılıdır.
+**Cümleyi ağ mı anlıyor, kelime araması mı?** İkisi birlikte. Ağ bütün cümleyi puanlar, kelime kuralları kendi gösterdiği sınıfa oy ekler. Son sınavda ayrı ayrı %85,4, birlikte %89,6 doğruluk vermişlerdir. Kişi seçimini ise yalnızca Uyum Ağı yapar; ilk seçimde en yakın yöntemden 19,4 puan daha başarılıdır.
 
 **Neden yalnızca en yakın kişi seçilmiyor?** Yakın kişinin saati, isteği veya geçmişi uygun olmayabilir. C++ ölçümünde en yakın yöntem %48,9, Uyum Ağı %68,3 ilk öneri başarısına ulaşmıştır.
 

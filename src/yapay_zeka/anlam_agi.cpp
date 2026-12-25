@@ -16,6 +16,9 @@ std::uint32_t Karma(const char* p, std::size_t n, std::uint32_t tur) {   // FNV-
     for (std::size_t i = 0u; i < n; ++i) h = (h ^ static_cast<unsigned char>(p[i])) * 16777619u;
     return (h ^ (h >> 15)) % static_cast<std::uint32_t>(ANLAM_GIRIS);
 }
+// Kural oyu (dogal logaritma olceginde): kelime bulunduysa / bulunmadiysa. olcum_anlam ayar ile secildi.
+constexpr double KURAL_OYU[3][2] = {{3.25, 4.0}, {3.5, 7.5}, {1.0, 4.75}};
+
 std::int8_t GizliDeger(const AnlamModeli& m, std::int32_t a) {
     const std::int64_t v = (static_cast<std::int64_t>(a) * m.carpan + (std::int64_t{1} << (m.kaydirma - 1))) >> m.kaydirma;
     return static_cast<std::int8_t>(v < 0 ? 0 : (v > 127 ? 127 : v));
@@ -103,18 +106,21 @@ void AnlamPuanla_ASM(const AnlamModeli& m, const std::int8_t* x, std::int32_t (&
     }
 }
 
-bool AnlamCikar(const AnlamModeli& m, const std::string& utf8, Anlam& r, kda_s::SistolikDizi& dizi) {
+bool AnlamCikar(const AnlamModeli& m, const std::string& utf8, Anlam& r, kda_s::SistolikDizi& dizi, bool kuralli) {
     std::int8_t x[ANLAM_GIRIS];
     r = Anlam{};
     if (MetinSade(utf8).size() < 3u || MetinOznitelik(utf8, x) == 0) return false;
     std::int32_t z[ANLAM_CIKTI];
     AnlamPuanla(m, x, z, dizi, &r.olcum);
+    const AnlamKural k = AnlamKuralBul(utf8);
     int* hedef[3] = {&r.kategori, &r.aciliyet, &r.bina};
     for (int b = 0; b < 3; ++b) {
         const std::int32_t* bas = z + ANLAM_BAS[b];
-        const int n = ANLAM_BAS[b + 1] - ANLAM_BAS[b], en = static_cast<int>(std::max_element(bas, bas + n) - bas);
-        double t = 0.0;
-        for (int i = 0; i < n; ++i) t += std::exp((static_cast<double>(bas[i]) - bas[en]) * m.zOlcek);
+        const int n = ANLAM_BAS[b + 1] - ANLAM_BAS[b];
+        double v[ANLAM_BINA], t = 0.0;
+        for (int i = 0; i < n; ++i) v[i] = static_cast<double>(bas[i]) * m.zOlcek + (kuralli && k.tahmin[b] == i ? KURAL_OYU[b][k.bulundu[b] ? 0 : 1] : 0.0);
+        const int en = static_cast<int>(std::max_element(v, v + n) - v);
+        for (int i = 0; i < n; ++i) t += std::exp(v[i] - v[en]);
         *hedef[b] = en;
         r.guven[b] = static_cast<int>(100.0 / t);
     }

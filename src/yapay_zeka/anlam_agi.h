@@ -38,8 +38,11 @@ int MetinOznitelik(const std::string& utf8, std::int8_t (&x)[ANLAM_GIRIS]);
 
 void AnlamPuanla(const AnlamModeli& m, const std::int8_t* x, std::int32_t (&z)[ANLAM_CIKTI], kda_s::SistolikDizi& dizi, kda_s::Olcum* olcum = nullptr);
 void AnlamPuanla_ASM(const AnlamModeli& m, const std::int8_t* x, std::int32_t (&z)[ANLAM_CIKTI]);   // dogrulama
-// Bos veya cok kisa metinde false.
-bool AnlamCikar(const AnlamModeli& m, const std::string& utf8, Anlam& sonuc, kda_s::SistolikDizi& dizi);
+// Anahtar kelime kurallari: tahmin ve kelime bulunup bulunmadigi (kategori, aciliyet, bina).
+struct AnlamKural { int tahmin[3] = {ANLAM_KATEGORI - 1, 1, ANLAM_BINA - 1}; bool bulundu[3] = {}; };
+AnlamKural AnlamKuralBul(const std::string& utf8);
+// Agin ciktisina kural oyu eklenir (kuralli = false: yalniz ag, olcum icin). Bos veya cok kisa metinde false.
+bool AnlamCikar(const AnlamModeli& m, const std::string& utf8, Anlam& sonuc, kda_s::SistolikDizi& dizi, bool kuralli = true);
 
 int AciliyetPuani(int sinif);                    // 3, 7, 11, 14 (1-15 olceginde)
 const AnlamModeli& AnlamBaslangicModeli();       // olcum_anlam tarafindan uretilir

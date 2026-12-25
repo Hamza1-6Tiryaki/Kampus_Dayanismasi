@@ -122,7 +122,7 @@ void EkranYardimCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D
     }
     const float by = an.top + 170.0f;
     c.TintButon(R(an.right - 316.0f, by, an.right - 16.0f, by + 36.0f), L"Talebi Aç, Kişiyi Bul", tema.yesil, Hazir(d), hitler.HoverMi(HIT_YARDIM_AC), hitler, HIT_YARDIM_AC);
-    std::wstring not_ = L"Yanlış anladıysa oklarla düzelt. Anlam Ağı sentetik cümlelerle eğitildi.";
+    std::wstring not_ = L"Yanlış anladıysa oklarla düzelt. Kararı Anlam Ağı ve kelime kuralları birlikte verir.";
     if (!d.yardimMesaj.empty()) not_ = Utf8ToWide(d.yardimMesaj);
     else if (!profil) not_ = L"Bu numarayla kayıtlı profil yok. Önce Profil ekranından kaydol.";
     else if (a.kategori >= kampus::yz::KATEGORI_SAYISI) not_ = L"Bunu yardım isteği olarak anlayamadım. Daha açık yaz veya ne lazım olduğunu oklarla seç.";

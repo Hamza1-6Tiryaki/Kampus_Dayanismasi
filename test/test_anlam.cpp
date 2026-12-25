@@ -38,6 +38,16 @@ static void Ag() {
         {"Haftaya lab için breadboard ve multimetre arıyorum, yurttayım", 1, 0, 7}, {"Yemek kartımda para kalmadı, yemekhanenin önündeyim", 4, 1, 4}};
     for (const auto& s : S) { AnlamCikar(m, s.c, a, dizi); if (a.kategori != s.k || a.aciliyet != s.i || a.bina != s.b) std::printf("  %s -> %d %d %d\n", s.c, a.kategori, a.aciliyet, a.bina); K(a.kategori == s.k && a.aciliyet == s.i && a.bina == s.b, "ekrandaki hazir ornek dogru anlasilir"); }
 }
+static void Kural() {
+    using namespace yz;
+    const auto k = [](const char* s, int a, int b, int c) { const AnlamKural r = AnlamKuralBul(s); if (r.tahmin[0] != a || r.tahmin[1] != b || r.tahmin[2] != c) std::printf("  %s -> %d %d %d\n", s, r.tahmin[0], r.tahmin[1], r.tahmin[2]); return r.tahmin[0] == a && r.tahmin[1] == b && r.tahmin[2] == c; };
+    K(k("KÜTÜPHANEDEYİM, yarın sınav, çıkmış soru?", 2, 2, 1) && k("yemekhanede lab önlüğü lazım hemen", 1, 3, 4), "kural: buyuk harf ve tuzakli yer");
+    K(k("bugünlerde dardayım, askıda yemek", 4, 1, 9) && k("şimdiden sağ olun, kitap arıyorum", 0, 1, 9), "kural: bugunlerde ve simdiden acil sayilmaz");
+    const AnlamKural bos = AnlamKuralBul("zxq"); K(!bos.bulundu[0] && !bos.bulundu[1] && !bos.bulundu[2] && bos.tahmin[0] == 6 && bos.tahmin[1] == 1 && bos.tahmin[2] == 9, "kural: kelime yoksa varsayilan");
+    // Ag ve kural ayrisinca oy sonucu degistirebilir; kural kapatilinca yalniz agin karari kalir.
+    kda_s::SistolikDizi dizi; Anlam a, b; int farkli = 0; for (const char* s : {"arkadaşlar acil kitap", "haftaya", "yarın", "hemen gel", "kütüp", "fotokopi", "çok acelem yok ama hemen", "sbf", "satılık not", "kaleci"}) { AnlamCikar(AnlamBaslangicModeli(), s, a, dizi); AnlamCikar(AnlamBaslangicModeli(), s, b, dizi, false); farkli += a.kategori != b.kategori || a.aciliyet != b.aciliyet || a.bina != b.bina || a.guven[0] != b.guven[0]; }
+    K(farkli > 0, "kural oyu sonuca katilir");
+}
 static void Kur(DayanismaMotoru& m, int kisi) {
     veri::KampusGrafi g; for (int i = 0; i < 8; ++i) g.kenarEkle(i, i + 1, 100, true);
     m.grafAta(g); m.gunAyarla(701u);
@@ -80,7 +90,7 @@ static void Eslestirme() {
     K(bozuk == 0 && kabul > 20, "YZ-12 4000 rastgele adimda hic kimsede iki bekleyen teklif yok");
 }
 int main() {
-    Ag(); Eslestirme();
+    Ag(); Kural(); Eslestirme();
     log::SistemGunlugu gn("veri/test_anlam.log"); KontrolBirimi kb(gn); yz::Anlam a; K(kb.MetinAnla("yarına fizik notu lazım", a) && a.kategori == 2, "MetinAnla");
     kb.Motor().yzAyarla(false); K(!kb.MetinAnla("yarına fizik notu lazım", a), "kapaliyken cumle anlasilmaz");
     std::printf("test_anlam -> Gecen: %d, Kalan: %d\n", gecen, kalan);

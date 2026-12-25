@@ -135,13 +135,26 @@ static void Yaz(const AnlamModeli& m, const char* yol) {
     std::fprintf(f, "} // namespace\nconst AnlamModeli& AnlamBaslangicModeli() {\n    static const AnlamModeli m = [] {\n        AnlamModeli x;\n        std::copy(std::begin(W1), std::end(W1), &x.w1[0][0]); std::copy(std::begin(Q1), std::end(Q1), x.q1);\n        std::copy(std::begin(W2), std::end(W2), &x.w2[0][0]); std::copy(std::begin(Q2), std::end(Q2), x.q2);\n        x.carpan = %d; x.kaydirma = %d; x.zOlcek = %.9ef;\n        return x;\n    }();\n    return m;\n}\n} // namespace kampus::yz\n", m.carpan, m.kaydirma, m.zOlcek);
     std::fclose(f);
 }
-// Kiyas: elle yazilmis anahtar kelime kurallari (ilk eslesen kazanir).
-static void Kural(const std::string& m, int (&b)[3]) {
-    const std::string s = ' ' + MetinSade(m) + ' '; const auto var = [&s](std::initializer_list<const char*> l) { for (const char* k : l) if (s.find(k) != std::string::npos) return true; return false; };
-    b[0] = var({"satilik", "satiyor", "kaybet", "kayip", "bulan ", "wifi", "ev arkadasi"}) ? 6 : var({"refakat", "eslik", "tekerlekli", "gorme engel", "engelli", "degnek", "degneg", "alci", "baston"}) ? 5 : var({"askida", "yemek kart", "yemek param", "kirtasiye", "defter lazim", "kalem", "fotokopi", "bursum"}) ? 4
-        : var({"onluk", "onlug", "breadboard", "multimetre", "arduino", "gozluk", "gozlug", "pipet", "eldiven", "lehim", "osiloskop", "stetoskop", "mikroskop", "kumpas", "deney icin", "lab malzeme"}) ? 1 : var({" not", "ozet", "cikmis", "slayt", "vize soru", "final soru"}) ? 2 : var({"kitab", "kitap"}) ? 0 : var({"anlat", "calistir", "mentor", "anlamadim", "beraber", "birlikte", "cozemiyorum", "ogretebil", "gosterecek"}) ? 3 : 6;
-    b[1] = var({"acelesi yok", "acele yok", "acelem yok", "acil degil", "haftaya", "gelecek hafta", "onumuzdeki hafta", "ne zaman olursa", "musait ol"}) ? 0 : var({"hemen", "cok acil", "acilen", "simdi", "su an", "dakika", " dk", "saat icinde", "yarim saat", "1 saat"}) ? 3 : var({"yarin", "bugun", "acil", "aksama", "bu aksam"}) ? 2 : 1;
-    b[2] = var({"kutuphane", "ktp", "okuma salonu"}) ? 1 : var({"ogrenci isleri", "ogr isleri"}) ? 6 : var({"yemekhane", "kafeterya"}) ? 4 : var({"fen edebiyat", " fef", "edebiyat fak"}) ? 2 : var({"saglik bil", "sbf", "hemsirelik bin", "saglik fak"}) ? 5 : var({"lab merkez", "lab bina", "laboratuvar bina", "laboratuvar merkez"}) ? 3 : var({"yurt", "yurd", "kyk"}) ? 7 : var({"spor", "kultur merkez"}) ? 8 : var({"muhendislik", " muh "}) ? 0 : 9;
+// "ayar": ag donuk; kelime kurali oyunun agirliklari yazilmis gelistirme cumlelerinde secilir. 5 parcali capraz sinama secimin ezber olup olmadigini gosterir.
+struct AyarOrnek { double z[ANLAM_CIKTI]; AnlamKural k; int y[3]; };
+static int Tahmin(const AyarOrnek& o, int b, double bulundu, double yok) {
+    int en = 0; double e = -1e300; for (int i = 0; i < ANLAM_BAS[b + 1] - ANLAM_BAS[b]; ++i) { const double v = o.z[ANLAM_BAS[b] + i] + (o.k.tahmin[b] == i ? (o.k.bulundu[b] ? bulundu : yok) : 0.0); if (v > e) { e = v; en = i; } } return en;
+}
+static void Sec(const std::vector<AyarOrnek>& v, int b, int disKat, double& w0, double& w1) {
+    int en = -1; double top0 = 0, top1 = 0, say = 0;                  // esit sonuclarin ortasi secilir
+    for (double p = 0; p <= 8.0; p += 0.5) for (double q = 0; q <= 8.0; q += 0.5) { int d = 0; for (std::size_t i = 0; i < v.size(); ++i) if (static_cast<int>(i % 5u) != disKat) d += Tahmin(v[i], b, p, q) == v[i].y[b]; if (d > en) { en = d; top0 = top1 = say = 0; } if (d == en) { top0 += p; top1 += q; ++say; } }
+    w0 = top0 / say; w1 = top1 / say;
+}
+static int Ayar(const char* yol) {
+    std::ifstream f(yol, std::ios::binary); std::string l; std::vector<AyarOrnek> v; const AnlamModeli& m = AnlamBaslangicModeli();
+    while (std::getline(f, l)) { while (!l.empty() && l.back() == '\r') l.pop_back(); if (l.size() < 8u) continue; AyarOrnek o; for (int k = 0; k < 3; ++k) o.y[k] = l[static_cast<std::size_t>(k * 2)] - '0'; std::int8_t x[ANLAM_GIRIS]; std::int32_t z[ANLAM_CIKTI]; MetinOznitelik(l.substr(6u), x); AnlamPuanla_ASM(m, x, z); for (int i = 0; i < ANLAM_CIKTI; ++i) o.z[i] = static_cast<double>(z[i]) * m.zOlcek; o.k = AnlamKuralBul(l.substr(6u)); v.push_back(o); }
+    static const char* const AD[3] = {"kategori", "aciliyet", "bina"};
+    for (int b = 0; b < 3; ++b) {
+        double p, q; int cv = 0, ag = 0, kr = 0, hep = 0; for (int k = 0; k < 5; ++k) { Sec(v, b, k, p, q); for (std::size_t i = 0; i < v.size(); ++i) if (static_cast<int>(i % 5u) == k) cv += Tahmin(v[i], b, p, q) == v[i].y[b]; }
+        Sec(v, b, -1, p, q); for (const auto& o : v) { ag += Tahmin(o, b, 0, 0) == o.y[b]; kr += o.k.tahmin[b] == o.y[b]; hep += Tahmin(o, b, p, q) == o.y[b]; }
+        const double n = 0.01 * static_cast<double>(v.size()); std::printf("%s: ag %.1f kural %.1f birlesik %.1f (capraz %.1f) agirlik %.2f / %.2f\n", AD[b], ag / n, kr / n, hep / n, cv / n, p, q);
+    }
+    return 0;
 }
 int main(int c, char** a) {
     const auto dog = Veri(999001u, 6000, true);
@@ -150,17 +163,22 @@ int main(int c, char** a) {
         int en = 0; double eh = -1; std::vector<AnlamModeli> q; for (int i = 0; i < N; ++i) { q.push_back(Int8(m[static_cast<std::size_t>(i)], dog)); const auto s = Olc(q.back(), dog); std::printf("tohum %d dogrulama (int8): kategori %.1f aciliyet %.1f bina %.1f hepsi %.1f\n", i + 1, s.d[0], s.d[1], s.d[2], s.hepsi); if (s.hepsi > eh) { eh = s.hepsi; en = i; } }
         std::printf("secilen tohum %d (yalnizca dogrulamaya gore)\n", en + 1); Yaz(q[static_cast<std::size_t>(en)], a[2]); return 0;
     }
+    if (c > 2 && std::string(a[1]) == "ayar") return Ayar(a[2]);
     const AnlamModeli& m = AnlamBaslangicModeli();
     { const auto s = Olc(m, dog); std::printf("dogrulama, sentetik ve kismen gorulmemis ifadeler (6000): kategori %.1f aciliyet %.1f bina %.1f hepsi %.1f\n", s.d[0], s.d[1], s.d[2], s.hepsi); }
     if (c < 2) return 0;
-    std::ifstream f(a[1], std::ios::binary); std::string l; int kd[4] = {}, n = 0, d[3] = {}, hepsi = 0, eminN = 0, eminD = 0, kar[7][7] = {}; kda_s::SistolikDizi dizi; Anlam r;
+    std::ifstream f(a[1], std::ios::binary); std::string l; int kd[4] = {}, ad[4] = {}, tal[3] = {}, fark[2][2] = {}, n = 0, d[3] = {}, hepsi = 0, eminN = 0, eminD = 0, kar[7][7] = {}; kda_s::SistolikDizi dizi; Anlam r;
     while (std::getline(f, l)) {
         while (!l.empty() && l.back() == '\r') l.pop_back(); if (l.size() < 8u || l[1] != '\t') continue;
         const int y[3] = {l[0] - '0', l[2] - '0', l[4] - '0'}; const std::string s = l.substr(6u); if (!AnlamCikar(m, s, r, dizi)) continue;
-        const int b[3] = {r.kategori, r.aciliyet, r.bina}; bool h = true; for (int k = 0; k < 3; ++k) { d[k] += b[k] == y[k]; h = h && b[k] == y[k]; } ++n; hepsi += h; { int q[3]; Kural(s, q); bool kh = true; for (int k = 0; k < 3; ++k) { kd[k] += q[k] == y[k]; kh = kh && q[k] == y[k]; } kd[3] += kh; } ++kar[y[0]][b[0]]; if (r.guven[0] >= 60) { ++eminN; eminD += b[0] == y[0]; }
+        const int b[3] = {r.kategori, r.aciliyet, r.bina}; bool h = true, kuralH = false, agH = false; for (int k = 0; k < 3; ++k) { d[k] += b[k] == y[k]; h = h && b[k] == y[k]; } ++n; hepsi += h; { const AnlamKural ku = AnlamKuralBul(s); const int* q = ku.tahmin; bool kh = true; for (int k = 0; k < 3; ++k) { kd[k] += q[k] == y[k]; kh = kh && q[k] == y[k]; } kd[3] += kh; kuralH = kh; tal[1] += y[0] == 6 ? q[0] == 6 : kh; } { Anlam g; AnlamCikar(m, s, g, dizi, false); const int q[3] = {g.kategori, g.aciliyet, g.bina}; bool kh = true; for (int k = 0; k < 3; ++k) { ad[k] += q[k] == y[k]; kh = kh && q[k] == y[k]; } ad[3] += kh; agH = kh; fark[0][0] += h && !kuralH; fark[0][1] += !h && kuralH; fark[1][0] += h && !agH; fark[1][1] += !h && agH; tal[2] += y[0] == 6 ? q[0] == 6 : kh; tal[0] += y[0] == 6 ? b[0] == 6 : h; } ++kar[y[0]][b[0]]; if (r.guven[0] >= 60) { ++eminN; eminD += b[0] == y[0]; }
         if (c > 2 && !h) std::printf("  [%d %d %d] -> [%d %d %d] (%%%d %%%d %%%d) %s\n", y[0], y[1], y[2], b[0], b[1], b[2], r.guven[0], r.guven[1], r.guven[2], s.c_str());
     }
     std::printf("bagimsiz sinav (%d cumle): kategori %.1f aciliyet %.1f bina %.1f hepsi %.1f | kategoride %%60+ guvenli %d cumlede dogruluk %.1f | %u cevrim\nkarisiklik (satir gercek, sutun tahmin):\n", n, 100.0 * d[0] / n, 100.0 * d[1] / n, 100.0 * d[2] / n, 100.0 * hepsi / n, eminN, 100.0 * eminD / (std::max)(1, eminN), r.olcum.cevrim);
     for (auto& s : kar) { for (int x : s) std::printf("%4d", x); std::printf("\n"); }
     std::printf("anahtar kelime kurallari: kategori %.1f aciliyet %.1f bina %.1f hepsi %.1f\n", 100.0 * kd[0] / n, 100.0 * kd[1] / n, 100.0 * kd[2] / n, 100.0 * kd[3] / n);
+    std::printf("yalniz ag: kategori %.1f aciliyet %.1f bina %.1f hepsi %.1f\n", 100.0 * ad[0] / n, 100.0 * ad[1] / n, 100.0 * ad[2] / n, 100.0 * ad[3] / n);
+    std::printf("dogru talep (yardim istegi degilse yalniz kategori sayilir): birlesik %.1f kural %.1f yalniz ag %.1f\n", 100.0 * tal[0] / n, 100.0 * tal[1] / n, 100.0 * tal[2] / n);
+    // Eslestirilmis isaret sinamasi (McNemar, kesin): yalnizca bir yontemin dogru oldugu cumleler
+    for (int j = 0; j < 2; ++j) { const int a1 = fark[j][0], b1 = fark[j][1], m1 = a1 + b1; double p = 0; for (int i = 0; i <= (std::min)(a1, b1); ++i) p += std::exp(std::lgamma(m1 + 1.0) - std::lgamma(i + 1.0) - std::lgamma(m1 - i + 1.0) - m1 * std::log(2.0)); std::printf("birlesik - %s: yalniz birlesik dogru %d, yalniz digeri dogru %d, p = %.3f\n", j ? "yalniz ag" : "kural", a1, b1, (std::min)(1.0, 2.0 * p)); }
 }
