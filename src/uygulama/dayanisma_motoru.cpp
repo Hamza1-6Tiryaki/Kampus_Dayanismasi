@@ -263,6 +263,15 @@ bool DayanismaMotoru::talepGetir(std::uint32_t no, TalepBilgisi& b) const {
     return true;
 }
 int DayanismaMotoru::destekciSayisi() const { return static_cast<int>(ic_->destekciler.boyut()); }
+int DayanismaMotoru::eslesenSayisi() const {
+    int n = 0;
+    for (std::uint32_t no : ic_->kimlikler(ic_->acik)) {
+        const Talep* t = ic_->talepler.bul(no);
+        n += t != nullptr && t->durum == TalepDurumu::ESLESTI;
+    }
+    return n;
+}
+int DayanismaMotoru::tamamlananSayisi() const { return static_cast<int>(ic_->gecmis.boyut()); }
 std::size_t DayanismaMotoru::geriAlDerinligi() const { return ic_->undo.boyut(); }
 
 bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {

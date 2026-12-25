@@ -9,6 +9,7 @@
 #include "../src/asm_cekirdek/oncelik_asm.h"
 #include "../src/asm_cekirdek/paket_asm.h"
 #include "../src/uygulama/kontrol_birimi.h"
+#include "../src/uygulama/mimari_kiyas.h"
 #include "../src/yapay_zeka/adaylar.h"
 #include "../src/yapay_zeka/uyum_agi.h"
 using namespace kampus;
@@ -229,6 +230,9 @@ static void KontrolVeDosya() {
     K(komut(UygulamaOpcode::ESLESTIR, 0, 0, 0) && k.Motor().talepGetir(t2, b) && b.destekciNo == 1002u, "ESLESTIR destekciyi secer; adaysiz talep kuyrugu tikamaz");
     K(komut(UygulamaOpcode::GERIBILDIRIM, 0, static_cast<int>(t2), 2), "sonuc komutu");
     K(komut(UygulamaOpcode::GERI_AL, 0, 0, 0) && k.Motor().talepGetir(t2, b) && b.durum == yz::TalepDurumu::ESLESTI, "sonuc geri alinir");
+    K(k.Sayaclar().aktifOdunc == 1u && k.Sayaclar().toplamTeslim == 0u, "geri almadan sonra sayaclar motorla ayni");
+    const auto kiyas = MimariKiyasla(4, 16, 8, 3u);
+    K(kiyas.dogru && kiyas.kdasCevrim == 52u && kiyas.kda32Cevrim > kiyas.kdasCevrim, "FG-16 iki mimari ayni dogru sonucu verir");
     K(!komut(static_cast<UygulamaOpcode>(11), 0, 0, 0), "gecersiz komut 11");
     const char* yol = "veri/test_motor.bin";
     const std::vector<std::uint8_t> once = Goruntu(k.Motor());

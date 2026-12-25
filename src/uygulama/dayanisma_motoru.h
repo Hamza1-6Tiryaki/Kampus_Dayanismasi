@@ -89,6 +89,8 @@ public:
     int gecmis(TalepBilgisi* dizi, int kapasite) const;            // yeniden eskiye
     bool talepGetir(std::uint32_t talepNo, TalepBilgisi& bilgi) const;
     int destekciSayisi() const;
+    int eslesenSayisi() const;                                     // ESLESTI durumundaki talepler
+    int tamamlananSayisi() const;
     std::size_t geriAlDerinligi() const;
 
     ModelBilgisi modelBilgisi() const;

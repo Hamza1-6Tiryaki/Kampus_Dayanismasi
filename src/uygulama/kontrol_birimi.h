@@ -61,7 +61,8 @@ public:
     void AyrintiModuAyarla(bool acik) { ayrintiModu_ = acik; }
     bool AyrintiModu() const { return ayrintiModu_; }
 
-    const asm_cekirdek::IslemSayaclari& Sayaclar() const { return sayaclar_; }
+    // Aktif odunc ve teslim sayilari geri alma, yukleme ve arayuz islemlerinden sonra da motorla ayni kalir.
+    asm_cekirdek::IslemSayaclari Sayaclar() const;
     // Talep, oneri, geri bildirim ve model islemlerinin tek kaynagi
     DayanismaMotoru& Motor() { return motor_; }
     const DayanismaMotoru& Motor() const { return motor_; }

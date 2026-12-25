@@ -185,6 +185,13 @@ bool KontrolBirimi::RotaBul(int baslangic, int hedef, bool sadeceEngelsiz, bool 
     return graf_.dijkstra(baslangic, hedef, sonuc, sadeceEngelsiz);  // en kisa yol
 }
 
+asm_cekirdek::IslemSayaclari KontrolBirimi::Sayaclar() const {
+    asm_cekirdek::IslemSayaclari s = sayaclar_;
+    s.aktifOdunc = static_cast<std::uint32_t>(motor_.eslesenSayisi());
+    s.toplamTeslim = static_cast<std::uint32_t>(motor_.tamamlananSayisi());
+    return s;
+}
+
 void KontrolBirimi::OneriYazdir(const OneriSonucu& r, std::ostream& os) const {
     if (r.kartSayisi == 0) {
         os << "[BILGI] " << r.mesaj << '\n';
@@ -345,8 +352,6 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
             const std::uint8_t d = alan.durum & 3u;
             basarili = d == 0u ? motor_.reddet(alan.kaynakId, motor_.numaraBul(alan.ogrId))
                                : (d <= 2u && motor_.sonuclandir(alan.kaynakId, d == 2u));
-            if (basarili && d == 2u) asm_cekirdek::SayacArtir_ASM(sayaclar_.toplamTeslim);
-            if (basarili && d != 0u) asm_cekirdek::SayacAzalt_ASM(sayaclar_.aktifOdunc);
             if (!basarili) os << "[HATA] " << motor_.hata() << '\n';
             ozetAkisi << "Talep#" << alan.kaynakId << (d == 0u ? " ret" : d == 1u ? " yarida" : " tamam") << (basarili ? "" : " KAYDEDILEMEDI");
             gunluk_.bilgi("GERIBILDIRIM: " + ozetAkisi.str());
@@ -414,7 +419,7 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
            << ", GeriBildirim=" << motor_.modelBilgisi().etiketliSonuc
            << ", Undo=" << motor_.geriAlDerinligi() << '\n';
         os << "[WB] ToplamTalep=" << sayaclar_.toplamTalep
-           << ", AktifOdunc=" << sayaclar_.aktifOdunc
+           << ", AktifOdunc=" << Sayaclar().aktifOdunc
            << ", L1Hit=" << l1_.HitSayisi()
            << ", L1Miss=" << l1_.MissSayisi() << '\n';
     }
@@ -462,7 +467,8 @@ void KontrolBirimi::IstatistikYazdir(std::ostream& os) const {
        << " dugum, yukseklik=" << kampusAgaci_.yukseklik() << '\n';
     os << "Flip-Flop Sayaclar   : Talep=" << sayaclar_.toplamTalep
        << ", Eslesme=" << sayaclar_.toplamEslesme
-       << ", AktifOdunc=" << sayaclar_.aktifOdunc
+       << ", AktifOdunc=" << Sayaclar().aktifOdunc
+       << ", Teslim=" << Sayaclar().toplamTeslim
        << ", GeriAl=" << sayaclar_.geriAlSayisi << '\n';
     os << "L1 On Bellek         : Hit=" << l1_.HitSayisi()
        << ", Miss=" << l1_.MissSayisi()
