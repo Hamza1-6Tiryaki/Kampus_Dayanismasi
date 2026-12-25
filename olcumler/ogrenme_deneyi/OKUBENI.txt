@@ -1,2 +1,2 @@
-Rapor 4.0.4 "Denenen yontemler" tablosunun kaynagi. Programin parcasi degildir.
+Gerceklestirme ve Test Raporu bolum 4, "Denenen yontemler" tablosunun kaynagi. Programin parcasi degildir.
 Kod, 8e0730e kaydindaki src uzerine .fark dosyalari uygulanarak derlenmisti. d120/d480: 120 ve 480 gunluk sonuclar.

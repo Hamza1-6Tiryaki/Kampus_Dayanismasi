@@ -124,7 +124,7 @@ def ekran1():
         s+=dg(x+10,164,78,"Rota")+dg(x+98,164,84,"Seç",1)
     return svg(640,248,pencere(640,248,"Öneriler",s+yz(16,218,"Elenenler: 1 yetkinlik, 1 sınav ve farklı bölge",10.5,0,"start")+dg(500,206,124,"Sırada beklet")))
 def ekran2():
-    s=yz(16,46,"Ağ: Uyum   Katman: 1   Aday: 4   Karo: 1/2   Çevrim: 6",11,0,"start")
+    s=yz(16,46,"Gizli katman, iş 1/4   Aday: 4   Karo: 1/4   Çevrim: 6",11,0,"start")
     for r in range(8):
         for c in range(8): s+=dk(60+c*30,60+r*22,26,18,"#8c8c8c" if 2<=r+c<=5 else "#fff")
         s+=ok((36,69+r*22),(58,69+r*22))
@@ -133,12 +133,13 @@ def ekran2():
     s+=dk(330,160,290,42,"#fafafa")+yz(342,177,"KDA-S ve C++ karşılaştırması",11,1,"start")+yz(342,194,"Son çevrimde yapılacak",10.5,0,"start")
     return svg(640,268,pencere(640,268,"KDA-S sunum ekranı",s+dg(330,212,90,"Başa dön")+dg(428,212,100,"Sonraki çevrim",1)+dg(536,212,84,"Sona git")+yz(180,254,"Koyu hücreler bu çevrimde çalışan PE'lerdir",10)))
 def ekran3():
-    s=dk(16,38,290,134,"#fafafa")+yz(28,56,"Model sürümleri",11,1,"start"); R=[("Sürüm","Tohum","Durum"),("3","…","Reddedildi"),("2","…","Kullanılıyor"),("1","…","Önceki")]
+    s=dk(16,38,372,150,"#fafafa")+yz(28,56,"Kişilerin puanı nasıl değişti?",11,1,"start"); R=[("Kişi","Sonuçları","Önceki → şimdiki"),("A","3 iş tamamladı","puan yükselir"),("B","1 öneriyi reddetti","puan düşer"),("C","1 kabul, 1 yarıda","puan az değişir")]
     for i,q in enumerate(R):
-        for x,v in zip((28,110,190),q): s+=yz(x,78+i*20,v,10.5,i==0,"start")
-    s+=dk(322,38,302,134,"#fafafa")+yz(334,56,"Kabul ölçütleri",11,1,"start")
-    for i,(a,b) in enumerate([("YZ-2 İlk öneri","ağ / en yakın"),("YZ-6 Karşılanan talep","fark ve güven aralığı"),("YZ-10 İş yükü payı","değer / sınır %60"),("Son 32 sonuç","tamamlanan / toplam")]): s+=yz(334,78+i*22,a,10.5,0,"start")+yz(612,78+i*22,b,10.5,0,"end")
-    return svg(640,216,pencere(640,216,"Model",s+dg(16,184,130,"Önceki sürüme dön")+dg(156,184,110,"Yeniden eğit",1)))
+        if i: s+=ln(28,64+i*28,376,64+i*28,0,"#ccc")
+        for x,v in zip((28,90,250),q): s+=yz(x,82+i*28,v,10.5,i==0,"start")
+    s+=dk(400,38,224,150,"#fafafa")+yz(412,56,"Model",11,1,"start")
+    for i,(a,b) in enumerate([("Katmanlar","32 → 32 → 2"),("Parametre","1.122"),("Sürüm","…"),("Kayıtlı sonuç","…"),("int8 ağırlıklar","…")]): s+=yz(412,80+i*21,a,10.5,0,"start")+yz(612,80+i*21,b,10.5,0,"end")
+    return svg(640,236,pencere(640,236,"Öğrenme ve model",s+yz(16,214,"Yeniden eğitim (isteğe bağlı)",10.5,0,"start")+dg(370,200,110,"Yeniden eğit")+dg(490,200,134,"Önceki sürüme dön")))
 def ogrenme():
     import math
     V=[(250,48.3,51.9,55.1),(1000,53.5,57.2,59.4),(4000,60.2,61.2,61.8),(16000,61.9,62.2,62.6),(46254,62.5,62.8,63.0)]; X=lambda n:70+(math.log10(n)-math.log10(250))*225; Y=lambda v:190-(v-45)*8.5; s=""
@@ -210,12 +211,17 @@ def cevir(md):
         i+=1
     return "\n".join(o),T,S
 CSS=(D/"rapor_stil.css").read_text(encoding="utf-8")
-if __name__=="__main__":
-    md=(D/"sistem_analizi_v2.md").read_text(encoding="utf-8"); md=md[md.index("## 1. PLANLAMA"):]
-    md=md.replace("## 1. PLANLAMA\n","## 1. PLANLAMA\n\nBu rapor, Hamza Tiryaki tarafından MYM203 Veri Yapıları ve MYM205 Bilgisayar Organizasyonu derslerinin ortak projesi için hazırlanmıştır. Proje, yapay zekalı, sistolik dizi hızlandırmalı ve veri tabansız bir kampüs dayanışma ve öğrenci yardımlaşma ağıdır.\n",1)
-    b,T,S=cevir(md); H=D/(AD+".html"); P=D/(AD+".pdf")
-    H.write_text(f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Sistem Analizi ve Tasarımı</title><style>{CSS}</style></head><body><div class="doc-main-title">SİSTEM ANALİZİ VE TASARIMI</div>{b}</body></html>',encoding="utf-8")
+def uret(kaynak,ad,baslik_,duzenle=lambda m:m):
+    b,T,S=cevir(duzenle((D/kaynak).read_text(encoding="utf-8"))); H=D/(ad+".html"); P=D/(ad+".pdf")
+    H.write_text(f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>{baslik_}</title><style>{CSS}</style></head><body><div class="doc-main-title">{baslik_.replace('i','İ').replace('ı','I').upper()}</div>{b}</body></html>',encoding="utf-8")
     tar=next(p for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe",r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if pathlib.Path(p).exists())
     P.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as g: subprocess.run([tar,"--headless=new","--disable-gpu","--no-pdf-header-footer",f"--user-data-dir={g}",f"--print-to-pdf={P}",H.as_uri()],capture_output=True,timeout=90)
-    print(P.stat().st_size,"bayt",len(T),"tablo",len(S),"şekil"); print("\n".join(T+S))
+    print(ad,P.stat().st_size,"bayt",len(T),"tablo",len(S),"şekil"); return T,S
+def analiz(md):
+    md=md[md.index("## 1. PLANLAMA"):]
+    return md.replace("## 1. PLANLAMA\n","## 1. PLANLAMA\n\nBu rapor, Hamza Tiryaki tarafından MYM203 Veri Yapıları ve MYM205 Bilgisayar Organizasyonu derslerinin ortak projesi için hazırlanmıştır. Proje, yapay zekalı, sistolik dizi hızlandırmalı ve veri tabansız bir kampüs dayanışma ve öğrenci yardımlaşma ağıdır.\n",1)
+if __name__=="__main__":
+    T,S=uret("sistem_analizi_v2.md",AD,"Sistem Analizi ve Tasarımı",analiz)
+    uret("gerceklestirme_raporu.md","Kampus_Dayanisma_Agi_Gerceklestirme_ve_Test_Raporu","Gerçekleştirme ve Test Raporu")
+    print("\n".join(T+S))

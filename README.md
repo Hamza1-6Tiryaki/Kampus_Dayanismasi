@@ -49,7 +49,7 @@ Visual Studio'da `KampusDayanisma.sln` dosyasını açıp platformu **Win32** se
 | `test` | Testler ve ölçüm programları |
 | `ornek_veri` | Toplu yükleme için örnek CSV dosyaları ve üretici |
 
-Tasarım ve ölçüm sonuçları: `sistem_analizi_v2.md` ve PDF'i (`python rapor_olustur.py`).
+Tasarım: `sistem_analizi_v2.md`. Test ve ölçüm sonuçları: `gerceklestirme_raporu.md`. İkisinin PDF'ini `python -X utf8 rapor_olustur.py` üretir.
 
 ## Sorun giderme
 
