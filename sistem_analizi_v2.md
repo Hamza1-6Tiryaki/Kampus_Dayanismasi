@@ -2409,7 +2409,7 @@ Sunumda ağın eğitilmesi beklenmeyecek, önceden eğitilmiş ağırlıklar kul
 
 **12. Aynı güvenilir kişiler sürekli seçilmez mi?** Sınır olmadığında bu sorun görülmüştür. Haftada 2 görev sınırı, en yoğun %10'un iş payını %97'den %58'e indirmiştir.
 
-**13. Assembly programı hızlandırdı mı?** Hayır. Ölçümde C++ sürümleri çoğu yordamda daha hızlıdır. Assembly, yazmaç ve bayrak düzeyindeki işlemleri göstermek için kullanılmıştır.
+**13. Assembly programı hızlandırdı mı?** Hayır. Ölçümde C++ sürümleri çoğu yordamda daha hızlıdır. Proje dışındaki bir denemede özel komutlar iki yordamı C++ sürümünden hızlı yapmıştır (4.0.5). Assembly, yazmaç ve bayrak düzeyindeki işlemleri göstermek için kullanılmıştır.
 
 **14. Sistem gerçekten öğreniyor mu?** Eğitim aşamasında öğrenmektedir. Kullanım sırasındaki yeniden eğitim ise güvenli fakat etkisi çok sınırlıdır; nedeni ve çözüm önerisi 4.0.4'tedir.
 
@@ -2592,6 +2592,18 @@ Yeni kural ölçülebilir bir zarar oluşturmamıştır, ancak kazanç da çok k
 | Ortak saat | 11,8 ns | 10,5 ns | C++ |
 
 Elle yazılan Assembly yordamları doğrudur, fakat derleyicinin ürettiği koddan **hızlı değildir**. Satır içi `__asm` blokları, derleyicinin işlevi çağrı yerine yerleştirmesini ve değerleri yazmaçta tutmasını sınırlar. Bu projede Assembly'nin katkısı hız değil, yazmaç, bayrak ve sayı gösterimi düzeyindeki işlemlerin açıkça gösterilmesidir.
+
+**Hızlandırma denemesi.** Üç yordamın özel işlemci komutları kullanan sürümleri proje kodunun dışında denenmiştir. Sonuçlar 200.000 rastgele girdide (Boole için 16 durumun tamamında) C++ ile aynı çıkmıştır.
+
+**Özel komutlarla hızlandırma denemesi (çağrı başına)**
+
+| Yordam | Projedeki Assembly | Denenen Assembly | C++ | Kullanılan yöntem |
+|---|---|---|---|---|
+| Ortak saat | 22,6 ns | 2,4 ns | 21,1 ns | `POPCNT` |
+| Boole eşleşme | 14,8 ns | 3,6 ns | 11,5 ns | Doğruluk tablosu ve `BT` |
+| Nöron (16 girdi) | 17,0 ns | 7,1 ns | 6,1 ns | SSE2, `PMADDWD` |
+
+Bu denemenin girdileri ve ölçüm döngüsü farklı olduğundan süreler önceki tabloyla doğrudan karşılaştırılmamalıdır. Kazanç, Assembly kullanılmasından değil, işe uygun komutun seçilmesinden gelmiştir; C++ da aynı komutları kullanabilir. Öneri süresi sınırın çok altında olduğu için bu sürümler projeye alınmamıştır.
 
 NG-04 sağlanmıştır: 256 bina, 200 destekçi ve 50 açık talep varken en öncelikli talebin seçilip 100 adayın puanlanması yaklaşık 1,8 ms sürmüştür; sınır 1.000 ms idi. 32 adayın KDA-S benzetiminde puanlanması 35 µs, aynı hesabın x86 Assembly yordamıyla yapılması 5 µs almıştır. Yazılım benzetimi, benzettiği donanım kadar hızlı değildir.
 
