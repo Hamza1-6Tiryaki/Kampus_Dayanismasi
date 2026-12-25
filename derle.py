@@ -22,7 +22,7 @@ def main():
         print(f"{len(eski)} dosya derlendi, {sum('warning' in x for x in set(u))} uyari")
     N=lambda ps:[str(o/(p.stem+".obj")) for p in ps]; gui=[p for p in src if p.parent.name=="gui"]; cek=[p for p in src if p not in gui and p.name!="main.cpp"]
     lib=d/"cekirdek.lib"; subprocess.run([A("lib.exe"),"/nologo",f"/OUT:{lib}",*N(cek)],env=env,check=True,capture_output=True)
-    H={"KampusDayanisma":N([K/"src/main.cpp"]),"KampusDayanismaGUI":N(gui)+GUI+["/SUBSYSTEM:WINDOWS"],**{p.stem:N([p]) for p in tst}}
+    H={"KampusDayanisma":N([K/"src/main.cpp"]),"KampusDayanismaGUI":N(gui)+GUI+["/SUBSYSTEM:WINDOWS"],**{p.stem:N([p])+(N([q for q in gui if q.name!="main_gui.cpp"])+GUI if p.stem=="test_gui" else []) for p in tst}}
     def bag(h):
         r=subprocess.run([A("link.exe"),"/nologo",*([] if rel else ["/DEBUG"]),f"/OUT:{d/h}.exe",*H[h],str(lib)],env=env,capture_output=True,text=True,errors="replace"); return h,r.returncode,r.stdout
     iste=[h for h in H if not sec or h in sec]

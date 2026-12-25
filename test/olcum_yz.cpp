@@ -48,7 +48,7 @@ static void ModelYaz(const yz::UyumModeli& m, const char* yol) {
 }
 int main(int argc, char** argv) {
     // YZ-3: tohum araliklari kesismez
-    const std::uint32_t E0 = 100, V0 = 200, T2 = 5000, T6 = 7000, TD = 9000; const int EN = 30, VN = 8, TN = 30;
+    const std::uint32_t E0 = 100, V0 = 200, T2 = 15000, T6 = 17000, TD = 19000; const int EN = 30, VN = 8, TN = 30;
     std::set<std::uint32_t> hepsi; std::size_t say = 0;
     for (auto p : {std::pair<std::uint32_t, int>{E0, EN}, {V0, VN}, {T2, TN}, {T6, TN}, {TD, 12}}) for (int i = 0; i < p.second; ++i) { hepsi.insert(p.first + static_cast<std::uint32_t>(i)); ++say; }
     std::printf("YZ-3 tohum kesisimi: %s\n", hepsi.size() == say ? "yok" : "VAR");
@@ -64,7 +64,7 @@ int main(int argc, char** argv) {
     const auto ilk = [&](std::uint32_t bas, int n, const yz::UyumModeli& mo, const simulator::Varsayim& v) {
         std::vector<simulator::IlkOneriOlcumu> p(static_cast<std::size_t>(n));
         Paralel(n, [&](int i) { simulator::SimAyar a; a.tohum = bas + static_cast<std::uint32_t>(i); a.rastgeleSira = true; a.secim = Secim::RASTGELE; a.model = &mo; a.varsayim = v; a.ilk = &p[static_cast<std::size_t>(i)]; simulator::Calistir(a); });
-        simulator::IlkOneriOlcumu t; for (auto& x : p) { t.kume += x.kume; for (int s = 0; s < 7; ++s) t.toplam[s] += x.toplam[s]; }
+        simulator::IlkOneriOlcumu t; for (auto& x : p) { t.kume += x.kume; t.esitlik += x.esitlik; for (int s = 0; s < 7; ++s) t.toplam[s] += x.toplam[s]; }
         for (double& x : t.toplam) x /= static_cast<double>(t.kume);
         return t;
     };
@@ -72,7 +72,9 @@ int main(int argc, char** argv) {
     double enaz[7], encok[7]; simulator::IlkOneriOlcumu sec;
     for (int i = 0; i < 5; ++i) { const auto t = ilk(T2, TN, m[i], {}); for (int s = 0; s < 7; ++s) { enaz[s] = i ? (std::min)(enaz[s], t.toplam[s]) : t.toplam[s]; encok[s] = i ? (std::max)(encok[s], t.toplam[s]) : t.toplam[s]; } if (i == en) sec = t; }
     for (int s = 0; s < 7; ++s) std::printf("  %-12s %.4f   (5 model: %.4f-%.4f)\n", simulator::SecimAdi(static_cast<Secim>(s)), sec.toplam[s], enaz[s], encok[s]);
-    std::printf("  aday kumesi %llu\n", static_cast<unsigned long long>(sec.kume));
+    std::printf("  aday kumesi %llu, ilk iki adayin int8 puani ayni: %%%.2f\n", static_cast<unsigned long long>(sec.kume), 100.0 * static_cast<double>(sec.esitlik) / static_cast<double>(sec.kume));
+    { yz::UyumModeli g = yz::BaslangicModeli(); const auto e = ilk(T2, TN, g, {}); std::printf("  programdaki gomulu model ayni kampuslerde: int8 %.4f, esitlik %%%.2f\n", e.toplam[5], 100.0 * static_cast<double>(e.esitlik) / static_cast<double>(e.kume)); }
+    { simulator::Varsayim v; v.saatAlt = v.saatUst = 0.15; const auto e = ilk(T2, TN, m[en], v); std::printf("  eski saat varsayiminda (%%15 sabit): en_yakin %.4f gecmis %.4f int8 %.4f, esitlik %%%.2f\n", e.toplam[2], e.toplam[3], e.toplam[5], 100.0 * static_cast<double>(e.esitlik) / static_cast<double>(e.kume)); }
 
     std::printf("== YZ-6 / YZ-10: sistemin tamami (30 yeni kampus, sira: Assembly oncelik)\n");
     struct K { const char* ad; Secim s; int sinir; }; const K k[] = {{"en_yakin", Secim::EN_YAKIN, 99}, {"en_yakin, haftada 2", Secim::EN_YAKIN, 2}, {"uyum, sinirsiz", Secim::UYUM_INT8, 99}, {"uyum, haftada 2", Secim::UYUM_INT8, 2}, {"uyum, haftada 1", Secim::UYUM_INT8, 1}};
@@ -85,7 +87,7 @@ int main(int argc, char** argv) {
     Fark("uyum(2) - en_yakin", fark(o, 3, 0)); Fark("uyum(2) - en_yakin(2)", fark(o, 3, 1)); Fark("uyum(2) - uyum(sinirsiz)", fark(o, 3, 2)); Fark("refakat: uyum(2) - en_yakin", fark(f, 3, 0));
 
     std::printf("== Varsayim duyarliligi (12 yeni kampus)\n");
-    const std::pair<const char*, simulator::Varsayim> V[] = {{"temel", {}}, {"tolerans 3 kat", {3, 1, 0, 1}}, {"tolerans yari", {.5, 1, 0, 1}}, {"kisilik yari", {1, .5, 0, 1}}, {"kisilik 2 kat", {1, 2, 0, 1}}, {"gorev etkisi 2 kat", {1, 1, .5, 1}}, {"daha rastgele", {1, 1, 0, .5}}};
+    const std::pair<const char*, simulator::Varsayim> V[] = {{"temel", {}}, {"tolerans 3 kat", {3, 1, 0, 1}}, {"tolerans yari", {.5, 1, 0, 1}}, {"kisilik yari", {1, .5, 0, 1}}, {"kisilik 2 kat", {1, 2, 0, 1}}, {"gorev etkisi 2 kat", {1, 1, .5, 1}}, {"daha rastgele", {1, 1, 0, .5}}, {"bos saat az", {1, 1, 0, 1, .05, .20}}, {"bos saat cok", {1, 1, 0, 1, .4, .8}}};
     for (auto& v : V) { const auto t = ilk(TD, 12, m[en], v.second); std::printf("  %-20s en_yakin %.3f gecmis %.3f uyum_int8 %.3f ust %.3f\n", v.first, t.toplam[2], t.toplam[3], t.toplam[5], t.toplam[6]); }
     return 0;
 }

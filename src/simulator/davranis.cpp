@@ -46,9 +46,10 @@ struct SimTalep {
     std::vector<int> denenen;
 };
 
-void SaatUret(Rng& r, std::uint32_t (&s)[3]) {
+void SaatUret(Rng& r, std::uint32_t (&s)[3], const Varsayim& v) {
+    const double p = v.saatAlt + (v.saatUst - v.saatAlt) * r.birim();   // az ve cok bos saati olan kisiler
     s[0] = s[1] = s[2] = 0u;
-    for (int b = 0; b < 80; ++b) if (r.birim() < 0.15) s[b / 32] |= 1u << (b % 32);
+    for (int b = 0; b < 80; ++b) if (r.birim() < p) s[b / 32] |= 1u << (b % 32);
 }
 bool SinavHaftasi(int g) { const int x = g % 60; return x >= 35 && x < 49; }
 
@@ -88,7 +89,7 @@ struct Dunya {
             Kisi& q = kisi[static_cast<std::size_t>(i)];
             q.k.ogrNo = static_cast<std::uint32_t>(i + 1);
             q.bina = r.tam(BINA);
-            SaatUret(r, q.k.saat);
+            SaatUret(r, q.k.saat, v);
             for (int k = 0; k < KATEGORI_SAYISI; ++k) if (r.birim() < 0.35) q.k.yetkinlik = static_cast<std::uint16_t>(q.k.yetkinlik | (1u << k));
             q.p.donem = static_cast<std::uint8_t>(1 + r.tam(8));
             q.p.bina = static_cast<std::uint8_t>(q.bina * 5);
@@ -199,7 +200,7 @@ SimSonuc Calistir(const SimAyar& A) {
             t.p.bina = static_cast<std::uint8_t>(t.bina * 5);
             t.p.donem = static_cast<std::uint8_t>(1 + rTalep.tam(8));
             t.p.bayrak = k == REFAKAT_KAT ? BAYRAK_REFAKAT : std::uint8_t{0};
-            SaatUret(rTalep, t.saat);
+            SaatUret(rTalep, t.saat, A.varsayim);
             acik.push_back(t);
         }
         for (std::size_t i = 0u; i < acik.size();) {   // suresi dolanlar
@@ -233,6 +234,13 @@ SimSonuc Calistir(const SimAyar& A) {
                         if ((s == static_cast<int>(Secim::UYUM_KAYAN) || s == static_cast<int>(Secim::UYUM_INT8)) && A.model == nullptr) continue;
                         const Aday& x = a[sec(static_cast<Secim>(s), t, a, n)];
                         A.ilk->toplam[s] += pKabul(t, x) * pTamam(t, x);
+                    }
+                    if (A.model != nullptr) {
+                        std::int32_t z[MAKS_ADAY]; std::uint8_t p[MAKS_ADAY]; std::vector<std::int8_t> o;
+                        for (int i = 0; i < n; ++i) o.insert(o.end(), a[i].oz, a[i].oz + OZNITELIK_SAYISI);
+                        AgPuanla_ASM(*A.model, o.data(), n, z, p);
+                        std::sort(z, z + n, std::greater<std::int32_t>());
+                        A.ilk->esitlik += z[0] == z[1];
                     }
                 }
                 HaftalikSinirUygula(a, n);
