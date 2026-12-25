@@ -4,7 +4,7 @@
 **Dersler:** MYM203 Veri Yapıları, MYM205 Bilgisayar Organizasyonu
 **Hazırlayan:** Hamza Tiryaki
 
-> Taslak 11. Başlık numaraları önceki analizin şablonunu izler; 2.1.1.2–2.1.1.6 yeni eklenmiştir. Yedi bölümün tamamı yazılmıştır.
+> Taslak 12. Başlık numaraları önceki analizin şablonunu izler; 2.1.1.2–2.1.1.6 yeni eklenmiştir. Yedi bölümün tamamı yazılmıştır.
 
 ## 1. PLANLAMA
 
@@ -205,7 +205,7 @@ Değerlendirme aşamasının bulunmaması iki sonuç doğurur: tamamlanmayan yar
 | Talep ve profil bilgileri | Assembly ile paketleme | 32 bitlik paket |
 | Bina ve yol bilgileri | Dijkstra | Rota ve mesafe |
 | Aciliyet, bekleme, refakat, binalar | `OncelikPuani_ASM` | Öncelik puanı ve Max-Heap sırası |
-| 16 uyum özniteliği | Boole kapısı ve Uyum Ağı | En iyi üç aday |
+| 32 öznitelik | Boole kapısı ve Uyum Ağı | En iyi üç aday |
 | Kabul, ret, tamamlanma | Yeniden eğitim | Yeni ağırlık sürümü |
 
 #### 1.1.4.1. İNSAN İŞGÜCÜ
@@ -280,15 +280,15 @@ Sistem kişinin yerine karar vermeyecek, yalnızca arama yükünü azaltacaktır
 
 **Planlanan iyileştirme:** Alanlar, paketlenmeden önce denetlenecektir.
 
-Kategori 0–5, aciliyet 1–15 ve bina tanımlı düğümlerden biri olmalıdır. Geçersiz değer sessizce düzeltilmeyecek, kullanıcıya hangi alanın hatalı olduğu bildirilecektir.
+Kategori 0–5, aciliyet 1–15 ve bina tanımlı düğümlerden biri olmalıdır. Kategori, aciliyet ve bina arayüzde listeden seçilir. Dosyadan yüklemede geçersiz satır düzeltilmez; satır numarası ve hatalı alan bildirilir.
 
 ##### 1.2.1.3. DİNAMİKLİK
 
 **Mevcut problem:** Kurallar değişen davranışa uyum sağlamaz.
 
-**Planlanan iyileştirme:** Ağ, her 32 yeni sonuçta yeniden eğitilecektir.
+**Planlanan iyileştirme:** Ağ, kişi ve kampüs geçmişini her öneride okuyacaktır. En az 32 yeni sonuç biriktiğinde ağırlıklar da yeniden eğitilebilecektir.
 
-Ağın her sonuçtan hemen sonra değiştirilmemesi önemlidir. Tek bir ret rastlantı olabilir. 32 sonuçluk grup ve ayrı doğrulama verisi, rastlantısal değişimlerin modele geçmesini azaltacaktır.
+Ağırlıkların her sonuçtan hemen sonra değiştirilmemesi önemlidir. Tek bir ret rastlantı olabilir. 32 sonuçluk grup ve ayrı doğrulama verisi, rastlantısal değişimlerin modele geçmesini azaltacaktır.
 
 ##### 1.2.1.4. GÜVENİLİRLİK
 
@@ -306,7 +306,7 @@ Kuyruktaki her talep AÇIK, ÖNERİLDİ, EŞLEŞTİ veya TAMAM durumlarından bi
 
 **Planlanan iyileştirme:** Durum bitleri ve bekleme kuyruğu kullanılacaktır.
 
-Aynı ekipmanın iki kişiye söz verilmesi, durum bitlerinin eşleşme sırasında denetlenmesiyle önlenecektir. Ekipman geri verildiğinde sıradaki öğrenci FIFO kuyruğundan alınacaktır.
+Aynı ekipmanın iki kişiye söz verilmesi, durum bitlerinin eşleşme sırasında denetlenmesiyle önlenecektir. Ekipman geri verildiğinde sıradaki öğrenci, bekleme ekranındaki FIFO kuyruğundan düğmeyle çağrılır.
 
 ##### 1.2.2.2. VERİ
 
@@ -632,7 +632,7 @@ Refakat bayrağı tanı içermese de kişinin sağlık durumu hakkında çıkar�
 |---|---|
 | Git geçmişi | Kod ve belge değişiklikleri |
 | Test çıktıları | T-01 – T-22 ve YZ-1 – YZ-10 |
-| Model kaydı | Veri tohumu, eğitim ayarları, sürüm ve başarı değerleri |
+| Model kaydı | `.bin` dosyasında sürüm ve tohum; eğitim ve başarı değerleri `olcumler/egitim.txt` içinde |
 | Karşılaştırma tablosu | Sabit yöntemler ile ağın aynı verideki sonuçları |
 | Başarısız denemeler | Ulaşılamayan hedefler ve nedenleri |
 
@@ -677,7 +677,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-08 | Her önerinin yanında onu etkileyen temel bilgiler (mesafe, ortak saat, kabul oranı) gösterilecektir. | Z | H-3 |
 | FG-09 | Buluşma için en kısa rota, gerekiyorsa engelsiz rota hesaplanacaktır. | Z | H-3 |
 | FG-10 | Önerinin kabul, ret veya tamamlanma sonucu kaydedilecektir. | Z | H-4 |
-| FG-11 | Her 32 yeni sonuçta aday model eğitilecek, yalnızca 4.0.4'teki iki koşulu sağlarsa kullanılacaktır. | Z | H-4 |
+| FG-11 | En az 32 yeni sonuç biriktiğinde kullanıcı aday model eğitebilecek, aday yalnızca 4.0.4'teki iki koşulu sağlarsa kullanılacaktır. | Z | H-4 |
 | FG-12 | Kullanıcı bir önceki model sürümüne dönebilecektir. | Ö | H-4 |
 | FG-13 | Son talep veya eşleştirme geri alınabilecek, ona bağlı geri bildirim de silinecektir. | Z | H-1 |
 | FG-14 | Profiller, talepler, geri bildirimler ve model ağırlıkları `.bin` dosyasında saklanacaktır. | Z | H-1, H-4 |
@@ -715,6 +715,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | YZ-7: Kötü aday modelin reddedilmesi ve eski sürüme dönüş | FG-11, FG-12 |
 | YZ-8: Geri alınan işlemin eğitim verisinden çıkması | FG-10, FG-13 |
 | YZ-9: Bozuk ağırlık dosyasıyla açılış | NG-06 |
+| Dosyadan yükleme testi (`test_gui`) | FG-19 |
 | Süre ölçümü ve arayüz kontrolü | FG-08, FG-16, FG-18, NG-04, NG-09 |
 | Kod ve veri incelemesi | NG-07, NG-08 |
 
@@ -729,7 +730,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Aktör | Destekçi öğrenci |
 | Ön koşul | Program açıktır |
 | Ana akış | 1. Bina, dönem, yetkinlikler ve boş saatler girilir. 2. Alanlar denetlenir. 3. Profil paketlenir ve hash tablosuna yazılır. 4. İlgili L1 satırı güncellenir. |
-| Alternatif | Numara zaten varsa eski profil gösterilir ve güncelleme onayı istenir. |
+| Alternatif | Numara zaten varsa eski profil forma yüklenir ve "Kayıtlı profil" uyarısı gösterilir; kaydetme profili günceller, geçmiş sayaçları korunur. |
 | Sonuç | Destekçi aday listelerinde yer alabilir. |
 | Gereksinim | FG-01, FG-03 |
 
@@ -783,7 +784,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 |---|---|
 | Aktör | Talep açan öğrenci |
 | Ön koşul | Yığın boş değildir |
-| Ana akış | 1. Son kayıt yığından alınır. 2. Talep durumu, görev sayısı ve sayaçlar eski değerine döner. 3. Bağlı geri bildirim silinir. 4. Heap yeniden kurulur. |
+| Ana akış | 1. Son kayıt yığından alınır. 2. Talep durumu, görev sayısı ve sayaçlar eski değerine döner. 3. Eşleşme veya ret geri alındıysa geri bildirim silinir; sonuç geri alındıysa kayıt yeniden "bekliyor" olur. 4. Heap yeniden kurulur. |
 | Alternatif | Yığın boşsa bilgi mesajı gösterilir ve veri değişmez. |
 | Sonuç | Sistem, işlemden önceki duruma döner. |
 | Gereksinim | FG-13 |
@@ -794,8 +795,8 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 |---|---|
 | Aktör | Sistem yöneticisi (geliştirici) |
 | Ön koşul | En az 32 yeni etiketli sonuç vardır |
-| Ana akış | 1. Aday model mevcut ağırlıklardan başlar. 2. Simülatör verisi ve yeni sonuçlarla eğitilir. 3. Ayrılmış veride mevcut modelle karşılaştırılır. 4. Daha kötü değilse etkinleştirilir. |
-| Alternatif | Aday daha kötüyse atılır ve neden günlüğe yazılır. Kullanıcı isterse bir önceki sürüme döner. |
+| Ana akış | 1. Aday model mevcut ağırlıklardan başlar. 2. Simülatör verisi ve yeni sonuçlarla eğitilir. 3. Ayrılmış gerçek sonuçlarda ve yansız sanal kampüslerde mevcut modelle karşılaştırılır. 4. Yalnızca 4.0.4'teki iki koşulu sağlarsa etkinleştirilir. |
+| Alternatif | Koşullar sağlanmazsa aday atılır; iki hata değeri günlüğe yazılır. Kullanıcı isterse bir önceki sürüme döner. |
 | Sonuç | Kullanılan modelin sürümü bellidir. |
 | Gereksinim | FG-11, FG-12 |
 
@@ -806,8 +807,8 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Aktör | Bütün kullanıcılar |
 | Ön koşul | Veri klasörüne yazılabilir |
 | Ana akış | 1. Kayıtlar geçici dosyaya yazılır. 2. Sağlama toplamı eklenir. 3. Eski dosya yedeklenir. 4. Geçici dosya asıl dosyanın yerine geçer. |
-| Alternatif | Açılan dosya bozuksa bellekteki veri korunur ve son yedek önerilir. |
-| Sonuç | Program yeniden açıldığında veri ve model aynıdır. |
+| Alternatif | Açılan dosya bozuksa bellekteki veri korunur ve yedek klasörü gösterilir. |
+| Sonuç | Dosya yeniden yüklendiğinde veri ve model aynıdır. Program örnek veriyle açılır; kayıt dosyasını kullanıcı yükler. |
 | Gereksinim | FG-14, NG-05, NG-06 |
 
 **KS-9: KDA-S çalışmasını izleme**
@@ -836,7 +837,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | 7 | Son 7 günde 2 görev kabul eden destekçi, başka uygun aday varsa önerilmez. |
 | 8 | Reddeden destekçi aynı talep için yeniden önerilmez. |
 | 9 | Talep sırası yalnızca Assembly öncelik puanı ve açılış sırasıyla belirlenir. |
-| 10 | Uyum puanı destekçiye veya diğer öğrencilere gösterilmez. |
+| 10 | Sayısal uyum puanı öğrenci ekranlarında gösterilmez; yalnızca sunum modunda ve konsolda görünür. |
 | 11 | Geri alınan işlemin sonucu eğitimde kullanılmaz. |
 | 12 | Yeni model, gerçek sonuçlarda anlamlı biçimde daha iyi değilse veya yansız kampüslerde gerilerse kullanılmaz. |
 | 13 | Bozuk dosya, bellekteki sağlam verinin üzerine yazılmaz. |
@@ -850,7 +851,7 @@ Yedinci kural bir tercihtir; 2–6 ve 8 numaralı kurallar ise kesin engeldir.
 | Talep sırası | Mesajın görülmesine bağlı | Sabit öncelik formülü | Aynı formül, gerçek adayın binası ve açılış sırası ile |
 | Destekçi seçimi | Elle | Boole kuralı | Boole kuralı ve öğrenilen uyum puanı |
 | Mesafe | Tahminî | Bina kodlarının farkı | Dijkstra yol mesafesi |
-| Geçmiş sonuçlar | Kullanılmaz | Yalnızca kayıt olarak tutulur | Modeli eğitir |
+| Geçmiş sonuçlar | Kullanılmaz | Yalnızca kayıt olarak tutulur | Sonraki önerileri değiştirir |
 | Hatalı işlem | Yeni mesajla düzeltilir | Geri alınır | Geri alınır ve eğitim verisinden çıkarılır |
 | Son karar | Öğrenci | Öğrenci | Öğrenci |
 
@@ -889,7 +890,7 @@ Hedefler; mevcut süreçle, ders gereksinimleriyle, bütçeyle ve kalan süreyle
 | Destekçi seçimi | İlk yanıt veren | Uyum Ağı'nın önerdiği en iyi üç aday | FG-07 |
 | Rota | Yön sorularak | Dijkstra, gerekiyorsa engelsiz rota | FG-09 |
 | Hata düzeltme | Yeni mesaj | Yığın ile geri alma | FG-13 |
-| Deneyimden öğrenme | Yok | Geri bildirimle yeniden eğitim | FG-10, FG-11 |
+| Deneyimden öğrenme | Yok | Kişi ve kampüs geçmişi, isteğe bağlı yeniden eğitim | FG-10, FG-11 |
 
 ##### 2.2.1.2. EKONOMİK KARŞILAŞTIRMA
 
@@ -1216,14 +1217,14 @@ D-1..D-3 ──► simülatör ──► eğitim ──► int8 ──► KDA-S'
 
 | Dizin | İçerik | Durum |
 |---|---|---|
-| `src/asm_cekirdek/` | Paketleme, Boole, öncelik, MUX/DEMUX, L1 | Var; nöron ve ortak saat yordamları eklenecek |
-| `src/veri_yapilari/` | Bütün MYM203 yapıları | Var; genel Dijkstra eklenecek |
-| `src/kda_s/` | Dizi, iş tanımlayıcısı, durum makinesi | Yeni |
-| `src/yapay_zeka/` | Öznitelik, eğitim, int8 dönüşümü, model kaydı | Yeni |
-| `src/simulator/` | Öğrenci davranışı ve sabit yöntemler | Yeni |
-| `src/kalicilik/` | `.bin` kaydı | Var; sürüm 2'ye çıkarılacak |
-| `src/kda32/` | RISC karşılaştırması | Var; değişmeyecek |
-| `src/uygulama/`, `src/gui/` | Kontrol birimi, menü, arayüz | Var; genişletilecek |
+| `src/asm_cekirdek/` | Paketleme, Boole, öncelik, MUX/DEMUX, L1, nöron, ortak saat | Tamam; son iki yordam eklendi |
+| `src/veri_yapilari/` | Bütün MYM203 yapıları | Tamam; genel Dijkstra eklendi |
+| `src/kda_s/` | Dizi, iş tanımlayıcısı, durum makinesi | Tamam |
+| `src/yapay_zeka/` | Öznitelik, eğitim, int8 dönüşümü, yeniden eğitim | Tamam |
+| `src/simulator/` | Öğrenci davranışı ve sabit yöntemler | Tamam |
+| `src/kalicilik/` | `.bin` kaydı | Tamam; sürüm 3 |
+| `src/kda32/` | RISC karşılaştırması | Değişmedi |
+| `src/uygulama/`, `src/gui/` | Öneri motoru, kontrol birimi, menü, CSV yükleme, arayüz | Tamam |
 
 ##### 3.1.1.4. TEST VE UYGUNLUK KONTROLLERİ
 
@@ -1405,11 +1406,11 @@ Bütün kayıtlar 32 bitlik sözcüklerden oluşur. Aşağıdaki tablolar sözc�
 
 | Alan | Tür | Geçerli değer |
 |---|---|---|
-| Talep no | uint16 | 0–4095 |
+| Talep no | uint32 | 1–4095 |
 | Paket | uint32 | 3.2.1'deki biçim |
 | Açılış günü | uint32 | 0 ve üzeri |
 | Durum | uint8 | 00, 01, 10, 11 |
-| Seçilen destekçi | uint16 | Eşleşme yoksa boş |
+| Seçilen destekçi | uint32 | Eşleşme yoksa 0 |
 | Reddedenler | Bağlı liste | Aynı talep için yeniden önerilmeyecek numaralar |
 
 ### 3.2.4. MODÜLLER VE ARAYÜZLERİ
@@ -1422,16 +1423,17 @@ Modüller yalnızca alt katmandaki modülleri çağırır. KDA-S, öğrenci veya
 
 | İşlev | Girdi | Çıktı |
 |---|---|---|
-| `AdaylariListele` | Talep, gün | Aday dizisi ve elenme nedenleri |
-| `OznitelikCikar` | Talep, aday | 16 int8 değer |
-| `AgPuanla` | Öznitelik matrisi, aday sayısı | 0–255 arası puanlar |
-| `KdaSCalistir` | İş tanımlayıcısı, ağırlık, girdi | int32 matris, çevrim sayısı |
-| `AgEgit` | Örnekler, başlangıç ağırlıkları, tohum | Aday model ve doğrulama hatası |
-| `ModelSec` | Mevcut model, aday model | Kabul veya ret, neden |
+| `AdayDegerlendir` | Talep, destekçi, mesafe, gün, geçmiş | Uygunluk veya elenme nedeni, 32 int8 öznitelik |
+| `AgPuanla` | Öznitelik matrisi, aday sayısı | Sıralama değeri ve 0–255 arası puan |
+| `SistolikDizi::calistir` | İş tanımlayıcısı, girdi, ağırlık, bias | int32 matris, çevrim sayısı, hata kodu |
+| `AgEgit` | Örnekler, başlangıç ağırlıkları, tohum | Eğitilmiş model ve doğrulama hatası |
+| `YenidenEgit` | Mevcut model, gerçek sonuçlar | Aday model, kabul veya ret, iki hata |
 | `Int8Donustur` | Kayan noktalı model, ölçek verisi | Tam sayı model |
-| `GeriBildirimEkle` | Talep, destekçi, sonuç | Kayıt numarası |
+| `DayanismaMotoru::oner` | Talep no (0: en öncelikli) | En çok üç kart, elenme sayıları, KDA-S ölçümü |
+| `DayanismaMotoru::sec`, `reddet`, `sonuclandir` | Talep, destekçi, sonuç | Başarı veya hata metni; geri bildirim kaydı |
+| `CsvYukle` | Dosya içeriği | Eklenen, güncellenen ve atlanan satırlar |
 
-Bütün işlevler hata durumunda bir durum kodu döndürecek, çağıran modül bu kodu denetlemeden sonucu kullanmayacaktır.
+İşlevler başarısız olduğunda `false` veya hata kodu döndürür. Motorun hata metni kullanıcıya gösterilir.
 
 ### 3.2.5. ÖNERİ İŞLEMİNİN SIRASI
 
@@ -1446,9 +1448,9 @@ Bütün işlevler hata durumunda bir durum kodu döndürecek, çağıran modül 
 | `Paketle_ASM`, `Coz_ASM` | `SHL`, `SHR`, `AND`, `OR` | Var |
 | `EslesmeUygunMu_ASM` | `TEST`, koşullu atlama | Var |
 | `OncelikPuani_ASM` | `IMUL`, `ADD`, `SUB`, `NEG` | Var |
-| `OpcodeYonlendir_ASM` | `CMP`, `JE`, `JMP` | 7–10 kodları eklenecek |
-| `NoronTopla_ASM` | `MOVSX`, `IMUL`, `ADD` | Yeni |
-| `OrtakSaat_ASM` | `AND`, `SHR`, `ADC` | Yeni |
+| `OpcodeYonlendir_ASM` | `CMP`, `JE`, `JMP` | Var; 7–10 kodları eklendi |
+| `NoronTopla_ASM` | `MOVSX`, `IMUL`, `ADD` | Eklendi |
+| `OrtakSaat_ASM` | `AND`, `SHR`, `ADC` | Eklendi |
 
 ### 3.3.1. ENCODER / DECODER (PAKETLE_ASM VE COZ_ASM) TASARIMI
 
@@ -1458,11 +1460,13 @@ Kodlayıcı her alanı maskeleyip yerine kaydıracak, `OR` ile birleştirecektir
 
 | Adım | İşlem | EAX |
 |---|---|---|
-| 1 | Kategori yüklenir ve `0x0F` ile maskelenir | `0x00000003` |
-| 2 | 4 bit sola kaydırılır, aciliyet eklenir | `0x0000003C` |
-| 3 | 8 bit sola kaydırılır, bina eklenir | `0x00003C2D` |
-| 4 | 8 bit sola kaydırılır, dönem eklenir | `0x003C2D06` |
-| 5 | 8 bit sola kaydırılır, bayraklar eklenir | `0x3C2D0605` |
+| 1 | Kategori 28 bit sola kaydırılır | `0x30000000` |
+| 2 | Aciliyet 24 bit sola kaydırılıp `OR` ile eklenir | `0x3C000000` |
+| 3 | Bina 16 bit sola kaydırılıp eklenir | `0x3C2D0000` |
+| 4 | Dönem 8 bit sola kaydırılıp eklenir | `0x3C2D0600` |
+| 5 | Bayraklar eklenir | `0x3C2D0605` |
+
+Alanlar Assembly bloğuna girmeden önce maskelenir: kategori ve aciliyet `0x0F`, diğerleri `0xFF`.
 
 Çözme işlemi bilgiyi kaybetmez; her alan kendine ayrılmış bitlerde kalır. Maskeleme, sınırı aşan bir değerin komşu alanı bozmasını önler. Örneğin 18 değerindeki aciliyet maskelenmezse kategori alanına taşar. Bu nedenle maskeleme güvenlik amacıyla da gereklidir, ancak geçersiz değer kullanıcıya önceden bildirilmelidir.
 
@@ -1533,7 +1537,7 @@ Formüldeki bina farkı gerçek yol uzunluğu değildir. Ortak proje dokümanın
 ### 3.3.4. MUX/DEMUX YÖNLENDİRİCİ, FLİP-FLOP SAYAÇLAR, L1 ÖN BELLEK VE UYGULAMA BORU HATTI
 
 - **MUX/DEMUX:** İşlem kodu ilgili modülü seçecektir.
-- **Sayaçlar:** Talep, eşleşme, ret, tamamlanma ve KDA-S çevrimleri sayılacaktır.
+- **Sayaçlar:** Talep, eşleşme, süren ödünç, teslim ve geri alma sayılır. KDA-S çevrimlerini dizinin kendi ölçüm kaydı tutar.
 - **L1 ön bellek:** 16 satır; indeks `no AND 0x0F`, etiket `no SHR 4`.
 - **Uygulama boru hattı:** Al, çöz, yürüt, bellek, geri yaz. KDA-S çağrısı yürüt aşamasında yapılacaktır.
 
@@ -1573,9 +1577,9 @@ dongu:
 
 | Yapı | Projedeki görevi | Temel işlem maliyeti |
 |---|---|---|
-| Dizi | L1, ağırlıklar, PE dizisi, sigmoid tablosu | Erişim O(1) |
+| Dizi | L1, ağırlıklar, PE dizisi, sigmoid tablosu, geri bildirim defteri | Erişim O(1) |
 | Yığın | Geri alma | O(1) |
-| Dairesel kuyruk | Kaynak bekleme sırası, son geri bildirimler | O(1) |
+| Dairesel kuyruk | Kaynak bekleme sırası | O(1) |
 | Tek yönlü liste | Açık talepler | Arama O(n) |
 | Çift yönlü liste | Tamamlanan paylaşımlar | Düğümden iki yöne geçiş O(1) |
 | Dairesel liste | Gönüllü nöbeti | Sonrakine geçiş O(1) |
@@ -1594,25 +1598,25 @@ dongu:
 
 **Yığın kaydının alanları**
 
-| Alan | Talep ekleme | Eşleştirme | Sonuç bildirme |
-|---|---|---|---|
-| İşlem türü | EKLE | EŞLEŞTİR | SONUÇ |
-| Talep no | Var | Var | Var |
-| Önceki durum | – | ÖNERİLDİ | EŞLEŞTİ |
-| Destekçi no | – | Var | Var |
-| Önceki aktif görev | – | Var | Var |
-| Geri bildirim no | – | – | Var |
+| Alan | Talep ekleme | Eşleştirme | Ret | Sonuç bildirme |
+|---|---|---|---|---|
+| İşlem türü | EKLE | EŞLEŞTİR | RET | SONUÇ |
+| Talebin önceki hâli | Var | Var | Var | Var |
+| Destekçi no ve önceki sayaçları | – | Var | Var | Var |
+| Geri bildirim | – | Eklenen kaydın numarası | Eklenen kaydın numarası | Kaydın önceki hâli |
 
 ```text
 GERI_AL():
     yığın boşsa → bilgi ver, çık
     k = yığından al
-    k.tür EKLE ise      → talebi sil
-    k.tür EŞLEŞTİR ise  → durum = önceki; aktif görev = önceki; son kabul gününü geri yükle
-    k.tür SONUÇ ise     → durum = önceki; sayaçları geri yükle; geri bildirimi sil
-    heap'i yeniden kur
-    L1'de ilgili destekçi satırını geçersiz kıl
+    k.tür EKLE ise            → talebi sil, çık
+    talep = k'deki önceki talep; destekçinin sayaçlarını geri yükle
+    k.tür EŞLEŞTİR veya RET   → eklenen geri bildirimi sil
+    k.tür SONUÇ               → geri bildirimi önceki hâline (bekliyor) döndür
+    kategori sayaçlarını ve kişi geçmişlerini defterden yeniden hesapla
 ```
+
+Heap ayrıca saklanmaz; liste her istendiğinde açık taleplerden kurulur. L1 yalnızca profil paketini tuttuğundan geri almada değişmez.
 
 Sayaçların yalnızca bir azaltılması yerine eski değerlerin geri yüklenmesi seçilmiştir. Böylece doyuma ulaşmış kategori deneyimi gibi alanlarda bilgi kaybı oluşmaz.
 
@@ -1660,7 +1664,7 @@ Graf en fazla 256 bina içerecek, her kenar mesafe ve engelsiz bilgisi taşıyac
 - **Normal rota:** Dijkstra bütün kenarları kullanacaktır.
 - **Engelsiz rota:** Dijkstra engelsiz olmayan kenarları atlayacaktır.
 - **En az durak:** BFS ayrı bir seçenek olarak kalacaktır.
-- **Aday mesafeleri:** Dijkstra talep binasından bir kez çalışacak, bütün adayların mesafesi bu sonuçtan okunacaktır. Böylece her aday için yeniden çalıştırılmayacaktır.
+- **Aday mesafeleri:** Dijkstra talep binasından bir kez çalışır, bütün adayların mesafesi bu sonuçtan okunur. Sonuç, bina ve engelsiz seçeneğine göre saklanır; harita değişince silinir.
 
 Engelsiz rota gereken talepte yolu bulunmayan destekçi elenecektir.
 
@@ -1697,11 +1701,11 @@ TUM_MESAFELER(kaynak, engelsiz, uzaklık[256], önceki[256]):
             uzaklık[u] + m < uzaklık[v] ise uzaklık[v] ve önceki[v] güncelle
 ```
 
-`önceki` dizisi, seçilen adayın rotasını yeniden arama yapmadan geriye doğru kurmak için kullanılacaktır.
+`önceki` dizisi yolu geriye doğru kurmak içindir. Rota istendiğinde Dijkstra, seçilen adayın binasından talep binasına bir kez daha çalıştırılır; uzunluğun öneri kartındaki mesafeyle aynı olduğu test edilmiştir.
 
 ### 3.4.4. ÖZNİTELİK ÇIKARMA TASARIMI
 
-Her değer üst sınırında kırpılıp 0–127 aralığına ölçeklenecektir: `x = min(değer, üst) × 127 / üst`.
+Her değer üst sınırında kırpılıp en yakın tam sayıya yuvarlanarak 0–127 aralığına ölçeklenir: `x = yuvarla(min(değer, üst) × 127 / üst)`. Yalnızca kişinin kabul ve tamamlama farkı eksi olabilir (−127–127).
 
 | Öznitelik | Kaynak yapı | Üst sınır |
 |---|---|---|
@@ -1713,11 +1717,15 @@ Her değer üst sınırında kırpılıp 0–127 aralığına ölçeklenecektir:
 | Aktif görev | Destekçi kaydı | 5 |
 | Kabul ve tamamlama oranı | Destekçi sayaçları | %100 |
 | Kategori deneyimi | Destekçi kaydı | 15 |
-| Bayraklar | Paket | 0 veya 127 |
+| Bayraklar, laboratuvar ve mentörlük kategorisi | Paket | 0 veya 127 |
+| Yeterli ortak saat | Saat maskeleri | 6 |
+| Ustalık | Kategori deneyimi | 3 |
+| Yakın mesafe | Dijkstra dizisi | 1000 m |
+| Kişi ve kampüs geçmişi (11 değer) | Geri bildirim defteri | 3.6.1 |
 
 Kategori zorluğu, o kategoride tamamlanmayan taleplerin oranıdır. Geçmişi olmayan destekçinin oranları 64 (nötr) alınacak, böylece yeni gönüllüler baştan cezalandırılmayacaktır.
 
-Oranların hesabında `(kabul + 1) / (öneri + 2)` ve `(tamamlama + 1) / (kabul + 2)` kullanılacaktır. Geçmişi olmayan kişide sonuç 0,5'tir. Bir kez kabul etmiş kişinin oranı da hemen %100 olmaz, 2/3 olur. Bu düzeltme, az sayıda sonuca aşırı güvenilmesini önler.
+Oranların hesabında `(kabul + 1) / (öneri + 2)` ve `(tamamlama + 1) / (sonuçlanan kabul + 2)` kullanılır. Süren görevler henüz başarısız sayılmaz. Geçmişi olmayan kişide sonuç 0,5'tir. Bir kez kabul etmiş kişinin oranı da hemen %100 olmaz, 2/3 olur. Bu düzeltme, az sayıda sonuca aşırı güvenilmesini önler.
 
 Sınır değerlerin seçimi bilgi kaybına yol açabilir. Örneğin 2000 m ile 3000 m aynı değere kırpılır. Bu aralıkta kabul olasılığı zaten düşük olduğundan kayıp kabul edilebilir görülmüştür. Gerçek kampüste en uzun yol farklıysa üst sınır eğitimden önce değiştirilecektir.
 
@@ -1740,7 +1748,7 @@ ADAYLARI_LISTELE(t, bugün):
     aday dizisini döndür
 ```
 
-Her eleme nedeninin sayısı tutulacaktır. Aday bulunamadığında kullanıcıya "12 kişinin saati uyuşmuyor, 5 kişinin görev sınırı dolu" gibi bir açıklama verilebilecektir. Bu bilgi, talebin saatini genişletmek gibi çözüm yollarını da gösterir.
+Her eleme nedeninin sayısı tutulacaktır. Aday bulunamadığında her nedenin sayısı ekranda gösterilir: reddeden, yolu olmayan, görev sınırı dolu, yetkin olmayan, Boole kapısından geçmeyen ve haftalık sınırdaki kişiler.
 
 Aday sayısı 255'i aşarsa liste birden çok yığın hâlinde puanlanacaktır. Yığınlar aynı ağırlıkları kullandığından sonuç değişmez.
 
@@ -1763,7 +1771,7 @@ Aday sayısı 255'i aşarsa liste birden çok yığın hâlinde puanlanacaktır.
 |---|---|---|
 | Profil ve destekçi eki | 200 × (8 + 44) bayt | 10,4 KB |
 | Geri bildirimler | 4096 × 44 bayt | 180,2 KB |
-| Mesafe ve önceki dizileri | 2 × 256 × 4 bayt | 2,0 KB |
+| Saklanan mesafeler (en çok) | 2 × 256 × 256 × 4 bayt | 524,3 KB |
 | 32 adayın öznitelikleri | 32 × 32 bayt | 1,0 KB |
 | İki model | 2 × 5.736 bayt | 11,5 KB |
 
@@ -1830,7 +1838,7 @@ KDA-S'de program sayacı, genel amaçlı yazmaç kümesi ve komut çözme aşama
 | BOŞALT | Gecikmeli girdiler tamamlanır, kalan toplamlar alınır | Son sonuç alındığında |
 | BİTTİ | Çevrim sayısı yazılır | x86 sonucu okuduğunda |
 
-Tanımlayıcıda ağ veya katman geçersizse, yığın 0 ise ya da boyutlar ağırlık tablosuyla uyuşmuyorsa iş başlatılmayacak ve hata kodu döndürülecektir. Örneğin Uyum Ağı'nın ilk katmanını 32 adayla çalıştıran tanımlayıcı `0x00202008` olur: ağ 0, katman 0, yığın 32, giriş 32, çıkış 8.
+Tanımlayıcıda ağ veya katman geçersizse, yığın 0 ise ya da girdi 1–64, çıktı 1–8 aralığının dışındaysa iş başlatılmayacak ve hata kodu döndürülecektir. Örneğin Uyum Ağı'nın ilk katmanını 32 adayla çalıştıran tanımlayıcı `0x00202008` olur: ağ 0, katman 0, yığın 32, giriş 32, çıkış 8.
 
 ### 3.5.3. ÇEVRİM HESABI
 
@@ -2012,7 +2020,7 @@ Sınırlar modelin dışında, ayrı kod olarak uygulanacaktır. Ağa yalnızca 
 | Bütün adaylar haftalık sınırı aşmış | En az görevi olandan başlanarak önerilir, yoğunluk uyarısı gösterilir |
 | Engelsiz yol yok | Aday listelenmez; öğrenciye buluşma binasını değiştirme seçeneği sunulur |
 | Hiç uygun aday yok | Talep kuyrukta kalır, elenme nedenleri özetlenir |
-| Model puanı üretilemiyor | Başlangıç ağırlıklarıyla yeniden puanlanır, olay günlüğe yazılır |
+| Model puanı üretilemiyor | Öneri yapılmaz, hata iletisi gösterilir ve talep açık kalır |
 
 ### 3.6.4. KABUL ÖLÇÜTLERİ
 
@@ -2036,7 +2044,7 @@ Sabit destekçi seçme yöntemleri yalnızca kıyas için kullanılacaktır.
 | Yapı | Ders | Projedeki yeri |
 |---|---|---|
 | Dizi | MYM203 | Ağırlık matrisleri, PE dizisi |
-| Kuyruk | MYM203 | Girdi kaydırma ve geri bildirim kuyruğu |
+| Kuyruk | MYM203 | Kaynak bekleme sırası |
 | Max-Heap | MYM203 | Assembly öncelik puanına göre talep sırası |
 | Hash tablosu | MYM203 | Destekçi özniteliklerine erişim |
 | Graf | MYM203 | Dijkstra mesafesinin modele girmesi |
@@ -2093,8 +2101,9 @@ Bu kurallar öncelik formülünü ve bina kodu farkını kullanmaz (V-1).
 
 #### 3.6.6.4. VERİ ÜRETİMİ
 
-- Eğitim verisinde talepler ve adaylar rastgele seçilecektir. Böylece veri, belirli bir yöntemin tercihlerini taşımayacaktır.
-- Etiket: iş tamamlandıysa 1, aksi hâlde 0.
+- Eğitim verisi iki turda toplanır. İlk turda adaylar rastgele seçilir; ikinci turda ağın kendi seçimleri kullanılır ve dörtte biri rastgele seçimle değiştirilir.
+- Her eğitim kampüsü farklı davranır: yürüme toleransı 0,4–1,5 kat, kişilik farkı 0,5–2,2 kat, görev etkisi en çok 0,3 fazla, belirginlik 0,7–1,4 kat, boş saat üst sınırı %15–%60. Kampüslerin beşte birinde geçmiş girdileri gizlenir.
+- Etiketler: kabul ve tamamlama ayrı ayrı 1 veya 0.
 - Eğitim, doğrulama ve testte farklı tohumlar, yani farklı kampüsler ve öğrenciler kullanılacaktır.
 
 **Bir eğitim örneğinin oluşması**
@@ -2102,7 +2111,7 @@ Bu kurallar öncelik formülünü ve bina kodu farkını kullanmaz (V-1).
 | Adım | Örnek |
 |---|---|
 | 1. Talep seçilir | Mentörlük, aciliyet 12, bekleme 3 gün |
-| 2. Uygun adaylardan biri rastgele alınır | 260 m uzakta, 5 ortak saat |
+| 2. Uygun adaylardan biri alınır (ilk turda rastgele) | 260 m uzakta, 5 ortak saat |
 | 3. Öznitelikler kaydedilir | 32 int8 değer |
 | 4. Kabul olasılığından sonuç çekilir | Kabul |
 | 5. Tamamlama olasılığından sonuç çekilir | Yarıda kaldı |
@@ -2342,7 +2351,7 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 | Aday yok | "Şu anda uygun destekçi yok. Talebin sırada bekliyor." |
 | Engelsiz yol yok | "Bu binaya engelsiz yol bulunamadı. Başka bir buluşma yeri seçebilirsin." |
 | Destekçi reddetti | "Destekçi bu isteği karşılayamıyor. Diğer önerileri görebilirsin." |
-| Dosya bozuk | "Kayıt dosyası açılamadı. Mevcut verilerin korunuyor. Son yedeği açmak ister misin?" |
+| Dosya bozuk | "Kayıt dosyası açılamadı. Mevcut verilerin korunuyor." Ardından neden ve yedek klasörü yazılır. |
 | Yeni model reddedildi | "Yeni model daha iyi sonuç vermedi. Mevcut model kullanılmaya devam ediyor." |
 
 ### 3.7.2. CANLI SUNUM SENARYOSU
@@ -2524,7 +2533,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kalicilik_v2` | Sürüm 2 ve 3 dosyaları | 114 | 0 |
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
-| `test_gui` | Düğmeler, dosyadan yükleme ve 40.000 rastgele tıklama | 33 | 0 |
+| `test_gui` | Düğmeler, dosyadan yükleme, günlük ve 40.000 rastgele tıklama | 35 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca bu rapordaki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
@@ -2670,6 +2679,8 @@ NG-04 sağlanmıştır: 256 bina, 200 destekçi ve 50 açık talep varken en ön
 
 #### 4.0.6. GELİŞTİRME SIRASINDA BULUNAN HATALAR
 
+Tasarım bölümleri son olarak kodla satır satır karşılaştırılmıştır. Karşılaştırmada arayüzdeki öneri, ret ve eğitim olaylarının günlük dosyasına yazılmadığı görülmüş ve düzeltilmiştir. Koddan farklı kalan işlev adları, paketleme adımları, geri alma akışı ve bakım kuralları raporda güncellenmiştir.
+
 **Bulunan önemli hatalar ve sonuçları**
 
 | Hata | Nasıl bulundu? | Etkisi | Çözüm |
@@ -2697,7 +2708,7 @@ Sonuçlandırma, kod yazımının bittiği gün değil, program ile rapor aynı 
 |---|---|---|
 | Hazırlık | Sentetik profil, talep ve kampüs grafı yüklenir | Dosya silinip örnek veri yeniden yüklenir |
 | Kayıt geçişi | Sürüm 1 veya 2 `.bin` dosyası açılıp sürüm 3 olarak kaydedilir | Geçiş öncesi yedek geri yüklenir |
-| Model devreye alma | Başlangıç ağırlıkları yüklenir, öneriler en yakın yöntemiyle yan yana izlenir | Önceki modele dönülür |
+| Model devreye alma | Başlangıç ağırlıkları yüklenir; en yakın yöntemiyle karşılaştırma simülatörde yapılır (4.0.3) | Önceki modele dönülür |
 | Sunum | 3.7.2'deki altı adım uygulanır | Hazır örnek veriyle yeniden başlanır |
 
 Ders sürümünde mesajlaşma gruplarından veri aktarılmayacaktır. Gerçek kampüs kullanımı bu projenin dışındadır.
@@ -2706,7 +2717,7 @@ Ders sürümünde mesajlaşma gruplarından veri aktarılmayacaktır. Gerçek ka
 
 | Belirti | Karar |
 |---|---|
-| Sürüm 1 kayıtlarından biri eksik yüklenirse | Sürüm 2 dosyası yazılmaz |
+| Eski sürüm kayıtlarından biri eksik yüklenirse | Sürüm 3 dosyası yazılmaz |
 | Yeni model, en yakın yönteminden kötüyse | Önceki model veya başlangıç ağırlıkları kullanılır |
 | Geri alma sonrasında sayaçlar uyuşmuyorsa | Teslim edilecek sürüm oluşturulmaz |
 | Grafik arayüz açılmıyorsa | Aynı işlevlerle konsol programı kullanılır |
@@ -2750,7 +2761,7 @@ Onay sırasında öğretim üyesine çalışan program, rapor, test sonuçları 
 
 ## 5. İZLEME VE DEĞERLENDİRME
 
-İzleme, proje ilerlemesini ve çalışan sistemi; değerlendirme ise hedeflere ne ölçüde ulaşıldığını ele alacaktır.
+Aşağıdaki uyarı koşullarını geliştirici denetler; program bunlar için otomatik uyarı üretmez. İzleme, proje ilerlemesini ve çalışan sistemi; değerlendirme ise hedeflere ne ölçüde ulaşıldığını ele alacaktır.
 
 ### 5.1. İZLEME
 
@@ -2855,7 +2866,7 @@ Başarı düşüşünde ilk soru modelin mi, verinin mi değiştiği olacaktır.
 |---|---|
 | Her aday için Dijkstra çalıştırmak | Talep binasından tek çalıştırma |
 | Adayları tek tek puanlamak | Yığın hâlinde puanlama |
-| Heap'i her değişiklikte yeniden kurmak | Değişiklikleri toplayıp bir kez kurmak |
+| Her talep için bütün destekçileri taramak | Binaları yakından uzağa tarayıp ilk uygun uzaklıkta durmak (4.0.5) |
 | Yeniden eğitimin arayüzü bekletmesi | Eğitimi kullanıcı onayıyla başlatmak |
 
 #### 6.1.6. HİZMET SEVİYESİ ANLAŞMASI UYUMLULUĞU KONTROLÜ
@@ -2868,7 +2879,7 @@ Hatalar kaydedilecek, önem derecesine göre sıralanacak ve testle kapatılacak
 
 #### 6.2.1. SİSTEM GÜNLÜKLERİNİN DÜZENLİ İNCELENMESİ
 
-`sistem_gunlugu.log` her yineleme sonunda uyarı ve hata kayıtları için incelenecektir. Model eğitimi, kabul ve ret kararları da günlüğe eklenecektir.
+`sistem_gunlugu.log` her yineleme sonunda uyarı ve hata kayıtları için incelenecektir. Model eğitimi, kabul ve ret kararları da hem konsolda hem arayüzde günlüğe yazılır.
 
 **Günlüğe eklenecek olaylar**
 
@@ -2877,9 +2888,9 @@ Hatalar kaydedilecek, önem derecesine göre sıralanacak ve testle kapatılacak
 | Öneri | Talep no, aday sayısı, model sürümü |
 | Aday bulunamadı | Elenme nedenlerinin sayıları |
 | Kabul, ret, tamamlama | Talep no ve sonuç |
-| Yeniden eğitim | Örnek sayısı, tohum, eski ve yeni hata |
-| Model reddi | Karşılaştırma değerleri |
-| Dosya hatası | Hata türü ve kullanılan yedek |
+| Yeniden eğitim, kabul veya ret | Sonuç sayısı, eski ve yeni hata |
+| Geri alma, önceki modele dönüş | İşlem ve model sürümü |
+| Dosya kaydı, yüklemesi ve hatası | Dosya yolu ve hata türü |
 
 Refakat bayrağı, boş saatler ve kişisel açıklamalar günlüğe yazılmayacaktır.
 
@@ -2993,19 +3004,19 @@ Kod değişiklikleri küçük adımlarla ve testler korunarak yapılacaktır.
 
 #### 6.4.1. KODUN YENİDEN YAPILANDIRILMASI
 
-Destekçi seçimi, kontrol biriminden ayrılıp kendi modülüne taşınacaktır. Böylece en yakın yöntemi ile Uyum Ağı aynı arayüzle değiştirilebilecektir.
+Destekçi seçimi, kontrol biriminden ayrılıp `DayanismaMotoru` modülüne taşınmıştır. En yakın yöntemi ile Uyum Ağı simülatörde aynı arayüzle değiştirilebilmektedir.
 
 Yeniden yapılandırma, davranış değişikliğiyle aynı commit içinde yapılmayacaktır. Önce mevcut davranışı sabitleyen test yazılacak, kod taşınacak, testler geçtikten sonra yeni davranış eklenecektir.
 
 #### 6.4.2. GEREKSİZ KOD PARÇALARININ TEMİZLENMESİ
 
-Sabit 40 bina değeri ve destekçi seçmeyen eski eşleştirme yolu kaldırılacaktır. KDA-32 karşılaştırma için kullanıldığından korunacaktır.
+Sabit 40 bina değeri ve destekçi seçmeyen eski eşleştirme yolu kaldırılmıştır. KDA-32 karşılaştırma için kullanıldığından korunacaktır.
 
 #### 6.4.3. ALGORİTMALARIN EN İYİLENMESİ
 
 İyileştirmeye önce ölçümle karar verilecektir. Dijkstra O(V²) olsa da en fazla 256 binada yeterli olması beklenmektedir.
 
-Olası bir iyileştirme, Dijkstra sonucunu aynı binadan açılan talepler için saklamaktır. Bu, yol bilgisi değiştiğinde eski sonucun kullanılmasına yol açabilir. Ölçüm gerçek bir gecikme göstermedikçe bu ek karmaşıklık getirilmeyecektir.
+Dijkstra sonucu, aynı binadan açılan talepler için saklanmaktadır. Yol bilgisi değiştiğinde eski sonucun kullanılmaması için harita her atandığında bu kayıtlar silinir.
 
 #### 6.4.4. KOD KALİTESİ ÖLÇÜTLERİNİN İYİLEŞTİRİLMESİ
 
@@ -3013,7 +3024,7 @@ Kod `/W4` uyarı düzeyinde derlenecektir. Yeni kodda uyarı bırakılmayacaktı
 
 #### 6.4.5. TASARIM KALIPLARININ UYGULANMASI
 
-- **Strateji:** Destekçi seçme yöntemleri.
+- **Strateji:** Simülatördeki destekçi seçme yöntemleri.
 - **Durum makinesi:** Talep durumu ve KDA-S denetleyicisi.
 - **Komut:** İşlem kodları ve geri alma kayıtları.
 
@@ -3044,21 +3055,21 @@ Dosya her kayıtta baştan yazıldığından içinde boşluk oluşmayacaktır.
 
 #### 6.5.3. ESKİ KAYITLARIN ARŞİVLENMESİ
 
-Tamamlanan talepler çift yönlü listede tutulacaktır. Eğitimde en yeni 4096 geri bildirim kullanılacak, daha eskileri özet sayaçlara eklenip silinecektir.
+Tamamlanan talepler çift yönlü listede tutulacaktır. Defterde en çok 4096 geri bildirim tutulur. Defter dolunca sonuçlanmış en eski 1024 kayıt silinir; açık taleplere ait ret kayıtları ve bekleyen eşleşmeler korunur. Destekçinin öneri, kabul ve tamamlama sayaçları silmeden etkilenmez.
 
-Silinen geri bildirimlerin ham öznitelikleri geri getirilemez. Bu nedenle silme işleminden önce yedek alınacak ve silinen kayıt sayısı günlüğe yazılacaktır. 4096 sınırı bir tasarım varsayımıdır; ders gösteriminde bu sayıya ulaşılması beklenmemektedir.
+Silinen geri bildirimlerin ham öznitelikleri geri getirilemez, kişi geçmişi de kalan kayıtlardan yeniden hesaplanır. Program silmeden önce kendiliğinden yedek almaz; uzun kullanımda dosyanın önceden kaydedilmesi gerekir. 4096 sınırı bir tasarım varsayımıdır; ders gösteriminde bu sayıya ulaşılması beklenmemektedir.
 
 #### 6.5.4. VERİ BÜTÜNLÜĞÜ KONTROLLERİNİN YAPILMASI
 
-İmza, sürüm, boyut, kayıt sayısı ve sağlama toplamı denetlenecektir. Geri bildirimdeki öğrenci ve talep numaralarının varlığı da kontrol edilecektir.
+İmza, sürüm, boyut, kayıt sayısı ve sağlama toplamı denetlenecektir. Geri bildirimdeki öğrenci numarasının ve eşleşmiş taleplerin geri bildirim kaydının tutarlılığı da kontrol edilir.
 
 **Açılışta yapılacak tutarlılık denetimleri**
 
 | Denetim | Beklenen |
 |---|---|
 | Tamamlama ve kabul sayısı | Tamamlama ≤ kabul ≤ öneri |
-| Aktif görev | Destekçinin EŞLEŞTİ durumundaki taleplerinin sayısına eşit |
-| Talep numarası | Tekrarsız ve 0–4095 arasında |
+| Aktif görev | Destekçinin EŞLEŞTİ durumundaki taleplerinin sayısından az değil |
+| Talep numarası | Tekrarsız ve 1–4095 arasında |
 | Eşleşen talep | Geçerli bir destekçi numarası var |
 | Model | Boyut, sürüm ve ölçek değerleri geçerli |
 
@@ -3084,7 +3095,7 @@ Debug sürümündeki mevcut CRT sızıntı denetimi kullanılacaktır. Yeni mod�
 
 #### 6.6.2. DİSK ALANININ TEMİZLENMESİ
 
-`build/` klasörü yaklaşık 366 MB yer kaplamaktadır ve yeniden üretilebilir. Gerektiğinde temizlenecek, depoya eklenmeyecektir.
+`build/` klasörü birkaç yüz MB yer kaplayabilir ve yeniden üretilebilir. Gerektiğinde temizlenecek, depoya eklenmeyecektir.
 
 #### 6.6.3. GEÇİCİ DOSYALARIN SİLİNMESİ
 

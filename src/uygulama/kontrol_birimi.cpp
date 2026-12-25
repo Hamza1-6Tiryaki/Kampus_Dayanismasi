@@ -390,6 +390,7 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
             basarili = motor_.modelGeri();
             if (!basarili) os << "[BILGI] " << motor_.hata() << '\n';
             ozetAkisi << (basarili ? "Onceki model" : "Onceki model yok");
+            if (basarili) gunluk_.bilgi("MODEL_GERI: surum=" + std::to_string(motor_.modelBilgisi().surum));
             break;
         }
         case UygulamaOpcode::GERI_AL: {

@@ -150,6 +150,11 @@ void GunlukEkle(GuiDurum& d, const std::string& mesaj) {
     }
 }
 
+void OlayEkle(GuiDurum& d, const std::string& mesaj, const std::string& dosyaEki) {
+    GunlukEkle(d, mesaj);
+    d.gunluk.bilgi(dosyaEki.empty() ? mesaj : mesaj + " [" + dosyaEki + "]");
+}
+
 void CanliVeriMetrikleriniGuncelle(GuiDurum& d) {
     std::size_t profilSayisi = 0u;
     for (std::uint32_t ogr = 1001u; ogr <= 1020u; ++ogr) {

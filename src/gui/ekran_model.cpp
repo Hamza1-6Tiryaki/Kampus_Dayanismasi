@@ -231,7 +231,9 @@ bool EkranModelTikla(GuiDurum& d, int hitId, bool sagTik) {
             KdasBasaDon(d);
             OgrenilenleriYenile(d);
         }
-        GunlukEkle(d, d.sonEgitim.mesaj.empty() ? "Yeniden eğitim tamamlandı." : d.sonEgitim.mesaj);
+        OlayEkle(d, d.sonEgitim.mesaj.empty() ? "Yeniden eğitim tamamlandı." : d.sonEgitim.mesaj,
+                 !d.sonEgitim.calisti ? std::string() : "sonuç sayısı " + std::to_string(d.sistem.Motor().modelBilgisi().etiketliSonuc) +
+                 ", eski hata " + std::to_string(d.sonEgitim.eskiHata) + ", yeni hata " + std::to_string(d.sonEgitim.yeniHata));
         return true;
     }
 
@@ -260,7 +262,7 @@ bool EkranModelTikla(GuiDurum& d, int hitId, bool sagTik) {
             OgrenilenleriYenile(d);
             const auto yeniBilgi = d.sistem.Motor().modelBilgisi();
             d.modelDurumMesaji = "Önceki model sürümüne dönüldü (v" + std::to_string(yeniBilgi.surum) + ").";
-            GunlukEkle(d, d.modelDurumMesaji);
+            OlayEkle(d, d.modelDurumMesaji);
         } else {
             const std::string& h = d.sistem.Motor().hata();
             d.modelDurumMesaji = h.empty() ? "Önceki sürüme dönülemedi." : h;

@@ -573,7 +573,7 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
                 d.formHataMesaji.clear();
                 d.sonArananOgr = ogrNo;
                 CanliOzetYenile(d);
-                GunlukEkle(d, "Öğrenci profili #" + std::to_string(ogrNo) + " kaydedildi.");
+                OlayEkle(d, "Öğrenci profili #" + std::to_string(ogrNo) + " kaydedildi.");
             } else {
                 const std::string& h = d.sistem.Motor().hata();
                 d.formHataMesaji = h.empty() ? "Profil kaydedilemedi." : h;
@@ -615,7 +615,7 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
                 d.formHataMesaji.clear();
                 CanliOzetYenile(d);
                 d.aktifEkran = EKRAN_TALEPLER;
-                GunlukEkle(d, "Yeni talep #" + std::to_string(yeniId) +
+                OlayEkle(d, "Yeni talep #" + std::to_string(yeniId) +
                               " açıldı (Ögr #" + std::to_string(ogrNo) + ").");
             } else {
                 const std::string& h = d.sistem.Motor().hata();

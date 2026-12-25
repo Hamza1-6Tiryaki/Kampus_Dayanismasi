@@ -125,8 +125,9 @@ void OneriEkraniAc(GuiDurum& d, std::uint32_t talepNo) {
                 ? "Şu anda uygun destekçi yok. Talebin sırada bekliyor."
                 : sonuc.mesaj;
         } else {
-            GunlukEkle(d, "Talep #" + std::to_string(sonuc.talepNo) +
-                          " için " + std::to_string(sonuc.kartSayisi) + " destekçi önerildi.");
+            OlayEkle(d, "Talep #" + std::to_string(sonuc.talepNo) +
+                        " için " + std::to_string(sonuc.kartSayisi) + " destekçi önerildi.",
+                     "aday " + std::to_string(sonuc.uygunAday) + ", model v" + std::to_string(d.sistem.Motor().modelBilgisi().surum));
         }
     } else {
         d.sonOneri = sonuc;
@@ -140,7 +141,10 @@ void OneriEkraniAc(GuiDurum& d, std::uint32_t talepNo) {
             d.seciliTalepVar = false;
             d.seciliTalepNo = 0u;
         }
-        GunlukEkle(d, d.oneriDurumMesaji);
+        const auto& e = sonuc.elenen;
+        OlayEkle(d, d.oneriDurumMesaji, sonuc.talepNo == 0u ? std::string() : "talep #" + std::to_string(sonuc.talepNo) +
+                 ", elenen: reddeden " + std::to_string(e.reddetti) + ", yol yok " + std::to_string(e.yolYok) + ", görev sınırı " + std::to_string(e.gorevSiniri) +
+                 ", yetkinlik " + std::to_string(e.yetkinlik) + ", uygunluk " + std::to_string(e.uygunluk));
     }
 
     CanliOzetYenile(d);
@@ -530,7 +534,7 @@ bool EkranOneriTikla(GuiDurum& d, int hitId, bool sagTik) {
             CanliOzetYenile(d);
             d.sonEslesmeOzeti = "Talep #" + std::to_string(no) + " tamamlandı olarak kaydedildi.";
             d.oneriDurumMesaji = d.sonEslesmeOzeti;
-            GunlukEkle(d, d.sonEslesmeOzeti);
+            OlayEkle(d, d.sonEslesmeOzeti);
         } else {
             d.oneriDurumMesaji = d.sistem.Motor().hata();
             GunlukEkle(d, d.oneriDurumMesaji);
@@ -545,7 +549,7 @@ bool EkranOneriTikla(GuiDurum& d, int hitId, bool sagTik) {
             d.sonOneriVar = false;
             CanliOzetYenile(d);
             d.oneriDurumMesaji = "Yardım yarıda kaldı olarak kaydedildi; talep yeniden AÇIK durumunda.";
-            GunlukEkle(d, "Talep #" + std::to_string(no) + " yarıda kaldı -> tekrar AÇIK.");
+            OlayEkle(d, "Talep #" + std::to_string(no) + " yarıda kaldı -> tekrar AÇIK.");
         } else {
             d.oneriDurumMesaji = d.sistem.Motor().hata();
             GunlukEkle(d, d.oneriDurumMesaji);
@@ -584,7 +588,7 @@ bool EkranOneriTikla(GuiDurum& d, int hitId, bool sagTik) {
                     " -> Destekçi #" + std::to_string(k.ogrNo) + " ile eşleşti (" +
                     std::to_string(k.mesafe) + " m).";
                 d.oneriDurumMesaji = d.sonEslesmeOzeti;
-                GunlukEkle(d, d.sonEslesmeOzeti);
+                OlayEkle(d, d.sonEslesmeOzeti);
             } else {
                 d.oneriDurumMesaji = d.sistem.Motor().hata();
                 GunlukEkle(d, d.oneriDurumMesaji);
@@ -599,7 +603,7 @@ bool EkranOneriTikla(GuiDurum& d, int hitId, bool sagTik) {
             const auto& k = d.sonOneri.kartlar[idx];
             const std::uint32_t talepNo = d.sonOneri.talepNo;
             if (d.sistem.Motor().reddet(talepNo, k.ogrNo)) {
-                GunlukEkle(d, "Destekçi #" + std::to_string(k.ogrNo) + " önerisi reddedildi (geri bildirim kaydedildi).");
+                OlayEkle(d, "Destekçi #" + std::to_string(k.ogrNo) + " önerisi reddedildi (geri bildirim kaydedildi).", "talep #" + std::to_string(talepNo));
                 OneriEkraniAc(d, talepNo);
                 d.oneriDurumMesaji = "Destekçi bu isteği karşılayamıyor. Diğer önerileri görebilirsin.";
             } else {

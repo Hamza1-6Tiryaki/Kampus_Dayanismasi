@@ -311,7 +311,7 @@ bool YanMenuTikla(HWND hwnd, int hitId, GuiDurum& d) {
         if (d.sistem.Motor().geriAl(ozet)) {
             CanliOzetYenile(d);
             OneriEkraniGuncelle(d);
-            GunlukEkle(d, "Geri alındı: " + ozet);
+            OlayEkle(d, "Geri alındı: " + ozet);
         } else {
             const std::string& h = d.sistem.Motor().hata();
             GunlukEkle(d, h.empty() ? "Geri alınacak işlem yok." : ("Geri alma: " + h));

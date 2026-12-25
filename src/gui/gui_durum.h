@@ -223,6 +223,8 @@ void TestVeBenchmarkCalistir(GuiDurum& d);
 
 // Alt durum cubuguna ve oturum gunlugune kayit ekler.
 void GunlukEkle(GuiDurum& d, const std::string& mesaj);
+// Veriyi veya modeli ilgilendiren olaylar: ayrica veri/sistem_gunlugu.log'a yazilir. Refakat, saat ve kisisel bilgi eklenmez.
+void OlayEkle(GuiDurum& d, const std::string& mesaj, const std::string& dosyaEki = {});
 
 // WM_CHAR klavye girisi (yalnizca odakli metin kutusuna rakam + Backspace; Enter aksiyon).
 bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch);

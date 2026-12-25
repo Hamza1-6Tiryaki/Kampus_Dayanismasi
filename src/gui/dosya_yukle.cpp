@@ -98,7 +98,11 @@ YuklemeSonucu DosyadanYukle(GuiDurum& d, const std::vector<std::wstring>& yollar
             const std::string yol = Dar(f.yol, CP_ACP, &kayip);
             if (kayip) return hata(f.ad + ": klasör veya dosya adında desteklenmeyen karakter var. Dosyayı başka bir klasöre kopyala.");
             const auto s = d.sistem.Yukle(yol);
-            if (!s.basarili()) return hata(f.ad + ": " + s.mesaj);
+            if (!s.basarili()) {
+                r.ozet = "Kayıt dosyası açılamadı. Mevcut verilerin korunuyor.";
+                r.ayrinti = r.ozet + "\n\nDosya: " + f.ad + "\nNeden: " + s.mesaj + "\n\nSon beş yedek veri\\yedek klasöründedir; aynı düğmeyle seçip açabilirsin.";
+                return r;
+            }
             r.ayrinti += f.ad + ": " + std::to_string(motor.destekciSayisi()) + " öğrenci yüklendi.\n";
             r.basarili = true;
             continue;
@@ -176,7 +180,7 @@ void DosyadanYukleSor(HWND pencere, GuiDurum& d) {
     const HCURSOR eski = SetCursor(LoadCursorW(nullptr, MAKEINTRESOURCEW(32514)));   // IDC_WAIT
     const YuklemeSonucu r = DosyadanYukle(d, yollar, temizle);
     SetCursor(eski);
-    GunlukEkle(d, r.ozet);
+    OlayEkle(d, r.ozet);
     InvalidateRect(pencere, nullptr, FALSE);
     MessageBoxW(pencere, Utf8ToWide(r.ayrinti).c_str(), r.basarili ? L"Yükleme tamamlandı" : L"Yüklenemedi", MB_OK | (r.basarili ? MB_ICONINFORMATION : MB_ICONWARNING));
 }

@@ -83,7 +83,7 @@ def modul():
 def sira():
     A=["Arayüz","Kontrol","Aday listesi","Graf","Uyum Ağı","KDA-S"]; X=[45+i*110 for i in range(6)]; s=""
     for x,a in zip(X,A): s+=dk(x-42,4,84,24,"#eee")+yz(x,20,a,11,1)+ln(x,28,x,416,1,"#999")
-    M=[(0,1,"öneri iste"),(1,2,"tepedeki talep"),(2,3,"kaynak bina"),(3,2,"256 uzaklık",1),(2,2,"Boole kapısı, sınırlar"),(2,1,"uygun adaylar",1),(1,4,"adaylar"),(4,4,"öznitelik çıkar"),(4,5,"tanımlayıcı, girdi, ağırlık"),(5,4,"int32 sonuçlar",1),(4,1,"puanlar",1),(1,0,"ilk üç, gerekçe, rota",1)]
+    M=[(0,1,"öneri iste"),(1,2,"tepedeki talep"),(2,3,"kaynak bina"),(3,2,"256 uzaklık",1),(2,2,"Boole, sınırlar, girdiler"),(2,1,"uygun adaylar",1),(1,4,"adaylar"),(4,5,"tanımlayıcı, girdi, ağırlık"),(5,4,"int32 sonuçlar",1),(4,1,"puanlar",1),(1,0,"ilk üç, gerekçe, rota",1)]
     y=48
     for m in M:
         a,b,t=m[:3]; k=len(m)>3

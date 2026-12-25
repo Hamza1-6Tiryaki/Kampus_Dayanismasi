@@ -52,7 +52,7 @@ static void DosyadanYukleme() {
     K(d.sistem.Kaydet("veri/buyuk.bin").basarili(), "kaydedilir"); once = Goruntu(d);
     static GuiDurum d2; DemoBaslat(d2); s = DosyadanYukle(d2, {std::filesystem::absolute(L"veri/buyuk.bin").wstring()}, false);
     K(s.basarili && Goruntu(d2) == once && d2.sistem.Motor().bugun() == m.bugun(), ".bin secilen yoldan yuklenir, takvim uyar");
-    K(!DosyadanYukle(d2, {DosyaYaz(L"sahte.bin", "KDA")}, false).basarili && Goruntu(d2) == once, "bozuk .bin veriyi degistirmez");
+    s = DosyadanYukle(d2, {DosyaYaz(L"sahte.bin", "KDA")}, false); K(!s.basarili && s.ayrinti.find("Mevcut verilerin korunuyor") != std::string::npos && s.ayrinti.find("yedek") != std::string::npos && Goruntu(d2) == once, "bozuk .bin veriyi degistirmez");
     // Ekleme kipi, virgul + tirnak, Windows-1254 ve UTF-16, sutun sirasi serbest, guncelleme gecmisi korur
     DemoBaslat(d); m.destekciGetir(1004u, k, pk); const std::uint32_t oneri = k.oneri;
     s = DosyadanYukle(d, {DosyaYaz(L"karisik.csv", "\xD6\xD0RENC\xDD_NO,Yetkinlik,D\xF6nem,Bina,Bo\xFE_Saat,S\xFDnav_G\xFCn\xFC\r\n1004,\"kitap,Ders Notu\",7,B3,\"Pzt 08:00-10:00,\xC7" "ar 22-24\",Sal\r\n\r\n55,hepsi,2,0,Cuma,\r\n56,resim,2,0,Cum,\r\n57,not,2,0,Pzt 12-9,\r\n")}, false);
@@ -135,6 +135,11 @@ int main() {
         if (i % 500 == 0) { kalicilik::Anlik2 a; m.anlikAl(a); std::vector<std::uint8_t> v; hatali += !kalicilik::serilestir2(a, v).basarili(); hatali += static_cast<int>(d.canliTalepler.size()) != m.acikTalepler(l, 64) && m.acikTalepler(l, 64) < 64; }
     }
     K(hatali == 0, "40000 rastgele tiklamadan sonra durum tutarli");
+    {   // Oneri, ret, eslesme ve geri alma gunluk dosyasina yazilir; refakat bilgisi yazilmaz
+        d.gunluk.temizle(); std::string g; for (const char* y : {"veri/sistem_gunlugu.log.1", "veri/sistem_gunlugu.log"}) { std::ifstream f(y, std::ios::binary); g.append(std::istreambuf_iterator<char>(f), {}); }
+        K(g.find("destekçi önerildi. [aday ") != std::string::npos && g.find("reddedildi") != std::string::npos && g.find("Geri alındı") != std::string::npos && g.find("eşleşti") != std::string::npos, "olaylar gunluk dosyasinda");
+        K(g.find("efakat") == std::string::npos, "gunlukte refakat bilgisi yok");
+    }
     std::printf("test_gui -> Gecen: %d, Kalan: %d\n", gecen, kalan);
     return kalan == 0 ? 0 : 1;
 }
