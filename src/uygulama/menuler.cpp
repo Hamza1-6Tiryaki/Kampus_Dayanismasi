@@ -1,4 +1,5 @@
 #include "menuler.h"
+#include "mimari_kiyas.h"
 
 #include <iostream>
 #include <limits>
@@ -48,11 +49,11 @@ bool TamsayiOku(const char* istem, std::int32_t& deger, std::int32_t minVal, std
 void MenuTalepEkle(KontrolBirimi& kontrol) {
     std::int32_t ogrId = 1001, kat = 3, acil = 12, bina = 45, donem = 6, bayrak = 5, bekleme = 3;
     if (!TamsayiOku("Ogrenci ID (1-4095): ", ogrId, 1, 4095)) return;
-    if (!TamsayiOku("Kategori (0-15): ", kat, 0, 15)) return;
+    if (!TamsayiOku("Kategori (0 kitap, 1 lab, 2 not, 3 mentorluk, 4 askida, 5 refakat): ", kat, 0, 5)) return;
     if (!TamsayiOku("Aciliyet (1-15): ", acil, 1, 15)) return;
     if (!TamsayiOku("Bina kodu (0-255): ", bina, 0, 255)) return;
     if (!TamsayiOku("Donem/Miktar (0-255): ", donem, 0, 255)) return;
-    if (!TamsayiOku("Bayraklar (0-255, orn. A=1,B=2,C=4,D=8,Refakat=64): ", bayrak, 0, 255)) return;
+    if (!TamsayiOku("Bayraklar (0 veya refakat icin 64; A-D her aday icin hesaplanir): ", bayrak, 0, 255)) return;
     if (!TamsayiOku("Bekleme gunu (0-365): ", bekleme, 0, 365)) return;
 
     const std::uint32_t paket32 = asm_cekirdek::Paketle_ASM(
@@ -394,7 +395,7 @@ void MenuYazdir() {
               << "  KAMPUS DAYANISMA AGI (MYM203 + MYM205)\n"
               << "=============================================\n"
               << "1. Yeni Talep Ekle (Paketle_ASM + Boru Hatti)\n"
-              << "2. En Oncelikli Talebi Eslestir (Max-Heap)\n"
+              << "2. En Oncelikli Talebi Eslestir (Max-Heap + Uyum Agi)\n"
               << "3. Son Islemi Geri Al (Stack Undo)\n"
               << "4. Ogrenci / L1 On Bellek Ara\n"
               << "5. Kampus Engelsiz Rota Bul (Dijkstra / BFS)\n"
@@ -404,8 +405,42 @@ void MenuYazdir() {
               << "9. KDA-32 Islemci, Derleyici ve Veri Akimi\n"
               << "10. Hazir Demo Verisi Yukle & 5 Adimli Canli Sunum\n"
               << "11. 16 Maddelik Oz-Dogrulama (T-01..T-16) & Benchmark\n"
+              << "12. Yapay Zeka: Oneri, Geri Bildirim, Model, KDA-S\n"
               << "0. Cikis\n"
               << "---------------------------------------------\n";
+}
+
+// Tek bir komut kelimesi uretip kontrol biriminden gecirir.
+bool Komut(KontrolBirimi& kontrol, UygulamaOpcode op, std::int32_t ogr, std::int32_t talep, std::int32_t durum) {
+    return kontrol.KomutCalistir(asm_cekirdek::KomutPaketle_ASM(static_cast<std::uint8_t>(op), static_cast<std::uint16_t>(ogr & 0x0FFF),
+                                 static_cast<std::uint16_t>(talep), static_cast<std::uint8_t>(durum)), 0u, 0u, true, std::cout);
+}
+
+void MenuYapayZeka(KontrolBirimi& kontrol) {
+    for (;;) {
+        std::cout << "\n--- Uyum Agi (KDA-S) ---\n1. Oneri al  2. Destekci sec  3. Reddet  4. Tamamlandi  5. Yarida kaldi\n"
+                     "6. Model bilgisi  7. Yeniden egit  8. Onceki modele don  9. KDA-32 / KDA-S kiyasi  0. Geri\n";
+        std::int32_t s = 0, talep = 0, ogr = 0;
+        if (!TamsayiOku("Seciminiz: ", s, 0, 9)) {
+            if (std::cin.eof()) return;
+            continue;
+        }
+        if (s == 0) return;
+        if (s <= 5 && !TamsayiOku(s == 1 ? "Talep no (0 = en oncelikli): " : "Talep no: ", talep, s == 1 ? 0 : 1, 4095)) continue;
+        if ((s == 2 || s == 3) && !TamsayiOku("Destekci numarasi: ", ogr, 1, 99999999)) continue;
+        switch (s) {
+            case 1: Komut(kontrol, UygulamaOpcode::ONER, 0, talep, 0); break;
+            case 2: Komut(kontrol, UygulamaOpcode::ESLESTIR, ogr, talep, 0); break;
+            case 3: Komut(kontrol, UygulamaOpcode::GERIBILDIRIM, ogr, talep, 0); break;
+            case 4: Komut(kontrol, UygulamaOpcode::GERIBILDIRIM, 0, talep, 2); break;
+            case 5: Komut(kontrol, UygulamaOpcode::GERIBILDIRIM, 0, talep, 1); break;
+            case 6: kontrol.ModelYazdir(std::cout); break;
+            case 7: Komut(kontrol, UygulamaOpcode::EGIT, 0, 0, 0); break;
+            case 8: Komut(kontrol, UygulamaOpcode::MODEL_GERI, 0, 0, 0); break;
+            case 9: MimariKiyasYazdir(std::cout); break;
+            default: break;
+        }
+    }
 }
 
 } // namespace
@@ -421,7 +456,7 @@ void AnaMenuDongusu(KontrolBirimi& kontrol, log::SistemGunlugu& gunluk) {
     while (devam) {
         MenuYazdir();
         std::int32_t secim = -1;
-        if (!TamsayiOku("Seciminiz: ", secim, 0, 11)) {
+        if (!TamsayiOku("Seciminiz: ", secim, 0, 12)) {
             if (std::cin.eof()) {
                 break;
             }
@@ -456,6 +491,7 @@ void AnaMenuDongusu(KontrolBirimi& kontrol, log::SistemGunlugu& gunluk) {
             case 9: MenuKda32AltMenusu(gunluk); break;
             case 10: MenuDemoVeSunum(kontrol, gunluk); break;
             case 11: MenuOzDogrulamaVeBenchmark(gunluk); break;
+            case 12: MenuYapayZeka(kontrol); break;
             case 0:
                 devam = false;
                 break;
