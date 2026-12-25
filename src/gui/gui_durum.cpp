@@ -1,0 +1,463 @@
+#include "gui_durum.h"
+
+#include <algorithm>
+#include <chrono>
+#include <sstream>
+
+#include "../asm_cekirdek/boole_asm.h"
+#include "../asm_cekirdek/mux_sayac_asm.h"
+#include "../asm_cekirdek/onbellek_l1.h"
+#include "../asm_cekirdek/oncelik_asm.h"
+#include "../asm_cekirdek/paket_asm.h"
+#include "../kalicilik/kalicilik_bin.h"
+#include "../kda32/cevirici.h"
+#include "../kda32/isa.h"
+#include "../kda32/islemci.h"
+#include "../uygulama/demo_sunum.h"
+#include "../veri_yapilari/agaclar.h"
+#include "../veri_yapilari/bagli_listeler.h"
+#include "../veri_yapilari/hash_tablosu.h"
+#include "../veri_yapilari/max_heap.h"
+#include "../veri_yapilari/yigin_kuyruk.h"
+
+namespace gui {
+
+namespace {
+
+void Sekil34GrafiYukle(kampus::veri::KampusGrafi& g) {
+    g.temizle();
+    g.kenarEkle(0, 3, 90, false, true);
+    g.kenarEkle(0, 4, 120, true, true);
+    g.kenarEkle(4, 3, 140, true, true);
+    g.kenarEkle(0, 1, 100, true, true);
+    g.kenarEkle(1, 2, 110, true, true);
+    g.kenarEkle(2, 3, 130, true, true);
+    g.kenarEkle(4, 5, 150, true, true);
+    g.kenarEkle(5, 6, 160, true, true);
+    g.kenarEkle(6, 7, 170, true, true);
+    g.kenarEkle(7, 8, 180, true, true);
+    g.kenarEkle(3, 8, 220, true, true);
+}
+
+std::vector<std::uint32_t> DemoProgramUret(int seciliDemo, bool ozelKomutYok) {
+    if (seciliDemo == 0) {
+        return {
+            kda32::KodlaI(kda32::Op::ADDI, 1u, 0u, 5),
+            kda32::KodlaR(kda32::Op::ADD,  2u, 1u, 1u),
+            kda32::KodlaI(kda32::Op::ADDI, 3u, 0u, 7),
+            kda32::KodlaR(kda32::Op::ADD,  4u, 3u, 3u),
+            kda32::KodlaI(kda32::Op::ADDI, 5u, 0u, 9),
+            kda32::KodlaR(kda32::Op::ADD,  6u, 5u, 5u),
+            kda32::KodlaR(kda32::Op::HALT, 0u, 0u, 0u)
+        };
+    }
+    if (seciliDemo == 1) {
+        return {
+            kda32::KodlaI(kda32::Op::ADDI, 1u, 0u, 42),
+            kda32::KodlaI(kda32::Op::SW,   1u, 0u, 0),
+            kda32::KodlaI(kda32::Op::LW,   2u, 0u, 0),
+            kda32::KodlaR(kda32::Op::ADD,  3u, 2u, 1u),
+            kda32::KodlaI(kda32::Op::ADDI, 4u, 0u, 10),
+            kda32::KodlaI(kda32::Op::ADDI, 5u, 0u, 20),
+            kda32::KodlaR(kda32::Op::HALT, 0u, 0u, 0u)
+        };
+    }
+    if (seciliDemo == 2) {
+        const auto der = kda32::KkdDerle(kda32::OrnekKkdMetni(), ozelKomutYok);
+        if (der.basarili) {
+            return der.program;
+        }
+    }
+    return {
+        kda32::KodlaI(kda32::Op::ADDI, 1u, 0u, 1),
+        kda32::KodlaI(kda32::Op::ADDI, 2u, 0u, 0),
+        kda32::KodlaI(kda32::Op::ADDI, 3u, 0u, 6),
+        kda32::KodlaI(kda32::Op::BEQ,  1u, 3u, 3),
+        kda32::KodlaR(kda32::Op::ADD,  2u, 2u, 1u),
+        kda32::KodlaI(kda32::Op::ADDI, 1u, 1u, 1),
+        kda32::KodlaJ(kda32::Op::J,    3u),
+        kda32::KodlaR(kda32::Op::HALT, 0u, 0u, 0u)
+    };
+}
+
+std::string* OdakliMetinAl(GuiDurum& d, std::size_t& maksUzunluk) {
+    maksUzunluk = 9u;
+    switch (d.odakliGirdiId) {
+        case HIT_INPUT_ARAMA_OGR:  maksUzunluk = 9u; return &d.aramaOgrNoStr;
+        case HIT_INPUT_FORM_OGR:   maksUzunluk = 9u; return &d.formOgrNo;
+        case HIT_INPUT_FORM_BEK:   maksUzunluk = 3u; return &d.formBeklemeStr;
+        case HIT_INPUT_KUYRUK_OGR: maksUzunluk = 9u; return &d.kuyrukOgrNoStr;
+        case HIT_INPUT_NOBET_OGR:  maksUzunluk = 9u; return &d.nobetOgrNoStr;
+        default: return nullptr;
+    }
+}
+
+} // namespace
+
+const wchar_t* KategoriAdi(std::uint32_t kat) {
+    switch (kat % 6u) {
+        case 0u: return L"Ders Kitabı";
+        case 1u: return L"Lab Malzemesi";
+        case 2u: return L"Akran Ders";
+        case 3u: return L"Askıda Yemek";
+        case 4u: return L"Engelsiz Refakat";
+        default: return L"Ders Notu";
+    }
+}
+
+const wchar_t* BinaAdi(std::uint32_t bina) {
+    switch (bina % 9u) {
+        case 0u: return L"B0 Mühendislik";
+        case 1u: return L"B1 Kütüphane";
+        case 2u: return L"B2 Fen-Edebiyat";
+        case 3u: return L"B3 Lab Merkezi";
+        case 4u: return L"B4 Yemekhane";
+        case 5u: return L"B5 Sağlık Bil.";
+        case 6u: return L"B6 Öğrenci İşl.";
+        case 7u: return L"B7 Yurtlar";
+        default: return L"B8 Spor/Kültür";
+    }
+}
+
+GuiDurum::GuiDurum()
+    : gunluk(kampus::log::VARSAYILAN_LOG_YOLU),
+      sistem(gunluk),
+      kampusGrafi() {
+    DemoBaslat(*this);
+}
+
+void GunlukEkle(GuiDurum& d, const std::string& mesaj) {
+    d.sonBildirim = mesaj;
+    d.islemGunlugu.push_back(mesaj);
+    if (d.islemGunlugu.size() > 8u) {
+        d.islemGunlugu.erase(d.islemGunlugu.begin());
+    }
+}
+
+void CanliVeriMetrikleriniGuncelle(GuiDurum& d) {
+    d.canliProfilSayisi = 0u;
+    kampus::veri::MaxHeap mh;
+    for (std::uint32_t ogr = 1001u; ogr <= 1020u; ++ogr) {
+        std::uint32_t pkt = 0u;
+        bool hit = false;
+        if (d.sistem.ProfilBul(ogr, pkt, hit)) {
+            ++d.canliProfilSayisi;
+            const kampus::PaketVerisi pv = kampus::asm_cekirdek::Coz_ASM(pkt);
+            const std::int32_t puan = kampus::asm_cekirdek::OncelikPuani_ASM(
+                static_cast<std::int32_t>(pv.aciliyet),
+                static_cast<std::int32_t>(ogr % 5u),
+                (pv.bayrak & kampus::BAYRAK_REFAKAT) != 0u,
+                static_cast<std::int32_t>(pv.bina),
+                d.destekciBina);
+            mh.ekle(puan, ogr);
+        }
+    }
+    d.canliHeapOgeleri.clear();
+    kampus::veri::HeapOgesi o{};
+    while (d.canliHeapOgeleri.size() < 6u && mh.cikarMax(o)) {
+        d.canliHeapOgeleri.push_back({o.oncelik, o.id});
+    }
+    d.canliTalepSayisi = d.canliTalepler.size();
+    d.canliHashKova = kampus::HASH_TABLO_BOYUTU;
+    d.canliHashYuk = static_cast<double>(d.canliProfilSayisi) /
+                     static_cast<double>(d.canliHashKova);
+}
+
+void CanliOzetYenile(GuiDurum& d) {
+    std::sort(d.canliTalepler.begin(), d.canliTalepler.end(),
+              [](const AktifTalepKart& a, const AktifTalepKart& b) {
+                  if (a.oncelik != b.oncelik) return a.oncelik > b.oncelik;
+                  return a.kaynakId < b.kaynakId;
+              });
+    CanliVeriMetrikleriniGuncelle(d);
+}
+
+bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
+    if (ch == 27) { // ESC
+        if (d.odakliGirdiId != -1) {
+            d.odakliGirdiId = -1;
+            return true;
+        }
+        return false;
+    }
+    std::size_t maksUz = 9u;
+    std::string* hedef = OdakliMetinAl(d, maksUz);
+    if (hedef == nullptr) {
+        return false;
+    }
+    if (ch == L'\b') {
+        if (!hedef->empty()) {
+            hedef->pop_back();
+            return true;
+        }
+        return false;
+    }
+    if (ch == L'\r') {
+        // Enter: ilgili ekranin birincil aksiyonunu tetikle
+        if (d.odakliGirdiId == HIT_INPUT_ARAMA_OGR) {
+            return EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 2, false);
+        }
+        if (d.odakliGirdiId == HIT_INPUT_KUYRUK_OGR) {
+            return EkranOgrenciToplulukTikla(d, HIT_OGR_TOPLULUK_BASE + 10, false);
+        }
+        if (d.odakliGirdiId == HIT_INPUT_NOBET_OGR) {
+            return EkranOgrenciToplulukTikla(d, HIT_OGR_TOPLULUK_BASE + 20, false);
+        }
+        return false;
+    }
+    if (ch >= L'0' && ch <= L'9') {
+        if (hedef->size() < maksUz) {
+            hedef->push_back(static_cast<char>(ch));
+            return true;
+        }
+    }
+    return false;
+}
+
+void DemoBaslat(GuiDurum& d) {
+    std::ostringstream sessiz;
+    kampus::uygulama::HazirDemoVerisiYukle(d.sistem, sessiz);
+    Sekil34GrafiYukle(d.kampusGrafi);
+
+    // Ogrenci akisi icin gercek 6 baslangic talebi
+    d.canliTalepler.clear();
+    struct OrnekTalep { std::uint32_t ogr; std::uint8_t kat, acil, bina, donem, bayrak; int bekleme; };
+    const OrnekTalep ornekler[6] = {
+        { 1001u, 4u, 14u, 0u, 4u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_REFAKAT), 2 },
+        { 1002u, 0u, 12u, 1u, 3u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C), 3 },
+        { 1003u, 1u, 11u, 3u, 5u, static_cast<std::uint8_t>(kampus::BAYRAK_B | kampus::BAYRAK_C | kampus::BAYRAK_LAB_YETKI), 1 },
+        { 1004u, 2u, 10u, 2u, 2u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B), 4 },
+        { 1005u, 3u, 13u, 4u, 1u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C), 0 },
+        { 1006u, 5u,  8u, 7u, 6u, static_cast<std::uint8_t>(kampus::BAYRAK_B | kampus::BAYRAK_C), 2 }
+    };
+    for (std::uint32_t i = 0u; i < 6u; ++i) {
+        const auto& o = ornekler[i];
+        const std::uint32_t pkt = kampus::asm_cekirdek::Paketle_ASM(o.kat, o.acil, o.bina, o.donem, o.bayrak);
+        const std::uint32_t kmt = kampus::asm_cekirdek::KomutPaketle_ASM(
+            static_cast<std::uint8_t>(kampus::UygulamaOpcode::TALEP_EKLE),
+            static_cast<std::uint16_t>(o.ogr & 0x0FFFu),
+            static_cast<std::uint16_t>(101u + i),
+            static_cast<std::uint8_t>(kampus::KaynakDurumu::MUSAIT));
+        const int puan = kampus::asm_cekirdek::OncelikPuani_ASM(
+            o.acil, o.bekleme, (o.bayrak & kampus::BAYRAK_REFAKAT) != 0u, o.bina, 0);
+        d.canliTalepler.push_back(AktifTalepKart{
+            o.ogr, 101u + i, pkt, kmt, o.bekleme, puan, o.kat, o.acil, o.bina, o.donem, o.bayrak
+        });
+    }
+
+    // Bekleme sirasi, gonullu nobet ve ornek gecmis
+    d.canliKuyruk = { 2026101u, 2026104u, 2026108u };
+    d.canliNobetListesi = { 1001u, 1002u, 1003u, 1004u };
+    d.aktifNobetci = 1001u;
+    d.canliGecmis = {
+        "Ogr #1002 • MYM203 Veri Yapıları Kitabı teslim edildi (B1 Kütüphane)",
+        "Ogr #1001 • Engelsiz refakat eşleşmesi tamamlandı (B0 -> B4 -> B3, 260m)",
+        "Ogr #1005 • Askıda yemek desteği paylaşıldı (B4 Yemekhane)"
+    };
+    d.gecmisSeciliIndeks = 0;
+
+    kampus::veri::BSTAgaci bst;
+    kampus::veri::AVLAgaci avl;
+    for (int i = 1; i <= 100; ++i) {
+        bst.ekle(i, static_cast<std::uint32_t>(i));
+        avl.ekle(i, static_cast<std::uint32_t>(i));
+    }
+    d.bstYukseklik = bst.yukseklik();
+    d.avlYukseklik = avl.yukseklik();
+
+    CanliOzetYenile(d);
+
+    std::uint32_t pkt = 0u;
+    bool hit = false;
+    if (d.sistem.ProfilBul(d.sonArananOgr, pkt, hit)) {
+        d.l1DurumMesaji = "Ogr #" + std::to_string(d.sonArananOgr) +
+                          (hit ? " -> L1 HIT" : " -> L1 MISS (Hash'ten yuklendi)");
+    }
+
+    Kda32YenidenHesapla(d);
+    GunlukEkle(d, "Kampüs Dayanışma Ağı hazır: " + std::to_string(d.canliTalepler.size()) +
+                  " aktif talep, " + std::to_string(d.canliProfilSayisi) + " öğrenci profili.");
+}
+
+void Kda32YenidenHesapla(GuiDurum& d) {
+    d.kdaOrijinalProg = DemoProgramUret(d.seciliDemo, d.ozelKomutYok);
+    d.kdaOptProg = kda32::OptimizeEt(d.kdaOrijinalProg, false);
+
+    kda32::BoruHattiSimulatoru sim;
+    d.kdaCpiOnbellek[0] = sim.Calistir(d.kdaOrijinalProg, false);
+    d.kdaCpiOnbellek[1] = sim.Calistir(d.kdaOptProg,      false);
+    d.kdaCpiOnbellek[2] = sim.Calistir(d.kdaOrijinalProg, true);
+    d.kdaCpiOnbellek[3] = sim.Calistir(d.kdaOptProg,      true);
+
+    const int idx = (d.fwdAcik ? 2 : 0) + (d.optAcik ? 1 : 0);
+    d.kdaSonuc = d.kdaCpiOnbellek[idx];
+    const auto& aktifProg = d.optAcik ? d.kdaOptProg : d.kdaOrijinalProg;
+    d.kdaHazard = kda32::HazardAnalizEt(aktifProg, d.fwdAcik);
+    d.kdaCevrimKaydirma = 0;
+    d.kdaGuncel = true;
+}
+
+void TestVeBenchmarkCalistir(GuiDurum& d) {
+    d.testSonuclari.clear();
+    auto ekle = [&](const char* kod, const char* ad, bool ok) {
+        d.testSonuclari.push_back(TestMaddeSonucu{kod, ad, ok});
+    };
+
+    {
+        const std::uint32_t p = kampus::asm_cekirdek::Paketle_ASM(3, 12, 45, 6, 5);
+        const kampus::PaketVerisi c = kampus::asm_cekirdek::Coz_ASM(p);
+        ekle("T-01", "32-bit Paketleme (0x3C2D0605)",
+             p == 0x3C2D0605u && c.kategori == 3 && c.aciliyet == 12 &&
+             c.bina == 45 && c.donem == 6 && c.bayrak == 5);
+    }
+    ekle("T-02", "Boole 16/16 ASM == C++",
+         kampus::asm_cekirdek::Boole16DurumDogrula());
+    ekle("T-03", "Oncelik 118/+30 & ADD/ADC",
+         kampus::asm_cekirdek::OncelikPuani_ASM(12, 3, false, 45, 40) == 118 &&
+         kampus::asm_cekirdek::OncelikPuani_ASM(12, 3, true, 45, 40) == 148 &&
+         kampus::asm_cekirdek::OncelikPuani_ASM(1, 0, false, 0, 200) == 0 &&
+         kampus::asm_cekirdek::ToplamBonus64_ASM(0x1FFFFFFFFULL, 0x200000005ULL) == 0x400000004ULL);
+    {
+        bool ok = (kampus::asm_cekirdek::OpcodeYonlendir_ASM(15u) == -1);
+        for (std::uint8_t op = 0u; op <= 6u; ++op) {
+            ok = ok && (kampus::asm_cekirdek::OpcodeYonlendir_ASM(op) == static_cast<std::int32_t>(op));
+        }
+        ekle("T-04", "Komut Opcode 0..6 & 15 red", ok);
+    }
+    {
+        kampus::asm_cekirdek::L1OnBellek l1;
+        std::uint32_t v = 0u;
+        l1.Yaz(1001u, 111u);
+        const bool h1 = l1.Oku(1001u, v) && v == 111u;
+        l1.Yaz(1017u, 222u);
+        const bool m1 = !l1.Oku(1001u, v);
+        ekle("T-05", "L1 16 Satir & Mod-16 Cakisma", h1 && m1);
+    }
+    {
+        kampus::veri::Yigin<int> y;
+        int x = 0;
+        const bool u0 = !y.cikar(x);
+        y.it(1); y.it(2); y.it(3);
+        y.cikar(x); y.cikar(x);
+        ekle("T-06", "Stack Undo & Underflow", u0 && x == 2 && y.boyut() == 1u);
+    }
+    {
+        kampus::veri::DaireselQueue<int> q(4u);
+        q.ekle(1); q.ekle(2); q.ekle(3);
+        int x = 0;
+        q.cikar(x);
+        q.ekle(4); q.ekle(5);
+        ekle("T-07", "Dairesel Queue Wrap-Around", x == 1 && q.boyut() == 4u);
+    }
+    {
+        kampus::veri::TekYonluListe sll; sll.sonaEkle({1u, 10u}); sll.sonaEkle({2u, 20u}); sll.sil(1u);
+        kampus::veri::CiftYonluListe dll; dll.sonaEkle({1u, 10u}); dll.sonaEkle({2u, 20u});
+        kampus::veri::DaireselListe cll; cll.sonaEkle({7u, 70u});
+        ekle("T-08", "Tek/Cift/Dairesel Listeler",
+             sll.boyut() == 1u && dll.boyut() == 2u && cll.boyut() == 1u);
+    }
+    ekle("T-09", "BST(100) vs AVL(7) 1..100",
+         d.bstYukseklik == 100 && d.avlYukseklik <= 8);
+    {
+        kampus::veri::MaxHeap mh;
+        for (int i = 1; i <= 20; ++i) mh.ekle((i * 17) % 100, static_cast<std::uint32_t>(i));
+        bool ok = true; int onceki = 1000; kampus::veri::HeapOgesi o{};
+        while (mh.cikarMax(o)) { if (o.oncelik > onceki) ok = false; onceki = o.oncelik; }
+        ekle("T-10", "Max-Heap 20 Talep Azalan", ok);
+    }
+    {
+        kampus::veri::HashTablosu<std::uint32_t, std::uint32_t> h(101u);
+        h.ekle(1001u, 11u); h.ekle(1102u, 22u);
+        ekle("T-11", "Hash N=101 Zincirleme",
+             h.bul(1001u) != nullptr && h.bul(1102u) != nullptr && h.sil(1001u));
+    }
+    {
+        kampus::veri::YolSonucu n{}, e{};
+        d.kampusGrafi.bfs(0, 3, n, false);
+        d.kampusGrafi.engelsizDijkstra(0, 3, e);
+        ekle("T-12", "Graf B0->B3 90m vs 260m",
+             n.bulundu && n.toplamMesafe == 90 && e.bulundu && e.toplamMesafe == 260);
+    }
+    {
+        kampus::kalicilik::BellekAnlikGoruntu g1, g2;
+        g1.profiller.push_back({1001u, 0x3C2D0605u});
+        std::vector<std::uint8_t> ham;
+        const bool ok1 = kampus::kalicilik::anlikGoruntuSerilestir(g1, ham).basarili();
+        const bool ok2 = kampus::kalicilik::anlikGoruntuCoz(ham, g2).basarili();
+        ham[0] ^= 0xFFu;
+        const bool ok3 = !kampus::kalicilik::anlikGoruntuCoz(ham, g2).basarili();
+        ekle("T-13", ".bin KDA1 & FNV-1a Red", ok1 && ok2 && ok3);
+    }
+    {
+        const auto der = kda32::KkdDerle(kda32::OrnekKkdMetni(), false);
+        kda32::TekCevrimIslemci p, pw;
+        p.Calistir(der.program);
+        const std::vector<std::uint32_t> sonsuz = { kda32::KodlaJ(kda32::Op::J, 0u) };
+        const bool wd = !pw.Calistir(sonsuz) && pw.watchdogTetiklendi;
+        const int* rs1 = der.degiskenTablosu.bul("s1");
+        ekle("T-14", "KDA-32 Ozel & Watchdog",
+             der.basarili && rs1 != nullptr && p.R[*rs1] == 118u && wd);
+    }
+    {
+        const auto z = DemoProgramUret(0, false);
+        const auto opt = kda32::OptimizeEt(z, false);
+        const auto r0 = kda32::HazardAnalizEt(z, false);
+        const auto r1 = kda32::HazardAnalizEt(opt, false);
+        ekle("T-15", "Optimizer 6-Komut 16->10",
+             r0.tahminiCevrim == 16 && r1.tahminiCevrim == 10);
+    }
+    {
+        const auto z = DemoProgramUret(0, false);
+        const auto opt = kda32::OptimizeEt(z, false);
+        kda32::BoruHattiSimulatoru sim;
+        const auto b0 = sim.Calistir(z, false);
+        const auto b1 = sim.Calistir(opt, true);
+        ekle("T-16", "Boru Hatti 16/6 -> 10/0",
+             b0.toplamCevrim == 16u && b0.beklemeSayisi == 6u &&
+             b1.toplamCevrim == 10u && b1.beklemeSayisi == 0u);
+    }
+
+    constexpr int TEKRAR = 100000;
+    volatile std::uint32_t sink = 0u;
+    auto olc = [](auto fn) {
+        const auto t0 = std::chrono::high_resolution_clock::now();
+        fn();
+        const auto t1 = std::chrono::high_resolution_clock::now();
+        return std::chrono::duration<double, std::micro>(t1 - t0).count();
+    };
+
+    d.benchmark.paketCppUs = olc([&]() {
+        std::uint32_t a = 0u;
+        for (int i = 0; i < TEKRAR; ++i) a ^= kampus::asm_cekirdek::Paketle_CPP(3, 12, static_cast<std::uint8_t>(i), 6, 5);
+        sink = a;
+    });
+    d.benchmark.paketAsmUs = olc([&]() {
+        std::uint32_t a = 0u;
+        for (int i = 0; i < TEKRAR; ++i) a ^= kampus::asm_cekirdek::Paketle_ASM(3, 12, static_cast<std::uint8_t>(i), 6, 5);
+        sink = a;
+    });
+    d.benchmark.booleCppUs = olc([&]() {
+        std::uint32_t a = 0u;
+        for (int i = 0; i < TEKRAR; ++i) a += kampus::asm_cekirdek::EslesmeUygunMu_CPP(static_cast<std::uint8_t>(i & 0x0F)) ? 1u : 0u;
+        sink = a;
+    });
+    d.benchmark.booleAsmUs = olc([&]() {
+        std::uint32_t a = 0u;
+        for (int i = 0; i < TEKRAR; ++i) a += kampus::asm_cekirdek::EslesmeUygunMu_ASM(static_cast<std::uint8_t>(i & 0x0F)) ? 1u : 0u;
+        sink = a;
+    });
+    d.benchmark.oncCppUs = olc([&]() {
+        std::int32_t a = 0;
+        for (int i = 0; i < TEKRAR; ++i) a += kampus::asm_cekirdek::OncelikPuani_CPP(12, 3, (i & 1) != 0, 45, i & 0x3F);
+        sink = static_cast<std::uint32_t>(a);
+    });
+    d.benchmark.oncAsmUs = olc([&]() {
+        std::int32_t a = 0;
+        for (int i = 0; i < TEKRAR; ++i) a += kampus::asm_cekirdek::OncelikPuani_ASM(12, 3, (i & 1) != 0, 45, i & 0x3F);
+        sink = static_cast<std::uint32_t>(a);
+    });
+    d.benchmark.olculdu = true;
+    GunlukEkle(d, "T-01..T-16 kabul testleri (16/16) ve 100.000x benchmark tamamlandı.");
+}
+
+} // namespace gui

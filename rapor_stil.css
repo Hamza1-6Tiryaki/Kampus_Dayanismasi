@@ -1,0 +1,303 @@
+
+
+@page {
+  size: A4 portrait;
+  margin: 25.0mm 25.0mm 25.0mm 25.0mm;
+  @top-left { content: none; border: none; }
+  @top-right { content: none; border: none; }
+  @bottom-left { content: none; border: none; }
+  @bottom-right { content: none; border: none; }
+}
+
+@page :first {
+  margin: 25.0mm 25.0mm 25.0mm 25.0mm;
+  @top-left { content: none; border: none; }
+  @top-right { content: none; border: none; }
+  @bottom-left { content: none; border: none; }
+  @bottom-right { content: none; border: none; }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #111111;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.42;
+  text-rendering: optimizeLegibility;
+}
+
+/* Sayfa 1 Ana Başlık (Kapaksız Doğrudan Başlangıç) */
+.doc-main-title {
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  font-size: 12.5pt;
+  font-weight: bold;
+  color: #000000;
+  text-align: center;
+  text-transform: uppercase;
+  text-indent: 0;
+  letter-spacing: 0.2pt;
+  margin: 0 0 12pt 0;
+  padding: 0;
+  border: none;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+/* Ana Bölümler — Doğal Akış, Zorunlu Sayfa Sonu Yok */
+section[id^="bolum-"] {
+  page-break-before: auto;
+  break-before: auto;
+  margin: 0;
+  padding: 0;
+}
+
+/* Kademeli Girintili, Alt Çizgisiz Word Başlıkları */
+h1, h2, h3, h4 {
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  font-weight: bold;
+  color: #000000;
+  border-bottom: none;
+  padding-bottom: 0;
+  text-indent: 0;
+  text-align: left;
+  page-break-before: auto;
+  break-before: auto;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 11.5pt;
+  line-height: 1.28;
+  margin: 10pt 0 4pt 0;
+}
+
+h2, h3, h4 {
+  font-size: 11pt;
+  line-height: 1.28;
+  margin: 7pt 0 3pt 0;
+}
+
+.tpl-h {
+  display: flex;
+  align-items: flex-start;
+  text-indent: 0;
+}
+
+.tpl-h .h-num {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  margin-right: 4mm;
+}
+
+.tpl-h .h-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tpl-step-0 {
+  margin-left: 0mm;
+  margin-top: 10pt;
+  margin-bottom: 3.5pt;
+}
+
+.tpl-step-1 {
+  margin-left: 7.5mm;
+  margin-top: 7.5pt;
+  margin-bottom: 3pt;
+}
+
+.tpl-step-2 {
+  margin-left: 15.0mm;
+  margin-top: 6pt;
+  margin-bottom: 2.5pt;
+}
+
+.tpl-step-3 {
+  margin-left: 22.5mm;
+  margin-top: 4.5pt;
+  margin-bottom: 2pt;
+}
+
+/* Paragraflar — İlk Satır Girintili, İki Yana Yaslı Word Stili */
+p {
+  margin: 0 0 5.2pt 0;
+  text-align: justify;
+  text-indent: 10mm;
+  hyphens: auto;
+  orphans: 2;
+  widows: 2;
+}
+
+p[style*="text-align: center"],
+p[style*="text-align:center"] {
+  text-indent: 0;
+}
+
+ul, ol {
+  margin: 2pt 0 5.2pt 0;
+  padding-left: 16pt;
+}
+
+li {
+  margin-bottom: 1.5pt;
+  text-align: justify;
+  text-indent: 0;
+}
+
+/* Tablolar — Minimalist Word Table Grid */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 5pt 0 7pt 0;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  font-size: 8.1pt;
+  line-height: 1.24;
+  background: #ffffff;
+  page-break-inside: auto;
+  table-layout: auto;
+}
+
+caption, .table-caption, .tablo-baslik {
+  caption-side: top;
+  text-align: left;
+  text-indent: 0;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  font-weight: bold;
+  font-size: 9pt;
+  color: #111111;
+  margin: 4pt 0 2.5pt 0;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+th, td {
+  border: 0.5pt solid #444;
+  padding: 2.5pt 3.5pt;
+  vertical-align: top;
+  text-align: left;
+  text-indent: 0;
+  background: #ffffff;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+th {
+  background: #f7f7f7;
+  font-weight: bold;
+  color: #000000;
+}
+
+tbody tr:nth-child(even) td {
+  background: #ffffff;
+}
+
+/* Şekiller ve SVG Diyagramlar */
+figure, .figure, .diagram-box {
+  margin: 5pt 0 7pt 0;
+  padding: 2pt 0;
+  border: none;
+  background: #ffffff;
+  text-align: center;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+svg {
+  max-width: 100% !important;
+  max-height: 105mm !important;
+  height: auto !important;
+  border: none !important;
+  display: block;
+  margin: 0 auto;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+}
+
+figcaption, .figure-caption, .sekil-baslik {
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  font-size: 8.6pt;
+  font-style: italic;
+  font-weight: bold;
+  color: #222222;
+  margin-top: 3pt;
+  text-align: center;
+  text-indent: 0;
+  page-break-before: avoid;
+  break-before: avoid;
+}
+
+/* Kod ve Sözde-Kod Blokları */
+pre {
+  background: #ffffff;
+  border: 0.5pt solid #888;
+  border-left: 0.5pt solid #888;
+  padding: 4pt 6pt;
+  margin: 4pt 0 6pt 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.4pt;
+  line-height: 1.24;
+  text-indent: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+code {
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  border-radius: 0;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Not / Açıklama Kutuları — Normal Word Paragrafı */
+blockquote, .note, .callout, .info-box, .baglam-notu {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0 0 5.2pt 0;
+  font-size: inherit;
+  text-indent: 10mm;
+  text-align: justify;
+  page-break-inside: auto;
+  break-inside: auto;
+}
+
+hr {
+  border: none;
+  border-top: 0.5pt solid #888;
+  margin: 8pt 0;
+}
+
+  
+/* v2 ekleri */
+.kisa{break-inside:avoid}
+.o{text-align:right}
+ul,ol{padding-left:16mm}
+p.table-caption{text-indent:0;text-align:left}
+table code,li code,p code{font-family:Consolas,monospace;font-size:.92em}
+.n{white-space:nowrap}.m{text-align:center}

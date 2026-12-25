@@ -1,0 +1,469 @@
+#include "menuler.h"
+
+#include <iostream>
+#include <limits>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+#include "../asm_cekirdek/boole_asm.h"
+#include "../asm_cekirdek/mux_sayac_asm.h"
+#include "../asm_cekirdek/oncelik_asm.h"
+#include "../asm_cekirdek/paket_asm.h"
+#include "../kda32/boru_hatti.h"
+#include "../kda32/cevirici.h"
+#include "../kda32/hazard_opt.h"
+#include "../kda32/isa.h"
+#include "../kda32/islemci.h"
+#include "demo_sunum.h"
+
+namespace kampus::uygulama {
+
+namespace {
+
+bool TamsayiOku(const char* istem, std::int32_t& deger, std::int32_t minVal, std::int32_t maxVal) {
+    std::cout << istem;
+    std::int32_t gecici = 0;
+    if (!(std::cin >> gecici)) {
+        if (std::cin.eof()) {
+            return false;
+        }
+        std::cin.clear();
+        std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
+        std::cout << "[UYARI] Gecersiz sayi girdisi.\n";
+        return false;
+    }
+    std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
+    if (gecici < minVal || gecici > maxVal) {
+        std::cout << "[UYARI] Deger [" << minVal << ", " << maxVal << "] araliginda olmalidir.\n";
+        return false;
+    }
+    deger = gecici;
+    return true;
+}
+
+void MenuTalepEkle(KontrolBirimi& kontrol) {
+    std::int32_t ogrId = 1001, kat = 3, acil = 12, bina = 45, donem = 6, bayrak = 5, bekleme = 3;
+    if (!TamsayiOku("Ogrenci ID (1-4095): ", ogrId, 1, 4095)) return;
+    if (!TamsayiOku("Kategori (0-15): ", kat, 0, 15)) return;
+    if (!TamsayiOku("Aciliyet (1-15): ", acil, 1, 15)) return;
+    if (!TamsayiOku("Bina kodu (0-255): ", bina, 0, 255)) return;
+    if (!TamsayiOku("Donem/Miktar (0-255): ", donem, 0, 255)) return;
+    if (!TamsayiOku("Bayraklar (0-255, orn. A=1,B=2,C=4,D=8,Refakat=64): ", bayrak, 0, 255)) return;
+    if (!TamsayiOku("Bekleme gunu (0-365): ", bekleme, 0, 365)) return;
+
+    const std::uint32_t paket32 = asm_cekirdek::Paketle_ASM(
+        static_cast<std::uint8_t>(kat),
+        static_cast<std::uint8_t>(acil),
+        static_cast<std::uint8_t>(bina),
+        static_cast<std::uint8_t>(donem),
+        static_cast<std::uint8_t>(bayrak));
+    const std::uint32_t komut32 = asm_cekirdek::KomutPaketle_ASM(
+        static_cast<std::uint8_t>(UygulamaOpcode::TALEP_EKLE),
+        static_cast<std::uint16_t>(ogrId),
+        0u,
+        static_cast<std::uint8_t>(KaynakDurumu::MUSAIT));
+
+    std::uint32_t yeniId = 0u;
+    if (kontrol.KomutCalistir(komut32, paket32, static_cast<std::uint32_t>(bekleme),
+                              true, std::cout, &yeniId)) {
+        std::cout << "[OK] Talep eklendi. ID=" << yeniId
+                  << " Paket=0x" << std::hex << std::uppercase << paket32
+                  << std::dec << '\n';
+    }
+}
+
+void MenuEslestir(KontrolBirimi& kontrol) {
+    const std::uint32_t komut32 = asm_cekirdek::KomutPaketle_ASM(
+        static_cast<std::uint8_t>(UygulamaOpcode::ESLESTIR),
+        0u, 0u, static_cast<std::uint8_t>(KaynakDurumu::ODUNC_VERILDI));
+    kontrol.KomutCalistir(komut32, 0u, 0u, true, std::cout);
+}
+
+void MenuGeriAl(KontrolBirimi& kontrol) {
+    const std::uint32_t komut32 = asm_cekirdek::KomutPaketle_ASM(
+        static_cast<std::uint8_t>(UygulamaOpcode::GERI_AL),
+        0u, 0u, static_cast<std::uint8_t>(KaynakDurumu::MUSAIT));
+    kontrol.KomutCalistir(komut32, 0u, 0u, true, std::cout);
+}
+
+void MenuRota(const KontrolBirimi& kontrol) {
+    std::int32_t bas = 40, hedef = 45, engelsiz = 1, yontem = 0;
+    if (!TamsayiOku("Baslangic bina (0-255, ornek 40): ", bas, 0, 255)) return;
+    if (!TamsayiOku("Hedef bina (0-255, ornek 45): ", hedef, 0, 255)) return;
+    if (!TamsayiOku("Sadece engelsiz rota? (1=Evet, 0=Hayir): ", engelsiz, 0, 1)) return;
+    if (!TamsayiOku("Algoritma (0=Dijkstra, 1=BFS): ", yontem, 0, 1)) return;
+
+    veri::YolSonucu sonuc{};
+    if (!kontrol.RotaBul(bas, hedef, engelsiz == 1, yontem == 1, sonuc) || !sonuc.bulundu) {
+        std::cout << "[BILGI] Belirtilen kriterlerle rota bulunamadi.\n";
+        return;
+    }
+    std::cout << "[OK] Rota: ";
+    for (int i = 0; i < sonuc.yolUzunlugu; ++i) {
+        std::cout << sonuc.yol[i];
+        if (i + 1 < sonuc.yolUzunlugu) std::cout << " -> ";
+    }
+    std::cout << " (Toplam mesafe/adim: " << sonuc.toplamMesafe << ")\n";
+}
+
+void MenuAsmLaboratuvar(KontrolBirimi& kontrol) {
+    std::cout << "\n--- ASM & MYM205 Dogrulama Ozeti ---\n";
+    const std::uint32_t p = asm_cekirdek::Paketle_ASM(3, 12, 45, 6, 5);
+    std::cout << "Paketle_ASM(3,12,45,6,5) = 0x" << std::hex << std::uppercase << p
+              << std::dec << " (beklenen 0x3C2D0605)\n";
+    std::cout << "OncelikPuani_ASM(12,3,0,45,40) = "
+              << asm_cekirdek::OncelikPuani_ASM(12, 3, false, 45, 40)
+              << " (beklenen 118)\n";
+    asm_cekirdek::KarnaughHaritasiYazdir(std::cout);
+    kontrol.UcTaleplikSaatDarbesiYazdir(std::cout);
+}
+
+void MenuKalicilik(KontrolBirimi& kontrol) {
+    std::int32_t alt = 1;
+    if (!TamsayiOku("1=Kaydet (.bin), 2=Yukle (.bin): ", alt, 1, 2)) return;
+    if (alt == 1) {
+        const auto s = kontrol.Kaydet();
+        std::cout << (s.basarili() ? "[OK] " : "[HATA] ") << s.mesaj << '\n';
+    } else {
+        const auto s = kontrol.Yukle();
+        std::cout << (s.basarili() ? "[OK] " : "[HATA] ") << s.mesaj << '\n';
+    }
+}
+
+std::vector<std::uint32_t> DemoAltiKomutRawZincir() {
+    return {
+        kda32::KodlaI(kda32::Op::ADDI, 1u, 0u, 5),
+        kda32::KodlaR(kda32::Op::ADD,  2u, 1u, 1u),
+        kda32::KodlaI(kda32::Op::ADDI, 3u, 0u, 7),
+        kda32::KodlaR(kda32::Op::ADD,  4u, 3u, 3u),
+        kda32::KodlaI(kda32::Op::ADDI, 5u, 0u, 9),
+        kda32::KodlaR(kda32::Op::ADD,  6u, 5u, 5u),
+        kda32::KodlaR(kda32::Op::HALT, 0u, 0u, 0u)
+    };
+}
+
+std::vector<std::uint32_t> DemoLoadUseProgrami() {
+    return {
+        kda32::KodlaI(kda32::Op::ADDI, 1u, 0u, 42),
+        kda32::KodlaI(kda32::Op::SW,   1u, 0u, 0),
+        kda32::KodlaI(kda32::Op::LW,   2u, 0u, 0),
+        kda32::KodlaR(kda32::Op::ADD,  3u, 2u, 1u),
+        kda32::KodlaI(kda32::Op::ADDI, 4u, 0u, 10),
+        kda32::KodlaI(kda32::Op::ADDI, 5u, 0u, 20),
+        kda32::KodlaR(kda32::Op::HALT, 0u, 0u, 0u)
+    };
+}
+
+std::vector<std::uint32_t> DemoToplamaDongusu1To5() {
+    // R1 = 1 (sayac), R2 = 0 (toplam), R3 = 6 (sinir)
+    // 3: BEQ R1, R3, 3 (PC 3+1+3 = 7 -> HALT)
+    // 4: ADD R2, R2, R1
+    // 5: ADDI R1, R1, 1
+    // 6: J 3
+    // 7: HALT  -> R2 = 15
+    return {
+        kda32::KodlaI(kda32::Op::ADDI, 1u, 0u, 1),
+        kda32::KodlaI(kda32::Op::ADDI, 2u, 0u, 0),
+        kda32::KodlaI(kda32::Op::ADDI, 3u, 0u, 6),
+        kda32::KodlaI(kda32::Op::BEQ,  1u, 3u, 3),
+        kda32::KodlaR(kda32::Op::ADD,  2u, 2u, 1u),
+        kda32::KodlaI(kda32::Op::ADDI, 1u, 1u, 1),
+        kda32::KodlaJ(kda32::Op::J,    3u),
+        kda32::KodlaR(kda32::Op::HALT, 0u, 0u, 0u)
+    };
+}
+
+void MenuKda32AltMenusu(log::SistemGunlugu& gunluk) {
+    std::string aktifKaynakAd = "ornek.kkd (s1=118, u1=1, k1=12)";
+    std::string aktifKkd = kda32::OrnekKkdMetni();
+    bool kkdTabanli = true;
+    std::vector<std::uint32_t> aktifProgram;
+    {
+        auto der = kda32::KkdDerle(aktifKkd, false);
+        if (der.basarili) {
+            aktifProgram = der.program;
+        }
+    }
+
+    bool devam = true;
+    while (devam) {
+        std::cout << "\n======================================================\n"
+                  << "  MENU 9: KDA-32 ISLEMCI, DERLEYICI VE VERI AKIMI\n"
+                  << "  Aktif Program: " << aktifKaynakAd
+                  << " (" << aktifProgram.size() << " sozcuk)\n"
+                  << "======================================================\n"
+                  << "1. .kkd Programini Cevir ve Listele (Normal vs -ozel_komut_yok)\n"
+                  << "2. Hazard Raporu (RAW / WAR / WAW / Kontrol)\n"
+                  << "3. Optimize Et (DAG Liste Cizelgeleme + AyniMi Kontrolu)\n"
+                  << "4. 5 Asamali Boru Hattinda Calistir (Tablo / Adim / CSV)\n"
+                  << "5. 4 Senaryolu CPI Karsilastirma Tablosu (fwd=0/1 x opt=0/1)\n"
+                  << "6. Hazir Demo Programi Sec veya .kkd Kodu Gir\n"
+                  << "0. Ana Menuye Don\n"
+                  << "------------------------------------------------------\n";
+
+        std::int32_t sec = -1;
+        if (!TamsayiOku("KDA-32 Seciminiz: ", sec, 0, 6)) {
+            if (std::cin.eof()) {
+                break;
+            }
+            continue;
+        }
+
+        switch (sec) {
+            case 1: {
+                if (!kkdTabanli) {
+                    std::cout << "\n--- Aktif Makine Kodu Listesi ---\n"
+                              << kda32::ProgramListele(aktifProgram);
+                    break;
+                }
+                const auto normal = kda32::KkdDerle(aktifKkd, false);
+                const auto ozelYok = kda32::KkdDerle(aktifKkd, true);
+                if (!normal.basarili) {
+                    std::cout << "[HATA] Normal derleme: " << normal.hataMesaji << '\n';
+                    break;
+                }
+                if (!ozelYok.basarili) {
+                    std::cout << "[HATA] -ozel_komut_yok derleme: " << ozelYok.hataMesaji << '\n';
+                    break;
+                }
+                aktifProgram = normal.program;
+                std::cout << "\n--- Normal Derleme (" << normal.program.size() << " sozcuk) ---\n"
+                          << kda32::ProgramListele(normal.program);
+                std::cout << "\n--- -ozel_komut_yok Derleme (" << ozelYok.program.size() << " sozcuk) ---\n"
+                          << kda32::ProgramListele(ozelYok.program);
+
+                kda32::TekCevrimIslemci pNorm, pTemel;
+                pNorm.Calistir(normal.program);
+                pTemel.Calistir(ozelYok.program);
+                bool degEsit = true;
+                for (int r = 1; r <= static_cast<int>(normal.degiskenTablosu.boyut()); ++r) {
+                    if (pNorm.R[r] != pTemel.R[r]) {
+                        degEsit = false;
+                    }
+                }
+                std::cout << "\n--- Tek Cevrimli Referans Sonucu ---\n"
+                          << pNorm.YazmacDokumu()
+                          << "Normal (" << (normal.program.size() - 1u) << " is komutu) vs -ozel_komut_yok ("
+                          << (ozelYok.program.size() - 1u) << " is komutu) degisken esitligi: "
+                          << (degEsit ? "EVET (%100 ESIT)" : "HAYIR")
+                          << '\n';
+                gunluk.bilgi("KDA-32 .kkd cevirme ve karsilastirma calistirildi.");
+                break;
+            }
+            case 2: {
+                std::int32_t fwd = 0;
+                if (!TamsayiOku("Forwarding acik mi? (0=Kapali, 1=Acik): ", fwd, 0, 1)) break;
+                const auto rapor = kda32::HazardAnalizEt(aktifProgram, fwd == 1);
+                kda32::HazardRaporuYazdir(rapor, std::cout);
+                break;
+            }
+            case 3: {
+                std::int32_t olu = 0;
+                std::int32_t fwd = 0;
+                if (!TamsayiOku("Olu yazma temizligi aktif olsun mu? (0=Hayir, 1=Evet): ", olu, 0, 1)) break;
+                if (!TamsayiOku("Once/sonra tahmini icin forwarding? (0=Kapali, 1=Acik): ", fwd, 0, 1)) break;
+
+                const auto optProg = kda32::OptimizeEt(aktifProgram, olu == 1);
+                kda32::OnceSonraTablosuYazdir(aktifProgram, optProg, fwd == 1, std::cout);
+
+                kda32::TekCevrimIslemci refOrijinal, refOpt;
+                const bool ok1 = refOrijinal.Calistir(aktifProgram);
+                const bool ok2 = refOpt.Calistir(optProg);
+                const bool ayni = ok1 && ok2 && kda32::TekCevrimIslemci::AyniMi(refOrijinal, refOpt);
+                std::cout << "TekCevrimIslemci AyniMi dogrulamasi: "
+                          << (ayni ? "GECTI (%100 OZDES)" : "BASARISIZ") << '\n';
+                gunluk.bilgi("KDA-32 optimizer calistirildi; AyniMi=" + std::string(ayni ? "EVET" : "HAYIR"));
+                break;
+            }
+            case 4: {
+                std::int32_t fwd = 1, adim = 0, csv = 0;
+                if (!TamsayiOku("Forwarding (0=Kapali, 1=Acik): ", fwd, 0, 1)) break;
+                if (!TamsayiOku("Calisma modu (0=Tam Calistir, 1=Adim Adim Sunum): ", adim, 0, 1)) break;
+
+                kda32::BoruHattiSimulatoru sim;
+                kda32::BoruHattiSonuc sonuc = (adim == 1)
+                    ? sim.AdimAdimCalistir(aktifProgram, fwd == 1, std::cin, std::cout)
+                    : sim.Calistir(aktifProgram, fwd == 1);
+
+                std::cout << "\n--- IF-ID-EX-MEM-WB Zaman-Uzay Tablosu ---\n"
+                          << kda32::BoruHattiSimulatoru::ZamanUzayTablosu(sonuc, 30u);
+
+                std::cout << "\n--- Forwarding Olay Gunlugu (" << sonuc.forwardingGunlugu.size() << ") ---\n";
+                for (const auto& s : sonuc.forwardingGunlugu) {
+                    std::cout << "  " << s << '\n';
+                }
+
+                std::cout << "\n--- Yazmac ve Bellek Degisim Izi (" << sonuc.degisimIzi.size() << ") ---\n";
+                for (const auto& s : sonuc.degisimIzi) {
+                    std::cout << "  " << s << '\n';
+                }
+
+                kda32::TekCevrimIslemci ref;
+                ref.Calistir(aktifProgram);
+                const bool ayni = kda32::BoruHattiSimulatoru::BoruHattiAyniMi(sonuc, ref);
+                std::cout << "\nOzet: Cevrim=" << sonuc.toplamCevrim
+                          << ", Komut=" << sonuc.tamamlananKomut
+                          << ", Bekleme(S)=" << sonuc.beklemeSayisi
+                          << ", Forwarding(*)=" << sonuc.forwardingSayisi
+                          << ", Iptal(X)=" << sonuc.iptalSayisi
+                          << ", CPI=" << sonuc.cpi
+                          << ", Referans AyniMi=" << (ayni ? "EVET" : "HAYIR") << '\n';
+
+                if (TamsayiOku("CSV dosyasina aktarilsin mi? (0=Hayir, 1=veri/boru_hatti_izi.csv): ", csv, 0, 1) &&
+                    csv == 1) {
+                    const std::string csvYol = "veri/boru_hatti_izi.csv";
+                    if (kda32::BoruHattiSimulatoru::CsvDisaAktar(sonuc, csvYol)) {
+                        std::cout << "[OK] CSV kaydedildi: " << csvYol << '\n';
+                    } else {
+                        std::cout << "[HATA] CSV kaydedilemedi: " << csvYol << '\n';
+                    }
+                }
+                break;
+            }
+            case 5: {
+                const auto optProg = kda32::OptimizeEt(aktifProgram, false);
+                std::cout << "\n--- 4 Senaryolu CPI Karsilastirmasi (fwd=0/1 x opt=0/1) ---\n"
+                          << kda32::BoruHattiSimulatoru::DortSenaryoCpiTablosu(aktifProgram, optProg);
+                break;
+            }
+            case 6: {
+                std::cout << "\nDemo Program Secimi:\n"
+                          << "  1. ornek.kkd (s1=118, u1=1, k1=12)\n"
+                          << "  2. 6 Komutluk Referans RAW Zinciri (16->10 cevrim)\n"
+                          << "  3. Load-Use Test Programi (11->10 cevrim)\n"
+                          << "  4. 1..5 Toplama Dongusu (BEQ/J, R2=15)\n"
+                          << "  5. Kullanici .kkd Satirlari Gir\n";
+                std::int32_t dSec = 1;
+                if (!TamsayiOku("Secim (1-5): ", dSec, 1, 5)) break;
+
+                if (dSec == 1) {
+                    aktifKkd = kda32::OrnekKkdMetni();
+                    aktifKaynakAd = "ornek.kkd (s1=118, u1=1, k1=12)";
+                    kkdTabanli = true;
+                    aktifProgram = kda32::KkdDerle(aktifKkd, false).program;
+                } else if (dSec == 2) {
+                    aktifKaynakAd = "6 Komutluk Referans RAW Zinciri";
+                    kkdTabanli = false;
+                    aktifProgram = DemoAltiKomutRawZincir();
+                } else if (dSec == 3) {
+                    aktifKaynakAd = "Load-Use Test Programi";
+                    kkdTabanli = false;
+                    aktifProgram = DemoLoadUseProgrami();
+                } else if (dSec == 4) {
+                    aktifKaynakAd = "1..5 Toplama Dongusu (R2=15)";
+                    kkdTabanli = false;
+                    aktifProgram = DemoToplamaDongusu1To5();
+                } else if (dSec == 5) {
+                    std::cout << ".kkd satirlarini girin (bitirmek icin bos satir veya BITIR yazin):\n";
+                    std::ostringstream kod;
+                    std::string satir;
+                    while (std::getline(std::cin, satir)) {
+                        if (satir.empty() || satir == "BITIR") {
+                            break;
+                        }
+                        kod << satir << '\n';
+                    }
+                    const auto der = kda32::KkdDerle(kod.str(), false);
+                    if (!der.basarili) {
+                        std::cout << "[HATA] " << der.hataMesaji << '\n';
+                    } else {
+                        aktifKkd = kod.str();
+                        aktifKaynakAd = "Kullanici .kkd Programi";
+                        kkdTabanli = true;
+                        aktifProgram = der.program;
+                        std::cout << "[OK] Derlendi (" << aktifProgram.size() << " sozcuk).\n";
+                    }
+                }
+                break;
+            }
+            case 0:
+                devam = false;
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+void MenuYazdir() {
+    std::cout << "\n=============================================\n"
+              << "  KAMPUS DAYANISMA AGI (MYM203 + MYM205)\n"
+              << "=============================================\n"
+              << "1. Yeni Talep Ekle (Paketle_ASM + Boru Hatti)\n"
+              << "2. En Oncelikli Talebi Eslestir (Max-Heap)\n"
+              << "3. Son Islemi Geri Al (Stack Undo)\n"
+              << "4. Ogrenci / L1 On Bellek Ara\n"
+              << "5. Kampus Engelsiz Rota Bul (Dijkstra / BFS)\n"
+              << "6. BST vs AVL (1..100) ve Istatistikler\n"
+              << "7. ASM / Karnaugh / 3-Talep Saat Darbesi\n"
+              << "8. Kalicilik (.bin) Kaydet / Yukle\n"
+              << "9. KDA-32 Islemci, Derleyici ve Veri Akimi\n"
+              << "10. Hazir Demo Verisi Yukle & 5 Adimli Canli Sunum\n"
+              << "11. 16 Maddelik Oz-Dogrulama (T-01..T-16) & Benchmark\n"
+              << "0. Cikis\n"
+              << "---------------------------------------------\n";
+}
+
+} // namespace
+
+void KonsoluHazirla() {
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+}
+
+void AnaMenuDongusu(KontrolBirimi& kontrol, log::SistemGunlugu& gunluk) {
+    gunluk.bilgi("Ana menu dongusu basladi.");
+    bool devam = true;
+    while (devam) {
+        MenuYazdir();
+        std::int32_t secim = -1;
+        if (!TamsayiOku("Seciminiz: ", secim, 0, 11)) {
+            if (std::cin.eof()) {
+                break;
+            }
+            continue;
+        }
+        switch (secim) {
+            case 1: MenuTalepEkle(kontrol); break;
+            case 2: MenuEslestir(kontrol); break;
+            case 3: MenuGeriAl(kontrol); break;
+            case 4: {
+                std::int32_t ogrId = 1001;
+                if (!TamsayiOku("Aranacak Ogrenci ID: ", ogrId, 1, 999999)) break;
+                const std::uint32_t komut32 = asm_cekirdek::KomutPaketle_ASM(
+                    static_cast<std::uint8_t>(UygulamaOpcode::ARA),
+                    static_cast<std::uint16_t>(ogrId & 0x0FFFu), 0u, 0u);
+                std::uint32_t paket = 0u;
+                if (kontrol.KomutCalistir(komut32, 0u, 0u, true, std::cout, &paket)) {
+                    std::cout << "[OK] Bulunan paket: 0x" << std::hex << std::uppercase
+                              << paket << std::dec << '\n';
+                } else {
+                    std::cout << "[BILGI] Ogrenci profili bulunamadi.\n";
+                }
+                break;
+            }
+            case 5: MenuRota(kontrol); break;
+            case 6:
+                kontrol.AgacKarsilastir(std::cout);
+                kontrol.IstatistikYazdir(std::cout);
+                break;
+            case 7: MenuAsmLaboratuvar(kontrol); break;
+            case 8: MenuKalicilik(kontrol); break;
+            case 9: MenuKda32AltMenusu(gunluk); break;
+            case 10: MenuDemoVeSunum(kontrol, gunluk); break;
+            case 11: MenuOzDogrulamaVeBenchmark(gunluk); break;
+            case 0:
+                devam = false;
+                break;
+            default:
+                break;
+        }
+    }
+    gunluk.bilgi("Kullanici uygulamadan cikti.");
+}
+
+} // namespace kampus::uygulama

@@ -1,0 +1,6 @@
+#ifndef KAMPUS_GUI_EKRAN_OGRENCI_AKIS_H
+#define KAMPUS_GUI_EKRAN_OGRENCI_AKIS_H
+
+#include "gui_durum.h"
+
+#endif // KAMPUS_GUI_EKRAN_OGRENCI_AKIS_H

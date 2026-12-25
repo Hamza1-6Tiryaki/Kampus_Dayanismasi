@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{9A1B2C3D-4E5F-4678-9ABC-DEF012345678}</ProjectGuid>
+    <RootNamespace>KampusDayanismaGUI</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>d2d1.lib;dwrite.lib;dwmapi.lib;windowscodecs.lib;ole32.lib;user32.lib;gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>d2d1.lib;dwrite.lib;dwmapi.lib;windowscodecs.lib;ole32.lib;user32.lib;gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="src\ortak\turler.h" />
+    <ClInclude Include="src\asm_cekirdek\paket_asm.h" />
+    <ClInclude Include="src\asm_cekirdek\boole_asm.h" />
+    <ClInclude Include="src\asm_cekirdek\oncelik_asm.h" />
+    <ClInclude Include="src\asm_cekirdek\mux_sayac_asm.h" />
+    <ClInclude Include="src\asm_cekirdek\onbellek_l1.h" />
+    <ClInclude Include="src\veri_yapilari\yigin_kuyruk.h" />
+    <ClInclude Include="src\veri_yapilari\bagli_listeler.h" />
+    <ClInclude Include="src\veri_yapilari\agaclar.h" />
+    <ClInclude Include="src\veri_yapilari\max_heap.h" />
+    <ClInclude Include="src\veri_yapilari\hash_tablosu.h" />
+    <ClInclude Include="src\veri_yapilari\kampus_grafi.h" />
+    <ClInclude Include="src\kalicilik\kalicilik_bin.h" />
+    <ClInclude Include="src\log\sistem_gunlugu.h" />
+    <ClInclude Include="src\kda32\isa.h" />
+    <ClInclude Include="src\kda32\islemci.h" />
+    <ClInclude Include="src\kda32\cevirici.h" />
+    <ClInclude Include="src\kda32\hazard_opt.h" />
+    <ClInclude Include="src\kda32\boru_hatti.h" />
+    <ClInclude Include="src\uygulama\kontrol_birimi.h" />
+    <ClInclude Include="src\uygulama\demo_sunum.h" />
+    <ClInclude Include="src\gui\gui_tema.h" />
+    <ClInclude Include="src\gui\gui_durum.h" />
+    <ClInclude Include="src\gui\gui_pencere.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\asm_cekirdek\paket_asm.cpp" />
+    <ClCompile Include="src\asm_cekirdek\boole_asm.cpp" />
+    <ClCompile Include="src\asm_cekirdek\oncelik_asm.cpp" />
+    <ClCompile Include="src\asm_cekirdek\mux_sayac_asm.cpp" />
+    <ClCompile Include="src\asm_cekirdek\onbellek_l1.cpp" />
+    <ClCompile Include="src\veri_yapilari\bagli_listeler.cpp" />
+    <ClCompile Include="src\veri_yapilari\agaclar.cpp" />
+    <ClCompile Include="src\veri_yapilari\max_heap.cpp" />
+    <ClCompile Include="src\veri_yapilari\kampus_grafi.cpp" />
+    <ClCompile Include="src\kalicilik\kalicilik_bin.cpp" />
+    <ClCompile Include="src\log\sistem_gunlugu.cpp" />
+    <ClCompile Include="src\kda32\islemci.cpp" />
+    <ClCompile Include="src\kda32\cevirici.cpp" />
+    <ClCompile Include="src\kda32\hazard_opt.cpp" />
+    <ClCompile Include="src\kda32\boru_hatti.cpp" />
+    <ClCompile Include="src\uygulama\kontrol_birimi.cpp" />
+    <ClCompile Include="src\uygulama\demo_sunum.cpp" />
+    <ClCompile Include="src\gui\gui_durum.cpp" />
+    <ClCompile Include="src\gui\gui_pencere.cpp" />
+    <ClCompile Include="src\gui\ekran_paket_boole.cpp" />
+    <ClCompile Include="src\gui\ekran_graf_veri.cpp" />
+    <ClCompile Include="src\gui\ekran_kda32.cpp" />
+    <ClCompile Include="src\gui\ekran_ogrenci_akis.cpp" />
+    <ClCompile Include="src\gui\ekran_ogrenci_form.cpp" />
+    <ClCompile Include="src\gui\main_gui.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>
