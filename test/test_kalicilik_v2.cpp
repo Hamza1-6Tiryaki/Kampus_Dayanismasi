@@ -170,6 +170,7 @@ kampus::kalicilik::Anlik2 ornekDoluAnlikOlustur() {
     g2.ogrNo = 200555u;
     g2.sonuc = Sonuc::RET;
     g2.kategori = 0u;
+    g2.eksik = true;
     veri.geriBildirimler.push_back(g2);
 
     // 2 model
@@ -186,12 +187,16 @@ kampus::kalicilik::Anlik2 ornekDoluAnlikOlustur() {
         }
         for (int j = 0; j < GIZLI_SAYISI; ++j) {
             mdl.b1[j] = static_cast<float>(j - 3) * 0.5f + static_cast<float>(mIdx) * 0.25f;
-            mdl.W2[j] = static_cast<float>(7 - j) * -0.25f;
-            mdl.w2[j] = static_cast<std::int8_t>(j * 15 - 60 + mIdx);
+            for (int c = 0; c < CIKTI_SAYISI; ++c) {
+                mdl.W2[j][c] = static_cast<float>(7 - j + 40 * c) * -0.25f;
+                mdl.w2[j][c] = static_cast<std::int8_t>(j * 3 - 60 + mIdx + c * 50);
+            }
             mdl.q1[j] = (j - 4) * 100000 + mIdx;
         }
-        mdl.b2 = (mIdx == 0) ? -0.375f : 1.625f;
-        mdl.q2 = (mIdx == 0) ? -987654 : 123456;
+        mdl.b2[0] = (mIdx == 0) ? -0.375f : 1.625f;
+        mdl.b2[1] = 7.5f;
+        mdl.q2[0] = (mIdx == 0) ? -987654 : 123456;
+        mdl.q2[1] = 424242 + mIdx;
         mdl.carpan[0] = 32768 + mIdx;
         mdl.carpan[1] = -16384 - mIdx;
         mdl.kaydirma[0] = (mIdx == 0) ? 0 : 15;
@@ -205,7 +210,7 @@ kampus::kalicilik::Anlik2 ornekDoluAnlikOlustur() {
 bool anlik2EsitMi(const kampus::kalicilik::Anlik2& a,
                   const kampus::kalicilik::Anlik2& b) {
     using namespace kampus::yz;
-    if (a.surum1denGeldi != b.surum1denGeldi) return false;
+    if (a.surum1denGeldi != b.surum1denGeldi || a.surum2denGeldi != b.surum2denGeldi) return false;
     if (a.profiller.size() != b.profiller.size()) return false;
     if (a.talepler.size() != b.talepler.size()) return false;
     if (a.destekciler.size() != b.destekciler.size()) return false;
@@ -247,7 +252,7 @@ bool anlik2EsitMi(const kampus::kalicilik::Anlik2& a,
         const GeriBildirim& x = a.geriBildirimler[i];
         const GeriBildirim& y = b.geriBildirimler[i];
         if (x.talepNo != y.talepNo || x.ogrNo != y.ogrNo ||
-            x.sonuc != y.sonuc || x.kategori != y.kategori) {
+            x.sonuc != y.sonuc || x.kategori != y.kategori || x.eksik != y.eksik) {
             return false;
         }
         for (int j = 0; j < OZNITELIK_SAYISI; ++j) {
@@ -258,7 +263,7 @@ bool anlik2EsitMi(const kampus::kalicilik::Anlik2& a,
         const UyumModeli& x = a.modeller[i];
         const UyumModeli& y = b.modeller[i];
         if (x.surum != y.surum || x.tohum != y.tohum ||
-            !floatBitEsit(x.b2, y.b2) || x.q2 != y.q2 ||
+            !floatBitEsit(x.b2[0], y.b2[0]) || !floatBitEsit(x.b2[1], y.b2[1]) || x.q2[0] != y.q2[0] || x.q2[1] != y.q2[1] ||
             x.carpan[0] != y.carpan[0] || x.carpan[1] != y.carpan[1] ||
             x.kaydirma[0] != y.kaydirma[0] || x.kaydirma[1] != y.kaydirma[1]) {
             return false;
@@ -272,8 +277,8 @@ bool anlik2EsitMi(const kampus::kalicilik::Anlik2& a,
         }
         for (int j = 0; j < GIZLI_SAYISI; ++j) {
             if (!floatBitEsit(x.b1[j], y.b1[j]) ||
-                !floatBitEsit(x.W2[j], y.W2[j]) ||
-                x.w2[j] != y.w2[j] ||
+                !floatBitEsit(x.W2[j][0], y.W2[j][0]) || !floatBitEsit(x.W2[j][1], y.W2[j][1]) ||
+                x.w2[j][0] != y.w2[j][0] || x.w2[j][1] != y.w2[j][1] ||
                 x.q1[j] != y.q1[j]) {
                 return false;
             }
@@ -302,7 +307,7 @@ void testDoluGidisDonusVeDuzen() {
 
     // Baslik Little-Endian kontrolu
     KONTROL(le32OkuKonumdan(ham, 0u) == SIHIRLI_IMZA, "Baslik[0] SIHIRLI_IMZA olmali");
-    KONTROL(le32OkuKonumdan(ham, 4u) == FORMAT_SURUMU_2, "Baslik[1] surum 2 olmali");
+    KONTROL(le32OkuKonumdan(ham, 4u) == FORMAT_SURUMU_3, "Baslik[1] surum 3 olmali");
     KONTROL(le32OkuKonumdan(ham, 8u) == 3u, "Baslik[2] P=3 olmali");
     KONTROL(le32OkuKonumdan(ham, 12u) == 4u, "Baslik[3] T=4 olmali");
     KONTROL(le32OkuKonumdan(ham, 16u) == 3u, "Baslik[4] K=3 olmali");
@@ -323,17 +328,17 @@ void testDoluGidisDonusVeDuzen() {
 
     // Model[0] carpan[0], kaydirma[0], carpan[1], kaydirma[1] sirasi
     const std::size_t mOfset = kOfset + 3u * DESTEKCI_SOZCUK * 4u + 3u * GERIBILDIRIM_SOZCUK * 4u;
-    KONTROL(le32OkuKonumdan(ham, mOfset + 45u * 4u) == 32768u, "Model[0] sozcuk 45 carpan[0] olmali");
-    KONTROL(le32OkuKonumdan(ham, mOfset + 46u * 4u) == 0u, "Model[0] sozcuk 46 kaydirma[0] olmali");
-    KONTROL(le32OkuKonumdan(ham, mOfset + 47u * 4u) == static_cast<std::uint32_t>(-16384),
-            "Model[0] sozcuk 47 carpan[1] olmali");
-    KONTROL(le32OkuKonumdan(ham, mOfset + 48u * 4u) == 31u, "Model[0] sozcuk 48 kaydirma[1] olmali");
+    KONTROL(le32OkuKonumdan(ham, mOfset + 308u * 4u) == 32768u, "Model[0] sozcuk 308 carpan[0] olmali");
+    KONTROL(le32OkuKonumdan(ham, mOfset + 309u * 4u) == 0u, "Model[0] sozcuk 309 kaydirma[0] olmali");
+    KONTROL(le32OkuKonumdan(ham, mOfset + 310u * 4u) == static_cast<std::uint32_t>(-16384),
+            "Model[0] sozcuk 310 carpan[1] olmali");
+    KONTROL(le32OkuKonumdan(ham, mOfset + 311u * 4u) == 31u, "Model[0] sozcuk 311 kaydirma[1] olmali");
 
     Anlik2 hedef;
     hedef.surum1denGeldi = true;
     const KalicilikSonuc coz = coz2(ham, hedef);
     KONTROL(coz.basarili(), "Dolu Anlik2 cozme basarili olmali");
-    KONTROL(!hedef.surum1denGeldi, "Surum 2 cozumunde surum1denGeldi false olmali");
+    KONTROL(!hedef.surum1denGeldi, "Surum 3 cozumunde surum1denGeldi false olmali");
     KONTROL(anlik2EsitMi(kaynak, hedef), "Dolu gidis-donus alan alan birebir esit olmali");
 }
 
@@ -434,8 +439,8 @@ void testYariKesikVeImzaSurumSayac() {
     KONTROL(coz2(bozukImza, hedef).durum == KalicilikDurum::ImzaHatasi,
             "Bozuk imza ImzaHatasi vermeli");
 
-    // Surum bozma (0, 3, 0xFFFFFFFF)
-    const std::uint32_t gecersizSurumler[] = {0u, 3u, 0xFFFFFFFFu};
+    // Surum bozma (0, 4, 0xFFFFFFFF)
+    const std::uint32_t gecersizSurumler[] = {0u, 4u, 0xFFFFFFFFu};
     for (std::uint32_t sr : gecersizSurumler) {
         std::vector<std::uint8_t> bozukSurum = ham;
         le32YazKonuma(bozukSurum, 4u, sr);
@@ -643,7 +648,7 @@ void testAlanDogrulamaVeHedefKoruma() {
                 "serilestir2 NaN W1 agirligini reddetmeli");
 
         Anlik2 infModel = temel;
-        infModel.modeller[1].b2 = std::numeric_limits<float>::infinity();
+        infModel.modeller[1].b2[1] = std::numeric_limits<float>::infinity();
         KONTROL(serilestir2(infModel, geciciCikti).durum == KalicilikDurum::AlanHatasi,
                 "serilestir2 Inf b2 sapmasini reddetmeli");
 
@@ -654,7 +659,7 @@ void testAlanDogrulamaVeHedefKoruma() {
             4u * TALEP2_SOZCUK * 4u +
             3u * DESTEKCI_SOZCUK * 4u +
             3u * GERIBILDIRIM_SOZCUK * 4u +
-            49u * 4u;
+            312u * 4u;
         le32YazKonuma(ham, m0FloatOfset, 0x7FC00000u); // IEEE-754 quiet NaN
         saglamayiYenile(ham);
         KONTROL(coz2(ham, korunan).durum == KalicilikDurum::AlanHatasi,
@@ -670,6 +675,31 @@ void testAlanDogrulamaVeHedefKoruma() {
                 "Bozuk checksum reddedilmeli");
         KONTROL(anlik2EsitMi(korunan, temel), "Checksum hatasinda hedef degismemeli");
     }
+}
+
+// Dosya, ag degismeden ONCEKI programla (surum 2, 16-8-1) uretilmistir.
+void testSurum2Acma() {
+    using namespace kampus;
+    using namespace kampus::kalicilik;
+    const std::string yol = (fs::u8path(__FILE__).parent_path() / "veri" / "surum2_ornek.bin").string();
+    Anlik2 a;
+    KONTROL(yukle2(a, yol).basarili(), "gercek surum 2 dosyasi acilmali");
+    KONTROL(a.surum2denGeldi && !a.surum1denGeldi && a.modeller.empty(), "surum 2 modeli atlanir");
+    KONTROL(a.profiller.size() == 6u && a.destekciler.size() == 6u && a.talepler.size() == 12u && a.geriBildirimler.size() == 12u, "surum 2 kayitlari eksiksiz");
+    bool eksik = true, sifir = true;
+    for (const yz::GeriBildirim& g : a.geriBildirimler) {
+        eksik = eksik && g.eksik;
+        for (int i = yz::OZNITELIK_SAYISI_S2; i < yz::OZNITELIK_SAYISI; ++i) sifir = sifir && g.oz[i] == 0;
+    }
+    KONTROL(eksik && sifir, "surum 2 geri bildirimleri eksik isaretlenir");
+    if (a.geriBildirimler.size() == 12u) {
+        const yz::GeriBildirim& g = a.geriBildirimler[8];
+        KONTROL(g.talepNo == 9u && g.ogrNo == 103u && g.sonuc == yz::Sonuc::BEKLIYOR && g.oz[yz::OZ_MESAFE] == 72, "surum 2 kayit alanlari dogru");
+    }
+    a.surum2denGeldi = false;                       // yeniden kaydedilince surum 3 olur, eksik isareti korunur
+    std::vector<std::uint8_t> ham;
+    Anlik2 b;
+    KONTROL(serilestir2(a, ham).basarili() && coz2(ham, b).basarili() && anlik2EsitMi(a, b), "surum 2'den gelen veri surum 3 olarak saklanir");
 }
 
 void testDosyaKaydetYukleVeYedek() {
@@ -733,7 +763,7 @@ void testDosyaKaydetYukleVeYedek() {
 
     // Gecersiz veri kaydet2 ile mevcut dosyayi bozmamali
     Anlik2 gecersiz = kaynak;
-    gecersiz.modeller[0].b2 = std::numeric_limits<float>::quiet_NaN();
+    gecersiz.modeller[0].b2[0] = std::numeric_limits<float>::quiet_NaN();
     KONTROL(kaydet2(gecersiz, binYol, yedekYol, VARSAYILAN_YEDEK_SAYISI).durum ==
                 KalicilikDurum::AlanHatasi,
             "kaydet2 NaN iceren veriyi reddetmeli");
@@ -768,6 +798,7 @@ int main() {
     testTekBaytBozmaHerBolumde();
     testYariKesikVeImzaSurumSayac();
     testSurum1AcmaT21();
+    testSurum2Acma();
     testAlanDogrulamaVeHedefKoruma();
     testDosyaKaydetYukleVeYedek();
 

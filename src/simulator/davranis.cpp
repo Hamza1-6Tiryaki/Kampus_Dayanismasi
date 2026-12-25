@@ -38,6 +38,7 @@ struct Kisi {
     double istek = 0.0, guven = 0.0, tolerans = 500.0;   // GIZLI: aga verilmez
     struct Is { int gun, kategori; };
     std::vector<Is> suren;       // tamamlanacak isler: istatistik ancak bitis gununde guncellenir
+    Gecmis gecmis;
     int tamamlanan = 0;          // isinma sonrasi
 };
 struct SimTalep {
@@ -60,6 +61,7 @@ struct Dunya {
     int bolge[BINA] = {};
     std::vector<Kisi> kisi{static_cast<std::size_t>(DESTEKCI)};
     std::uint32_t katOneri[KATEGORI_SAYISI] = {}, katTamam[KATEGORI_SAYISI] = {};
+    Gecmis gecmis;               // butun kampus
     int mesafeN[BINA][BINA], mesafeE[BINA][BINA];
 
     Dunya(std::uint32_t tohum, const Varsayim& v) {
@@ -107,6 +109,17 @@ struct Dunya {
 };
 } // namespace
 
+Varsayim CesitliVarsayim(std::uint32_t tohum) {
+    Rng r(tohum, 8u);
+    Varsayim v;
+    v.tolerans = std::exp(std::log(0.4) + r.birim() * std::log(1.5 / 0.4));
+    v.kisilik = 0.5 + 1.7 * r.birim();
+    v.gorevEki = 0.3 * r.birim();
+    v.belirginlik = 0.7 + 0.7 * r.birim();
+    v.saatUst = 0.15 + 0.45 * r.birim();
+    return v;
+}
+
 const char* SecimAdi(Secim s) {
     static const char* const ad[] = {"rastgele", "kod_farki", "en_yakin", "gecmis_oran", "uyum_kayan", "uyum_int8", "ust_sinir"};
     return ad[static_cast<int>(s)];
@@ -118,7 +131,9 @@ SimSonuc Calistir(const SimAyar& A) {
     std::vector<SimTalep> acik;
     SimSonuc S;
     std::uint32_t sonrakiNo = 1u;
-    kda_s::SistolikDizi dizi;
+    int ilkSayi = 0;
+    struct Biten { int gun, kisi; bool tamam; };
+    std::vector<Biten> bitecek;                       // kabul edilen isin sonucu iki gun sonra gecmise yazilir
 
     const auto pKabul = [&](const SimTalep& t, const Aday& a) {
         const Kisi& q = D.kisi[static_cast<std::size_t>(a.indeks)];
@@ -143,13 +158,14 @@ SimSonuc Calistir(const SimAyar& A) {
         TalepGirdisi g;
         g.paket = t.p; g.saat = t.saat; g.bekleme = gun - t.acilis; g.bolge = D.bolge[t.bina];
         g.zorluk = KategoriZorlugu(D.katOneri[t.p.kategori], D.katTamam[t.p.kategori]);
+        if (!A.gecmisYok) g.kampus = &D.gecmis;
         const auto& m = t.p.kategori == REFAKAT_KAT ? D.mesafeE : D.mesafeN;
         int n = 0;
         for (int i = 0; i < DESTEKCI; ++i) {
             const Kisi& q = D.kisi[static_cast<std::size_t>(i)];
             if (std::find(t.denenen.begin(), t.denenen.end(), i) != t.denenen.end()) continue;
             Aday x;
-            if (AdayDegerlendir(g, q.k, q.p, D.bolge[q.bina], m[t.bina][q.bina], static_cast<std::uint32_t>(gun), x) != Elenme::UYGUN) continue;
+            if (AdayDegerlendir(g, q.k, q.p, D.bolge[q.bina], m[t.bina][q.bina], static_cast<std::uint32_t>(gun), x, A.gecmisYok ? nullptr : &q.gecmis) != Elenme::UYGUN) continue;
             x.indeks = i;
             x.haftalikSinirda = SonYediGunKabul(q.k, static_cast<std::uint32_t>(gun)) >= A.haftalikSinir;
             a[n++] = x;
@@ -160,7 +176,7 @@ SimSonuc Calistir(const SimAyar& A) {
         std::int32_t zi[MAKS_ADAY]; std::uint8_t pu[MAKS_ADAY]; std::int8_t oz[MAKS_ADAY * OZNITELIK_SAYISI];
         if (s == Secim::UYUM_INT8) {
             for (int i = 0; i < n; ++i) std::copy(a[i].oz, a[i].oz + OZNITELIK_SAYISI, oz + i * OZNITELIK_SAYISI);
-            AgPuanla(*A.model, oz, n, zi, pu, dizi);
+            AgPuanla_ASM(*A.model, oz, n, zi, pu);    // KDA-S ile bit bit ayni (YZ-1), benzetimi kurmaktan hizli
         }
         int en = 0; double ed = -1e300, ek = 0.0;
         for (int i = 0; i < n; ++i) {
@@ -182,6 +198,11 @@ SimSonuc Calistir(const SimAyar& A) {
     };
 
     for (int g = 0; g < A.gun; ++g) {
+        for (std::size_t j = 0u; j < bitecek.size();) {
+            if (bitecek[j].gun > g) { ++j; continue; }
+            for (Gecmis* q : {&D.kisi[static_cast<std::size_t>(bitecek[j].kisi)].gecmis, &D.gecmis}) { ++q->sonuc; q->tamam += bitecek[j].tamam; }
+            bitecek.erase(bitecek.begin() + static_cast<std::ptrdiff_t>(j));
+        }
         const double pSinav = SinavHaftasi(g) ? 0.30 : 0.05;
         for (int i = 0; i < DESTEKCI; ++i) {
             Kisi& q = D.kisi[static_cast<std::size_t>(i)];
@@ -264,13 +285,18 @@ SimSonuc Calistir(const SimAyar& A) {
                     for (int i = 0; i < n; ++i) if (a[i].aktifGorev == az) a[k++] = a[i];
                     n = k;
                 }
-                const Aday x = a[sec(A.secim, t, a, n)];
+                const bool kesif = A.kesif > 0.0 && Kura(A.tohum, 6u, t.no, static_cast<std::uint32_t>(g * 4 + d)) < A.kesif;
+                const Aday x = a[sec(kesif ? Secim::RASTGELE : A.secim, t, a, n)];
                 Kisi& q = D.kisi[static_cast<std::size_t>(x.indeks)];
+                if (d == 0 && g >= A.isinma) { S.ilkBasari += pKabul(t, x) * pTamam(t, x); ++ilkSayi; }
                 const std::uint32_t kn = static_cast<std::uint32_t>(x.indeks);
                 const bool kabul = Kura(A.tohum, 2u, t.no, kn) < pKabul(t, x);
                 const bool tamam = kabul && Kura(A.tohum, 3u, t.no, kn) < pTamam(t, x);
                 const int k = t.p.kategori;
                 t.denenen.push_back(x.indeks);
+                GecmiseYaz(q.gecmis, x.oz[OZ_MESAFE], kabul);
+                GecmiseYaz(D.gecmis, x.oz[OZ_MESAFE], kabul);
+                if (kabul) bitecek.push_back({g + 2, x.indeks, tamam});
                 ++q.k.oneri;
                 if (!tamam) ++D.katOneri[k];          // ret ve yarida kalma hemen bellidir
                 if (kabul) {
@@ -284,10 +310,11 @@ SimSonuc Calistir(const SimAyar& A) {
                     q.tamamlanan += g >= A.isinma;
                 }
                 S.ozet = S.ozet * 16777619u ^ (t.no * 1009u + kn * 4u + (kabul ? 2u : 0u) + (tamam ? 1u : 0u));
-                if (A.ornekler != nullptr && g >= A.isinma) {
+                if (A.ornekler != nullptr && g >= A.ornekGunu) {
                     Ornek o;
                     std::copy(x.oz, x.oz + OZNITELIK_SAYISI, o.oz);
-                    o.etiket = tamam ? 1u : 0u;
+                    o.kabul = kabul ? 1u : 0u;
+                    o.tamam = tamam ? 1u : 0u;
                     A.ornekler->push_back(o);
                 }
                 if (tamam) {
@@ -305,6 +332,7 @@ SimSonuc Calistir(const SimAyar& A) {
     for (const Kisi& q : D.kisi) { is.push_back(static_cast<std::uint32_t>(q.tamamlanan)); top += q.tamamlanan; }
     std::sort(is.begin(), is.end(), std::greater<std::uint32_t>());
     for (int i = 0; i < DESTEKCI / 10; ++i) ust += is[static_cast<std::size_t>(i)];
+    if (ilkSayi > 0) S.ilkBasari /= ilkSayi;
     S.yukPayi = top > 0.0 ? ust / top : 0.0;
     return S;
 }

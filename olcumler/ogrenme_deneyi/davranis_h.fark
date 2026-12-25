@@ -1,0 +1,91 @@
+--- /dev/fd/63	2026-12-25 11:38:33.000000000 +0300
++++ /c/Users/hamza/AppData/Local/Temp/claude/s/876904086871/scratchpad/sinir/src/simulator/davranis.h	2026-12-25 10:59:40.787154800 +0300
+@@ -1,41 +1,47 @@
+-#ifndef KAMPUS_DAVRANIS_H
+-#define KAMPUS_DAVRANIS_H
+-// Ogrenci davranisi simulatoru (analiz 3.6.6). Sayilar GELISTIRICI VARSAYIMIDIR; gercek veri degildir.
+-// Kurallar egitimden once sabitlenmistir, model daha iyi gorunsun diye degistirilmez.
+-#include <cstdint>
+-#include <vector>
+-#include "../yapay_zeka/uyum_agi.h"
+-
+-namespace kampus::simulator {
+-
+-enum class Secim : std::uint8_t { RASTGELE, KOD_FARKI, EN_YAKIN, GECMIS_ORAN, UYUM_KAYAN, UYUM_INT8, UST_SINIR, SAYI };
+-const char* SecimAdi(Secim s);
+-
+-// saatAlt/saatUst: bir kisinin haftalik saatlerinin bos olma olasiligi bu aralikta secilir.
+-struct Varsayim { double tolerans = 1.0, kisilik = 1.0, gorevEki = 0.0, belirginlik = 1.0, saatAlt = 0.05, saatUst = 0.55; };
+-
+-// Her aday kumesinde ilk siradaki adayin GERCEK basari olasiligi toplanir.
+-struct IlkOneriOlcumu { double toplam[static_cast<int>(Secim::SAYI)] = {}; std::uint64_t kume = 0u, esitlik = 0u; };  // esitlik: int8 puaninda ilk iki aday ayni
+-
+-struct SimAyar {
+-    std::uint32_t tohum = 1u;
+-    int gun = 120, isinma = 30, gunlukKapasite = 8;
+-    bool rastgeleSira = false;                    // false: Assembly oncelik puani + acilis sirasi
+-    Secim secim = Secim::EN_YAKIN;
+-    int haftalikSinir = 99;                       // 1, 2 veya sinirsiz
+-    const yz::UyumModeli* model = nullptr;
+-    Varsayim varsayim{};
+-    std::vector<yz::Ornek>* ornekler = nullptr;   // egitim verisi toplama
+-    IlkOneriOlcumu* ilk = nullptr;
+-};
+-
+-struct SimSonuc {
+-    int talep = 0, karsilanan = 0, refakat = 0, refakatKarsilanan = 0;
+-    double yukPayi = 0.0;                         // en yogun %10 destekcinin tamamlanan islerdeki payi
+-    std::uint32_t ozet = 0u;                      // tekrarlanabilirlik denetimi
+-};
+-
+-SimSonuc Calistir(const SimAyar& ayar);
+-
+-} // namespace kampus::simulator
+-#endif
++#ifndef KAMPUS_DAVRANIS_H
++#define KAMPUS_DAVRANIS_H
++// Ogrenci davranisi simulatoru (analiz 3.6.6). Sayilar GELISTIRICI VARSAYIMIDIR; gercek veri degildir.
++// Kurallar egitimden once sabitlenmistir, model daha iyi gorunsun diye degistirilmez.
++#include <cstdint>
++#include <vector>
++#include "../yapay_zeka/uyum_agi.h"
++#include "../yapay_zeka/adaylar.h"
++
++namespace kampus::simulator {
++
++enum class Secim : std::uint8_t { RASTGELE, KOD_FARKI, EN_YAKIN, GECMIS_ORAN, UYUM_KAYAN, UYUM_INT8, UST_SINIR, SAYI };
++const char* SecimAdi(Secim s);
++
++// saatAlt/saatUst: bir kisinin haftalik saatlerinin bos olma olasiligi bu aralikta secilir.
++struct Varsayim { double tolerans = 1.0, kisilik = 1.0, gorevEki = 0.0, belirginlik = 1.0, saatAlt = 0.05, saatUst = 0.55; };
++
++// Her aday kumesinde ilk siradaki adayin GERCEK basari olasiligi toplanir.
++struct IlkOneriOlcumu { double toplam[static_cast<int>(Secim::SAYI)] = {}; std::uint64_t kume = 0u, esitlik = 0u; };  // esitlik: int8 puaninda ilk iki aday ayni
++
++// istek/guven/tol GIZLIDIR: yalnizca sinir olcen politikalar kullanir. beyan: kisinin soyledigi yaklasik mesafe.
++struct Gorunum { yz::Aday a; int kisi=0, gun=0, kat=0, aciliyet=0, deneyim=0; bool ust=false, lab=false; double istek=0, guven=0, tol=0, beyan=0; float x[40]={}; };
++struct Politika { virtual ~Politika()=default; virtual double skor(const Gorunum&)=0; virtual void secildi(Gorunum&){} virtual void kabulSonuc(const Gorunum&,bool){} virtual void tamamSonuc(const Gorunum&,bool){} };
++struct SimAyar {
++    Politika* pol = nullptr;
++    std::uint32_t tohum = 1u;
++    int gun = 120, isinma = 30, gunlukKapasite = 8;
++    bool rastgeleSira = false;                    // false: Assembly oncelik puani + acilis sirasi
++    Secim secim = Secim::EN_YAKIN;
++    int haftalikSinir = 99;                       // 1, 2 veya sinirsiz
++    const yz::UyumModeli* model = nullptr;
++    Varsayim varsayim{};
++    std::vector<yz::Ornek>* ornekler = nullptr;   // egitim verisi toplama
++    IlkOneriOlcumu* ilk = nullptr;
++};
++
++struct SimSonuc {
++    int talep = 0, karsilanan = 0, refakat = 0, refakatKarsilanan = 0;
++    double ilkTop = 0.0; int ilkN = 0;
++    double yukPayi = 0.0;                         // en yogun %10 destekcinin tamamlanan islerdeki payi
++    std::uint32_t ozet = 0u;                      // tekrarlanabilirlik denetimi
++};
++
++SimSonuc Calistir(const SimAyar& ayar);
++
++} // namespace kampus::simulator
++#endif

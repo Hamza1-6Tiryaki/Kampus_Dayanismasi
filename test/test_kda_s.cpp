@@ -323,7 +323,7 @@ void testOrnek3x3()
     TEST_DOGRULA(vektorEsitMi(beklenenBiasli, ciktiKdaBiasli));
 }
 
-// 4. Cevrim: BeklenenCevrim == olcum().cevrim ve Uyum Agi 16-8-1 icin yigin 1/8/32/64 -> 62/83/155/251.
+// 4. Cevrim: BeklenenCevrim == olcum().cevrim ve Uyum Agi 32-32-2 icin yigin 1/8/32/64 -> 436/576/1056/1696.
 void testCevrimVeUyumAgi()
 {
     struct UyumDurumu
@@ -334,41 +334,41 @@ void testCevrimVeUyumAgi()
     };
 
     constexpr UyumDurumu DURUMLAR[4] = {
-        {  1,  62U,  136ULL },
-        {  8,  83U, 1088ULL },
-        { 32, 155U, 4352ULL },
-        { 64, 251U, 8704ULL }
+        {  1,  436U,  1088ULL },
+        {  8,  576U,  8704ULL },
+        { 32, 1056U, 34816ULL },
+        { 64, 1696U, 69632ULL }
     };
 
     SistolikDizi dizi;
     for (const UyumDurumu& d : DURUMLAR)
     {
-        const std::uint32_t beklenenK0 = BeklenenCevrim(d.yigin, 16, 8);
-        const std::uint32_t beklenenK1 = BeklenenCevrim(d.yigin, 8, 1);
-        TEST_ESIT(naifBeklenenCevrim(d.yigin, 16, 8), beklenenK0);
-        TEST_ESIT(naifBeklenenCevrim(d.yigin, 8, 1), beklenenK1);
-        TEST_ESIT(d.beklenenToplamCevrim, beklenenK0 + beklenenK1);
+        const std::uint32_t beklenenK0 = BeklenenCevrim(d.yigin, 32, 8);   // gizli katman: 8 noronluk 4 is
+        const std::uint32_t beklenenK1 = BeklenenCevrim(d.yigin, 32, 2);
+        TEST_ESIT(naifBeklenenCevrim(d.yigin, 32, 8), beklenenK0);
+        TEST_ESIT(naifBeklenenCevrim(d.yigin, 32, 2), beklenenK1);
+        TEST_ESIT(d.beklenenToplamCevrim, 4U * beklenenK0 + beklenenK1);
 
-        // Katman 0: yigin x 16 * 16 x 8
-        std::vector<std::int8_t> girdi0(static_cast<std::size_t>(d.yigin) * 16U, static_cast<std::int8_t>(2));
-        std::vector<std::int8_t> agirlik0(16U * 8U, static_cast<std::int8_t>(3));
+        // Katman 0'in bir isi: yigin x 32 * 32 x 8
+        std::vector<std::int8_t> girdi0(static_cast<std::size_t>(d.yigin) * 32U, static_cast<std::int8_t>(2));
+        std::vector<std::int8_t> agirlik0(32U * 8U, static_cast<std::int8_t>(3));
         std::vector<std::int32_t> cikti0(static_cast<std::size_t>(d.yigin) * 8U, 0);
-        const std::uint32_t tanim0 = IsPaketle(IsAlanlari{ 0, 0, d.yigin, 16, 8 });
+        const std::uint32_t tanim0 = IsPaketle(IsAlanlari{ 0, 0, d.yigin, 32, 8 });
         TEST_ESIT(Hata::YOK, dizi.calistir(tanim0, girdi0.data(), agirlik0.data(), nullptr, cikti0.data()));
         const Olcum olcum0 = dizi.olcum();
         TEST_ESIT(beklenenK0, olcum0.cevrim);
 
-        // Katman 1: yigin x 8 * 8 x 1
-        std::vector<std::int8_t> girdi1(static_cast<std::size_t>(d.yigin) * 8U, static_cast<std::int8_t>(4));
-        std::vector<std::int8_t> agirlik1(8U * 1U, static_cast<std::int8_t>(-5));
-        std::vector<std::int32_t> cikti1(static_cast<std::size_t>(d.yigin) * 1U, 0);
-        const std::uint32_t tanim1 = IsPaketle(IsAlanlari{ 0, 1, d.yigin, 8, 1 });
+        // Katman 1: yigin x 32 * 32 x 2
+        std::vector<std::int8_t> girdi1(static_cast<std::size_t>(d.yigin) * 32U, static_cast<std::int8_t>(4));
+        std::vector<std::int8_t> agirlik1(32U * 2U, static_cast<std::int8_t>(-5));
+        std::vector<std::int32_t> cikti1(static_cast<std::size_t>(d.yigin) * 2U, 0);
+        const std::uint32_t tanim1 = IsPaketle(IsAlanlari{ 0, 1, d.yigin, 32, 2 });
         TEST_ESIT(Hata::YOK, dizi.calistir(tanim1, girdi1.data(), agirlik1.data(), nullptr, cikti1.data()));
         const Olcum olcum1 = dizi.olcum();
         TEST_ESIT(beklenenK1, olcum1.cevrim);
 
-        TEST_ESIT(d.beklenenToplamCevrim, olcum0.cevrim + olcum1.cevrim);
-        TEST_ESIT(d.beklenenToplamCarpTopla, olcum0.yararliCarpTopla + olcum1.yararliCarpTopla);
+        TEST_ESIT(d.beklenenToplamCevrim, 4U * olcum0.cevrim + olcum1.cevrim);
+        TEST_ESIT(d.beklenenToplamCarpTopla, 4ULL * olcum0.yararliCarpTopla + olcum1.yararliCarpTopla);
     }
 }
 

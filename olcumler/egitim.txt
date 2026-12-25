@@ -1,0 +1,10 @@
+YZ-3 tohum kesisimi: yok
+gradyan denetimi en buyuk bagil fark 1.34e-08
+dogrulama ornegi 94555
+  model tohum 1: egitim ornegi 948413, dogrulama hatasi 0.84059, YZ-2 kayan 0.6822 int8 0.6816
+  model tohum 2: egitim ornegi 945558, dogrulama hatasi 0.84109, YZ-2 kayan 0.6843 int8 0.6842
+  model tohum 3: egitim ornegi 941800, dogrulama hatasi 0.84051, YZ-2 kayan 0.6835 int8 0.6825
+  model tohum 4: egitim ornegi 946645, dogrulama hatasi 0.84092, YZ-2 kayan 0.6824 int8 0.6824
+  model tohum 5: egitim ornegi 941571, dogrulama hatasi 0.84047, YZ-2 kayan 0.6826 int8 0.6830
+secilen model: tohum 5 (yalnizca dogrulama hatasina gore)
+model yazildi: build/yeni_model.cpp

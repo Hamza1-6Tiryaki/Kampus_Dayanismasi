@@ -14,6 +14,8 @@ const char* SecimAdi(Secim s);
 // saatAlt/saatUst: bir kisinin haftalik saatlerinin bos olma olasiligi bu aralikta secilir.
 struct Varsayim { double tolerans = 1.0, kisilik = 1.0, gorevEki = 0.0, belirginlik = 1.0, saatAlt = 0.05, saatUst = 0.55; };
 
+Varsayim CesitliVarsayim(std::uint32_t tohum);   // egitim icin: her sanal kampus farkli davranir
+
 // Her aday kumesinde ilk siradaki adayin GERCEK basari olasiligi toplanir.
 struct IlkOneriOlcumu { double toplam[static_cast<int>(Secim::SAYI)] = {}; std::uint64_t kume = 0u, esitlik = 0u; };  // esitlik: int8 puaninda ilk iki aday ayni
 
@@ -26,11 +28,15 @@ struct SimAyar {
     const yz::UyumModeli* model = nullptr;
     Varsayim varsayim{};
     std::vector<yz::Ornek>* ornekler = nullptr;   // egitim verisi toplama
+    int ornekGunu = 30;                           // ornekler bu gunden baslar
+    double kesif = 0.0;                           // bu olasilikla rastgele aday secilir (yalnizca veri toplarken)
+    bool gecmisYok = false;                       // kisi ve kampus gecmisi oznitelikleri bilinmiyor
     IlkOneriOlcumu* ilk = nullptr;
 };
 
 struct SimSonuc {
     int talep = 0, karsilanan = 0, refakat = 0, refakatKarsilanan = 0;
+    double ilkBasari = 0.0;                       // gercekten yapilan ilk onerilerin ortalama basari olasiligi
     double yukPayi = 0.0;                         // en yogun %10 destekcinin tamamlanan islerdeki payi
     std::uint32_t ozet = 0u;                      // tekrarlanabilirlik denetimi
 };

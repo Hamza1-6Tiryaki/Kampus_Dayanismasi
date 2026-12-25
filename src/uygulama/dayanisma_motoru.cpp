@@ -23,7 +23,7 @@ constexpr std::uint32_t MAKS_TALEP_NO = 4095u;
 constexpr int GB_KAPASITE = static_cast<int>(kalicilik::MAKS_GERIBILDIRIM);
 constexpr int YENI_SONUC_ESIGI = 32;
 
-struct Destekci { DestekciKaydi k{}; std::uint32_t paket = 0u; };
+struct Destekci { DestekciKaydi k{}; std::uint32_t paket = 0u; yz::Gecmis gecmis{}; };
 struct Kart { std::uint32_t ogrNo = 0u; std::int8_t oz[yz::OZNITELIK_SAYISI] = {}; };
 struct Talep {
     std::uint32_t no = 0u, ogrNo = 0u, paket = 0u, acilis = 0u, destekci = 0u, gbId = YOK;
@@ -57,6 +57,7 @@ struct DayanismaMotoru::Ic {
     int gbSayi = 0;
     std::uint32_t gbTaban = 0u;                    // gb[0]'in kimligi
     std::uint32_t katOneri[16] = {}, katTamam[16] = {};
+    yz::Gecmis kampus;                             // butun destekcilerin gecmisi
     yz::UyumModeli model = yz::BaslangicModeli(), onceki{};
     bool oncekiVar = false;
     int egitilenSonuc = 0;
@@ -128,10 +129,24 @@ struct DayanismaMotoru::Ic {
     }
     int etiketli() const {
         int n = 0;
-        for (int i = 0; i < gbSayi; ++i) n += gb[i].sonuc != Sonuc::BEKLIYOR;
+        for (int i = 0; i < gbSayi; ++i) n += gb[i].sonuc != Sonuc::BEKLIYOR && !gb[i].eksik;
         return n;
     }
-    void sayaclariKur() {                         // kategori sayaclari geri bildirimlerden turetilir
+    void gecmiseYaz(std::uint32_t ogrNo, std::int8_t ozMesafe, bool kabul) {
+        yz::GecmiseYaz(kampus, ozMesafe, kabul);
+        if (Destekci* d = destekciler.bul(ogrNo)) yz::GecmiseYaz(d->gecmis, ozMesafe, kabul);
+    }
+    void gecmiseSonuc(std::uint32_t ogrNo, bool tamam) {
+        ++kampus.sonuc; kampus.tamam += tamam;
+        if (Destekci* d = destekciler.bul(ogrNo)) { ++d->gecmis.sonuc; d->gecmis.tamam += tamam; }
+    }
+    void sayaclariKur() {                         // kategori sayaclari ve gecmisler geri bildirimlerden turetilir
+        kampus = yz::Gecmis{};
+        for (std::uint32_t id : kimlikler(destekciSirasi)) if (Destekci* d = destekciler.bul(id)) d->gecmis = yz::Gecmis{};
+        for (int i = 0; i < gbSayi; ++i) {
+            gecmiseYaz(gb[i].ogrNo, gb[i].oz[yz::OZ_MESAFE], gb[i].sonuc != Sonuc::RET);
+            if (gb[i].sonuc == Sonuc::YARIDA || gb[i].sonuc == Sonuc::TAMAMLANDI) gecmiseSonuc(gb[i].ogrNo, gb[i].sonuc == Sonuc::TAMAMLANDI);
+        }
         std::fill(katOneri, katOneri + 16, 0u);
         std::fill(katTamam, katTamam + 16, 0u);
         for (int i = 0; i < gbSayi; ++i) {
@@ -151,6 +166,7 @@ struct DayanismaMotoru::Ic {
         g.saat = sahip != nullptr ? sahip->k.saat : bos;
         g.bekleme = bekleme(t, gun);
         g.bolge = bolge[g.paket.bina];
+        g.kampus = &kampus;
         g.zorluk = yz::KategoriZorlugu(katOneri[g.paket.kategori], katTamam[g.paket.kategori]);
         const int* m = uzakliklar(g.paket.bina, (g.paket.bayrak & BAYRAK_REFAKAT) != 0u);
         for (std::uint32_t id : kimlikler(destekciSirasi)) {
@@ -160,7 +176,7 @@ struct DayanismaMotoru::Ic {
             if (t.denenen.bul(id) != nullptr) { ++e.reddetti; continue; }
             const PaketVerisi p = asm_cekirdek::Coz_ASM(d->paket);
             yz::Aday x;
-            switch (yz::AdayDegerlendir(g, d->k, p, bolge[p.bina], m[p.bina], gun, x)) {
+            switch (yz::AdayDegerlendir(g, d->k, p, bolge[p.bina], m[p.bina], gun, x, &d->gecmis)) {
                 case yz::Elenme::YOL_YOK: ++e.yolYok; break;
                 case yz::Elenme::GOREV_SINIRI: ++e.gorevSiniri; break;
                 case yz::Elenme::YETKINLIK: ++e.yetkinlik; break;
@@ -215,8 +231,11 @@ bool DayanismaMotoru::destekciKaydet(const DestekciKaydi& k, std::uint32_t paket
     bool gecerli = (k.saat[2] >> 16) == 0u && k.sinavGun < 128u;
     for (std::uint8_t x : k.deneyim) gecerli = gecerli && x <= 15u;
     if (!gecerli) { hata_ = "Destekçi profilinde geçersiz alan var."; return false; }
-    const Destekci d{k, paket32};
-    if (ic_->destekciler.varMi(k.ogrNo)) return ic_->destekciler.guncelle(k.ogrNo, d);
+    Destekci d{k, paket32, {}};
+    if (const Destekci* eski = ic_->destekciler.bul(k.ogrNo)) {
+        d.gecmis = eski->gecmis;                    // profil guncellemesi gecmisi silmez
+        return ic_->destekciler.guncelle(k.ogrNo, d);
+    }
     return ic_->destekciler.ekle(k.ogrNo, d) && ic_->destekciSirasi.sonaEkle(veri::ListeOgesi{k.ogrNo, 0u});
 }
 bool DayanismaMotoru::destekciGetir(std::uint32_t no, DestekciKaydi& k, std::uint32_t& paket32) const {
@@ -382,6 +401,7 @@ bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
         k.aktifGorev = d.k.aktifGorev;
         k.yeniGonullu = d.k.oneri == 0u;
         k.kabulYuzde = k.yeniGonullu ? 50 : static_cast<int>(100ull * d.k.kabul / d.k.oneri);
+        k.gecmis = d.gecmis;
         k.puan = puan[en];
         std::copy(a[en].oz, a[en].oz + yz::OZNITELIK_SAYISI, k.oz);
         t->kart[r.kartSayisi].ogrNo = k.ogrNo;
@@ -420,6 +440,7 @@ bool DayanismaMotoru::sec(std::uint32_t talepNo, std::uint32_t destekciNo) {
     u.gbId = id;
     s.undo.it(u);
     ++d->k.oneri; ++d->k.kabul; ++d->k.aktifGorev;
+    s.gecmiseYaz(destekciNo, g.oz[yz::OZ_MESAFE], true);
     d->k.kabulGun[0] = d->k.kabulGun[1];
     d->k.kabulGun[1] = static_cast<std::uint16_t>(gun_);
     t->durum = TalepDurumu::ESLESTI;
@@ -449,6 +470,7 @@ bool DayanismaMotoru::reddet(std::uint32_t talepNo, std::uint32_t destekciNo) {
     u.gbId = id;
     s.undo.it(u);
     ++d->k.oneri; ++s.katOneri[g.kategori];
+    s.gecmiseYaz(destekciNo, g.oz[yz::OZ_MESAFE], false);
     t->denenen.sonaEkle(veri::ListeOgesi{destekciNo, 0u});
     t->durum = TalepDurumu::ACIK;
     t->kartSayisi = 0;
@@ -469,6 +491,7 @@ bool DayanismaMotoru::sonuclandir(std::uint32_t talepNo, bool tamam) {
     g->sonuc = tamam ? Sonuc::TAMAMLANDI : Sonuc::YARIDA;
     if (d->k.aktifGorev > 0u) --d->k.aktifGorev;
     ++s.katOneri[g->kategori];
+    s.gecmiseSonuc(t->destekci, tamam);
     if (tamam) {
         ++d->k.tamam;
         ++s.katTamam[g->kategori];
@@ -553,10 +576,11 @@ EgitimSonucu DayanismaMotoru::yenidenEgit(bool zorla) {
     r.calisti = true;
     std::vector<yz::Ornek> sonuclar;
     for (int i = 0; i < s.gbSayi; ++i) {
-        if (s.gb[i].sonuc == Sonuc::BEKLIYOR) continue;
+        if (s.gb[i].sonuc == Sonuc::BEKLIYOR || s.gb[i].eksik) continue;
         yz::Ornek o;
         std::copy(s.gb[i].oz, s.gb[i].oz + yz::OZNITELIK_SAYISI, o.oz);
-        o.etiket = s.gb[i].sonuc == Sonuc::TAMAMLANDI ? 1u : 0u;
+        o.kabul = s.gb[i].sonuc != Sonuc::RET ? 1u : 0u;
+        o.tamam = s.gb[i].sonuc == Sonuc::TAMAMLANDI ? 1u : 0u;
         // Kume, kaydin kimligine baglidir: sonradan etiketlenen kayitlar baskasinin kumesini degistirmez.
         o.bolme = static_cast<std::uint8_t>((s.gb[i].talepNo * 31u + s.gb[i].ogrNo) % 5u);
         sonuclar.push_back(o);
@@ -682,7 +706,8 @@ bool DayanismaMotoru::anlikYukle(const kalicilik::Anlik2& a, std::string& uyari)
     } else {
         s.model = yz::BaslangicModeli();
         s.oncekiVar = false;
-        uyari = "Dosyada model yok; başlangıç ağırlıkları kullanılıyor.";
+        uyari = a.surum2denGeldi ? "Eski sürüm dosya açıldı. Kayıtlar korundu; model yeni ağ yapısına uymadığı için başlangıç ağırlıkları kullanılıyor."
+                                 : "Dosyada model yok; başlangıç ağırlıkları kullanılıyor.";
     }
     s.egitilenSonuc = 0;                           // egitim siniri dosyada tutulmaz: hepsi yeni sayilir
     if (a.surum1denGeldi) uyari += " Eski sürüm dosya açıldı; destekçilerin boş saatlerini girmesi gerekiyor.";

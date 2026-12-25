@@ -24,7 +24,7 @@ int main() {
     // Oneri -> ret -> sec -> yarida -> geri al -> tamamlandi
     EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 10, false);
     K(d.sonOneriVar && d.sonOneri.kartSayisi == 3 && d.seciliTalepNo == l[0].no, "Destekci Bul en acil talebi acar");
-    for (int i = 0; i < 3; ++i) { const auto& k = d.sonOneri.kartlar[i]; std::int32_t z = 0; std::uint8_t p = 0; yz::AgPuanla_ASM(m.model(), k.oz, 1, &z, &p); const double kayan = 255.0 / (1.0 + std::exp(-yz::AgIleri(m.model(), k.oz))); std::printf("  kart %d: #%u puan %d, z %d, kayan nokta %.1f\n", i + 1, k.ogrNo, k.puan, z, kayan); K(p == k.puan && std::fabs(kayan - k.puan) < 4.0, "kart puani kayan nokta modeliyle uyumlu"); }
+    for (int i = 0; i < 3; ++i) { const auto& k = d.sonOneri.kartlar[i]; std::int32_t z = 0; std::uint8_t p = 0; yz::AgPuanla_ASM(m.model(), k.oz, 1, &z, &p); const double kayan = 255.0 * yz::AgIleri(m.model(), k.oz); std::printf("  kart %d: #%u puan %d, z %d, kayan nokta %.1f\n", i + 1, k.ogrNo, k.puan, z, kayan); K(p == k.puan && std::fabs(kayan - k.puan) < 4.0, "kart puani kayan nokta modeliyle uyumlu"); }
     const std::uint32_t t = d.seciliTalepNo, ilk = d.sonOneri.kartlar[0].ogrNo;
     EkranOneriTikla(d, HIT_ONERI_RED_BASE, false);
     bool var = false; for (int i = 0; i < d.sonOneri.kartSayisi; ++i) var = var || d.sonOneri.kartlar[i].ogrNo == ilk;

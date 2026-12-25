@@ -210,7 +210,7 @@ void KontrolBirimi::OneriYazdir(const OneriSonucu& r, std::ostream& os) const {
         os << "  " << (i + 1) << ". oneri: Ogrenci #" << k.ogrNo << "  puan=" << k.puan << "/255  mesafe=" << k.mesafe
            << " m  ortak saat=" << k.ortakSaat << "  aktif gorev=" << k.aktifGorev;
         if (k.yeniGonullu) os << "  yeni gonullu\n";
-        else os << "  kabul gecmisi=%" << k.kabulYuzde << '\n';
+        else os << "  kabul gecmisi=%" << k.kabulYuzde << "  yakin/orta/uzak=" << k.gecmis.kabul[0] << '/' << k.gecmis.oneri[0] << ' ' << k.gecmis.kabul[1] << '/' << k.gecmis.oneri[1] << ' ' << k.gecmis.kabul[2] << '/' << k.gecmis.oneri[2] << '\n';
     }
     os << "  Elenen: kendisi=" << r.elenen.kendisi << ", reddeden=" << r.elenen.reddetti << ", yol yok=" << r.elenen.yolYok
        << ", gorev siniri=" << r.elenen.gorevSiniri << ", yetkinlik=" << r.elenen.yetkinlik << ", Boole=" << r.elenen.uygunluk
@@ -502,7 +502,7 @@ kalicilik::KalicilikSonuc KontrolBirimi::Kaydet(const std::string& yol) {
     motor_.anlikAl(anlik);
     const kalicilik::KalicilikSonuc sonuc = kalicilik::kaydet2(anlik, yol);
     if (sonuc.basarili()) {
-        gunluk_.bilgi("Bellek anlik goruntusu (surum 2) kaydedildi: " + yol);
+        gunluk_.bilgi("Bellek anlik goruntusu (surum 3) kaydedildi: " + yol);
     } else {
         gunluk_.hata("Kaydetme hatasi: " + sonuc.mesaj);
     }

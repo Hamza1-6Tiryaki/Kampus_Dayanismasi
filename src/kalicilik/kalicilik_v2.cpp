@@ -124,19 +124,28 @@ inline std::uint32_t komutDurum(std::uint32_t komut32) noexcept {
     return komut32 & KOMUT_DURUM_MASKE;
 }
 
+// adet 4'un kati olmalidir.
+void i8DiziYaz(std::vector<std::uint8_t>& tampon, const std::int8_t* d, int adet) {
+    for (int i = 0; i < adet; i += 4) le32Yaz(tampon, dortI8Paketle(d[i], d[i + 1], d[i + 2], d[i + 3]));
+}
+std::size_t i8DiziOku(const std::uint8_t* veri, std::size_t konum, std::int8_t* d, int adet) {
+    for (int i = 0; i < adet; i += 4, konum += SOZCUK_BAYT) dortI8Coz(le32Oku(veri + konum), d[i], d[i + 1], d[i + 2], d[i + 3]);
+    return konum;
+}
+
 KalicilikSonuc sonucYap(KalicilikDurum durum, std::string mesaj) {
     return KalicilikSonuc{durum, std::move(mesaj)};
 }
 
 std::uint64_t beklenenBoyutHesapla(std::uint32_t p, std::uint32_t t,
                                    std::uint32_t k, std::uint32_t g,
-                                   std::uint32_t m) noexcept {
+                                   std::uint32_t m, bool surum2 = false) noexcept {
     return static_cast<std::uint64_t>(BASLIK2_SOZCUK) * SOZCUK_BAYT +
            static_cast<std::uint64_t>(p) * PROFIL_SOZCUK * SOZCUK_BAYT +
            static_cast<std::uint64_t>(t) * TALEP2_SOZCUK * SOZCUK_BAYT +
            static_cast<std::uint64_t>(k) * DESTEKCI_SOZCUK * SOZCUK_BAYT +
-           static_cast<std::uint64_t>(g) * GERIBILDIRIM_SOZCUK * SOZCUK_BAYT +
-           static_cast<std::uint64_t>(m) * MODEL_SOZCUK * SOZCUK_BAYT +
+           static_cast<std::uint64_t>(g) * (surum2 ? GERIBILDIRIM_SOZCUK_S2 : GERIBILDIRIM_SOZCUK) * SOZCUK_BAYT +
+           static_cast<std::uint64_t>(m) * (surum2 ? MODEL_SOZCUK_S2 : MODEL_SOZCUK) * SOZCUK_BAYT +
            static_cast<std::uint64_t>(SAGLAMA_BOYUTU);
 }
 
@@ -149,11 +158,21 @@ bool modelFloatlariSonluMu(const yz::UyumModeli& model) noexcept {
         }
     }
     for (int j = 0; j < yz::GIZLI_SAYISI; ++j) {
-        if (!std::isfinite(model.b1[j]) || !std::isfinite(model.W2[j])) {
+        if (!std::isfinite(model.b1[j])) {
+            return false;
+        }
+        for (int c = 0; c < yz::CIKTI_SAYISI; ++c) {
+            if (!std::isfinite(model.W2[j][c])) {
+                return false;
+            }
+        }
+    }
+    for (int c = 0; c < yz::CIKTI_SAYISI; ++c) {
+        if (!std::isfinite(model.b2[c])) {
             return false;
         }
     }
-    return std::isfinite(model.b2);
+    return true;
 }
 
 KalicilikSonuc anlik2AlanlariniDogrula(const Anlik2& veri) {
@@ -416,7 +435,7 @@ KalicilikSonuc serilestir2(const Anlik2& veri, std::vector<std::uint8_t>& cikti)
     if (toplamBoyut64 > MAKS_DOSYA_BOYUTU_2 ||
         toplamBoyut64 > static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max())) {
         return sonucYap(KalicilikDurum::SinirAsildi,
-                        "Hesaplanan surum 2 dosya boyutu siniri asiyor.");
+                        "Hesaplanan surum 3 dosya boyutu siniri asiyor.");
     }
 
     std::vector<std::uint8_t> tampon;
@@ -424,7 +443,7 @@ KalicilikSonuc serilestir2(const Anlik2& veri, std::vector<std::uint8_t>& cikti)
 
     // Baslik: 7 sozcuk
     le32Yaz(tampon, SIHIRLI_IMZA);
-    le32Yaz(tampon, FORMAT_SURUMU_2);
+    le32Yaz(tampon, FORMAT_SURUMU_3);
     le32Yaz(tampon, p);
     le32Yaz(tampon, t);
     le32Yaz(tampon, k);
@@ -480,63 +499,39 @@ KalicilikSonuc serilestir2(const Anlik2& veri, std::vector<std::uint8_t>& cikti)
         le32Yaz(tampon, w10);
     }
 
-    // G x geri bildirim (7 sozcuk)
+    // G x geri bildirim (11 sozcuk)
     for (const yz::GeriBildirim& gb : veri.geriBildirimler) {
         le32Yaz(tampon, gb.talepNo);
         le32Yaz(tampon, gb.ogrNo);
         const std::uint32_t w2 =
             static_cast<std::uint32_t>(gb.sonuc) |
-            (static_cast<std::uint32_t>(gb.kategori) << 8u);
+            (static_cast<std::uint32_t>(gb.kategori) << 8u) |
+            (gb.eksik ? 0x10000u : 0u);
         le32Yaz(tampon, w2);
-        for (int w = 0; w < 4; ++w) {
+        for (int w = 0; w < yz::OZNITELIK_SAYISI / 4; ++w) {
             const int b = w * 4;
             le32Yaz(tampon, dortI8Paketle(gb.oz[b + 0], gb.oz[b + 1],
                                           gb.oz[b + 2], gb.oz[b + 3]));
         }
     }
 
-    // M x model (194 sozcuk: 49 tam sayi + 145 kayan nokta)
+    // M x model (1434 sozcuk). int8 matrisler satir oncelikli, sozcuk basina 4 deger.
     for (const yz::UyumModeli& mdl : veri.modeller) {
         le32Yaz(tampon, mdl.surum);
         le32Yaz(tampon, mdl.tohum);
-
-        // w1 satir oncelikli 32 sozcuk (16 satir x 8 sutun)
-        for (int r = 0; r < yz::OZNITELIK_SAYISI; ++r) {
-            le32Yaz(tampon, dortI8Paketle(mdl.w1[r][0], mdl.w1[r][1],
-                                          mdl.w1[r][2], mdl.w1[r][3]));
-            le32Yaz(tampon, dortI8Paketle(mdl.w1[r][4], mdl.w1[r][5],
-                                          mdl.w1[r][6], mdl.w1[r][7]));
+        i8DiziYaz(tampon, &mdl.w1[0][0], yz::OZNITELIK_SAYISI * yz::GIZLI_SAYISI);
+        i8DiziYaz(tampon, &mdl.w2[0][0], yz::GIZLI_SAYISI * yz::CIKTI_SAYISI);
+        for (const std::int32_t q : mdl.q1) le32Yaz(tampon, i32denU32(q));
+        for (const std::int32_t q : mdl.q2) le32Yaz(tampon, i32denU32(q));
+        for (int i = 0; i < 2; ++i) {
+            le32Yaz(tampon, i32denU32(mdl.carpan[i]));
+            le32Yaz(tampon, i32denU32(mdl.kaydirma[i]));
         }
-
-        // w2 2 sozcuk
-        le32Yaz(tampon, dortI8Paketle(mdl.w2[0], mdl.w2[1], mdl.w2[2], mdl.w2[3]));
-        le32Yaz(tampon, dortI8Paketle(mdl.w2[4], mdl.w2[5], mdl.w2[6], mdl.w2[7]));
-
-        // q1 8 sozcuk, q2 1 sozcuk
-        for (int j = 0; j < yz::GIZLI_SAYISI; ++j) {
-            le32Yaz(tampon, i32denU32(mdl.q1[j]));
-        }
-        le32Yaz(tampon, i32denU32(mdl.q2));
-
-        // carpan[0], kaydirma[0], carpan[1], kaydirma[1]
-        le32Yaz(tampon, i32denU32(mdl.carpan[0]));
-        le32Yaz(tampon, i32denU32(mdl.kaydirma[0]));
-        le32Yaz(tampon, i32denU32(mdl.carpan[1]));
-        le32Yaz(tampon, i32denU32(mdl.kaydirma[1]));
-
-        // Float bit desenleri: W1 satir oncelikli 128, b1 8, W2 8, b2 1
-        for (int r = 0; r < yz::OZNITELIK_SAYISI; ++r) {
-            for (int c = 0; c < yz::GIZLI_SAYISI; ++c) {
-                le32Yaz(tampon, floatBitlerine(mdl.W1[r][c]));
-            }
-        }
-        for (int j = 0; j < yz::GIZLI_SAYISI; ++j) {
-            le32Yaz(tampon, floatBitlerine(mdl.b1[j]));
-        }
-        for (int j = 0; j < yz::GIZLI_SAYISI; ++j) {
-            le32Yaz(tampon, floatBitlerine(mdl.W2[j]));
-        }
-        le32Yaz(tampon, floatBitlerine(mdl.b2));
+        // Float bit desenleri: W1, b1, W2, b2
+        for (const auto& satir : mdl.W1) for (const float w : satir) le32Yaz(tampon, floatBitlerine(w));
+        for (const float w : mdl.b1) le32Yaz(tampon, floatBitlerine(w));
+        for (const auto& satir : mdl.W2) for (const float w : satir) le32Yaz(tampon, floatBitlerine(w));
+        for (const float w : mdl.b2) le32Yaz(tampon, floatBitlerine(w));
     }
 
     // Son sozcuk: onceki butun baytlarin fnv1a32 degeri
@@ -544,7 +539,7 @@ KalicilikSonuc serilestir2(const Anlik2& veri, std::vector<std::uint8_t>& cikti)
     le32Yaz(tampon, ozet);
 
     cikti = std::move(tampon);
-    return sonucYap(KalicilikDurum::Basarili, "Surum 2 serilestirme basarili.");
+    return sonucYap(KalicilikDurum::Basarili, "Surum 3 serilestirme basarili.");
 }
 
 KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
@@ -587,14 +582,15 @@ KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
                         "Surum 1 dosyasi surum 2 yapisina basariyla aktarildi.");
     }
 
-    if (surum != FORMAT_SURUMU_2) {
+    const bool surum2 = surum == FORMAT_SURUMU_2;
+    if (!surum2 && surum != FORMAT_SURUMU_3) {
         return sonucYap(KalicilikDurum::SurumHatasi,
-                        "Desteklenmeyen dosya format surumu (yalnizca 1 veya 2).");
+                        "Desteklenmeyen dosya format surumu (yalnizca 1, 2 veya 3).");
     }
 
     if (tampon.size() < BASLIK2_BOYUTU + SAGLAMA_BOYUTU) {
         return sonucYap(KalicilikDurum::BoyutHatasi,
-                        "Surum 2 dosyasi minimum baslik + saglama boyutundan (32 bayt) kucuk.");
+                        "Dosya minimum baslik + saglama boyutundan (32 bayt) kucuk.");
     }
 
     const std::uint32_t p = le32Oku(tampon.data() + 8u);
@@ -613,7 +609,7 @@ KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
                         "Basliktaki kayit sayisi izin verilen ust sinirlari asiyor.");
     }
 
-    const std::uint64_t beklenenBoyut = beklenenBoyutHesapla(p, t, k, g, m);
+    const std::uint64_t beklenenBoyut = beklenenBoyutHesapla(p, t, k, g, m, surum2);
     if (static_cast<std::uint64_t>(tampon.size()) != beklenenBoyut) {
         return sonucYap(KalicilikDurum::BoyutHatasi,
                         "Dosya boyutu basliktaki kayit sayilariyla tam eslesmiyor.");
@@ -629,6 +625,7 @@ KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
 
     Anlik2 gecici;
     gecici.surum1denGeldi = false;
+    gecici.surum2denGeldi = surum2;
     gecici.profiller.reserve(p);
     gecici.talepler.reserve(t);
     gecici.destekciler.reserve(k);
@@ -725,14 +722,16 @@ KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
         konum += SOZCUK_BAYT;
         const std::uint32_t sonucHam = w2 & 0xFFu;
         const std::uint32_t katHam = (w2 >> 8u) & 0xFFu;
-        if (sonucHam > 3u || katHam > 15u || (w2 >> 16u) != 0u) {
+        if (sonucHam > 3u || katHam > 15u || (w2 >> 16u) > (surum2 ? 0u : 1u)) {
             return sonucYap(KalicilikDurum::AlanHatasi,
                             "Geri bildirim sonuc/kategori alani gecersiz.");
         }
         gb.sonuc = static_cast<yz::Sonuc>(sonucHam);
         gb.kategori = static_cast<std::uint8_t>(katHam);
+        gb.eksik = surum2 || (w2 >> 16u) != 0u;
 
-        for (int w = 0; w < 4; ++w) {
+        const int ozSayisi = surum2 ? yz::OZNITELIK_SAYISI_S2 : yz::OZNITELIK_SAYISI;
+        for (int w = 0; w < ozSayisi / 4; ++w) {
             const std::uint32_t sozcuk = le32Oku(veriPtr + konum);
             konum += SOZCUK_BAYT;
             const int b = w * 4;
@@ -741,63 +740,24 @@ KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
         gecici.geriBildirimler.push_back(gb);
     }
 
-    // M x model
-    for (std::uint32_t i = 0u; i < m; ++i) {
+    // M x model. Surum 2'nin 16-8-1 agirliklari yeni aga cevrilemez: saglamasi denetlenmis bolum atlanir.
+    for (std::uint32_t i = 0u; i < m && !surum2; ++i) {
+        const auto oku = [&] { const std::uint32_t s = le32Oku(veriPtr + konum); konum += SOZCUK_BAYT; return s; };
         yz::UyumModeli mdl;
-        mdl.surum = le32Oku(veriPtr + konum);
-        konum += SOZCUK_BAYT;
-        mdl.tohum = le32Oku(veriPtr + konum);
-        konum += SOZCUK_BAYT;
-
-        for (int r = 0; r < yz::OZNITELIK_SAYISI; ++r) {
-            const std::uint32_t s0 = le32Oku(veriPtr + konum);
-            konum += SOZCUK_BAYT;
-            const std::uint32_t s1 = le32Oku(veriPtr + konum);
-            konum += SOZCUK_BAYT;
-            dortI8Coz(s0, mdl.w1[r][0], mdl.w1[r][1], mdl.w1[r][2], mdl.w1[r][3]);
-            dortI8Coz(s1, mdl.w1[r][4], mdl.w1[r][5], mdl.w1[r][6], mdl.w1[r][7]);
+        mdl.surum = oku();
+        mdl.tohum = oku();
+        konum = i8DiziOku(veriPtr, konum, &mdl.w1[0][0], yz::OZNITELIK_SAYISI * yz::GIZLI_SAYISI);
+        konum = i8DiziOku(veriPtr, konum, &mdl.w2[0][0], yz::GIZLI_SAYISI * yz::CIKTI_SAYISI);
+        for (std::int32_t& q : mdl.q1) q = u32denI32(oku());
+        for (std::int32_t& q : mdl.q2) q = u32denI32(oku());
+        for (int c = 0; c < 2; ++c) {
+            mdl.carpan[c] = u32denI32(oku());
+            mdl.kaydirma[c] = u32denI32(oku());
         }
-
-        const std::uint32_t w2s0 = le32Oku(veriPtr + konum);
-        konum += SOZCUK_BAYT;
-        const std::uint32_t w2s1 = le32Oku(veriPtr + konum);
-        konum += SOZCUK_BAYT;
-        dortI8Coz(w2s0, mdl.w2[0], mdl.w2[1], mdl.w2[2], mdl.w2[3]);
-        dortI8Coz(w2s1, mdl.w2[4], mdl.w2[5], mdl.w2[6], mdl.w2[7]);
-
-        for (int j = 0; j < yz::GIZLI_SAYISI; ++j) {
-            mdl.q1[j] = u32denI32(le32Oku(veriPtr + konum));
-            konum += SOZCUK_BAYT;
-        }
-        mdl.q2 = u32denI32(le32Oku(veriPtr + konum));
-        konum += SOZCUK_BAYT;
-
-        mdl.carpan[0] = u32denI32(le32Oku(veriPtr + konum));
-        konum += SOZCUK_BAYT;
-        mdl.kaydirma[0] = u32denI32(le32Oku(veriPtr + konum));
-        konum += SOZCUK_BAYT;
-        mdl.carpan[1] = u32denI32(le32Oku(veriPtr + konum));
-        konum += SOZCUK_BAYT;
-        mdl.kaydirma[1] = u32denI32(le32Oku(veriPtr + konum));
-        konum += SOZCUK_BAYT;
-
-        for (int r = 0; r < yz::OZNITELIK_SAYISI; ++r) {
-            for (int c = 0; c < yz::GIZLI_SAYISI; ++c) {
-                mdl.W1[r][c] = bitlerdenFloat(le32Oku(veriPtr + konum));
-                konum += SOZCUK_BAYT;
-            }
-        }
-        for (int j = 0; j < yz::GIZLI_SAYISI; ++j) {
-            mdl.b1[j] = bitlerdenFloat(le32Oku(veriPtr + konum));
-            konum += SOZCUK_BAYT;
-        }
-        for (int j = 0; j < yz::GIZLI_SAYISI; ++j) {
-            mdl.W2[j] = bitlerdenFloat(le32Oku(veriPtr + konum));
-            konum += SOZCUK_BAYT;
-        }
-        mdl.b2 = bitlerdenFloat(le32Oku(veriPtr + konum));
-        konum += SOZCUK_BAYT;
-
+        for (auto& satir : mdl.W1) for (float& w : satir) w = bitlerdenFloat(oku());
+        for (float& w : mdl.b1) w = bitlerdenFloat(oku());
+        for (auto& satir : mdl.W2) for (float& w : satir) w = bitlerdenFloat(oku());
+        for (float& w : mdl.b2) w = bitlerdenFloat(oku());
         gecici.modeller.push_back(mdl);
     }
 
@@ -808,7 +768,7 @@ KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
 
     hedef = std::move(gecici);
     return sonucYap(KalicilikDurum::Basarili,
-                    "Surum 2 dosyasi basariyla dogrulandi ve cozuldu.");
+                    surum2 ? "Surum 2 dosyasi surum 3 yapisina aktarildi." : "Surum 3 dosyasi basariyla dogrulandi ve cozuldu.");
 }
 
 KalicilikSonuc kaydet2(const Anlik2& veri, const std::string& yol,
@@ -856,7 +816,7 @@ KalicilikSonuc kaydet2(const Anlik2& veri, const std::string& yol,
                         "Gecici (.tmp) dosyasi hedefe atomik olarak tasinamadi.");
     }
 
-    return sonucYap(KalicilikDurum::Basarili, "Surum 2 atomik kayit tamamlandi.");
+    return sonucYap(KalicilikDurum::Basarili, "Surum 3 atomik kayit tamamlandi.");
 }
 
 KalicilikSonuc yukle2(Anlik2& hedef, const std::string& yol) {

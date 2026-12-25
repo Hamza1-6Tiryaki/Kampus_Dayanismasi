@@ -24,6 +24,7 @@ struct OneriKarti {
     int ortakSaat = 0;
     int aktifGorev = 0;
     int kabulYuzde = 0;          // gecmisi yoksa 50
+    yz::Gecmis gecmis;           // Uyum Agi'nin okudugu gecmis: yakin / orta / uzak oneriler
     bool yeniGonullu = false;    // hic onerilmemis
     int puan = 0;                // 0..255 (sentetik veriyle egitilmis modelin puani)
     std::int8_t oz[yz::OZNITELIK_SAYISI] = {};

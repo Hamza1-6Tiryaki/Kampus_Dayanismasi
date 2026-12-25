@@ -3,11 +3,13 @@
 #include "../simulator/davranis.h"
 namespace kampus::yz {
 namespace {
-std::vector<Ornek> Sim(std::uint32_t tohum, std::size_t n) {
+// Davranislari farkli sanal kampusler; modelin secimleri dortte bir olasilikla rastgele secimle degistirilir.
+std::vector<Ornek> Sim(const UyumModeli& m, std::uint32_t tohum, std::size_t n) {
     std::vector<Ornek> v;
     while (v.size() < n) {
         simulator::SimAyar a;
-        a.tohum = tohum++; a.rastgeleSira = true; a.secim = simulator::Secim::RASTGELE; a.ornekler = &v;
+        a.tohum = tohum++; a.varsayim = simulator::CesitliVarsayim(a.tohum); a.haftalikSinir = HAFTALIK_GOREV_SINIRI;
+        a.secim = simulator::Secim::UYUM_INT8; a.model = &m; a.kesif = 0.25; a.ornekler = &v;
         simulator::Calistir(a);
     }
     v.resize(n);
@@ -18,7 +20,7 @@ double SimIlkOneri(const UyumModeli& m, std::uint32_t tohum) {
     simulator::IlkOneriOlcumu o;
     for (std::uint32_t i = 0u; i < 6u; ++i) {
         simulator::SimAyar a;
-        a.tohum = tohum + i; a.gun = 60; a.rastgeleSira = true; a.secim = simulator::Secim::RASTGELE; a.model = &m; a.ilk = &o;
+        a.tohum = tohum + i; a.gun = 60; a.varsayim = simulator::CesitliVarsayim(a.tohum); a.rastgeleSira = true; a.secim = simulator::Secim::RASTGELE; a.model = &m; a.ilk = &o;
         simulator::Calistir(a);
     }
     return o.toplam[static_cast<int>(simulator::Secim::UYUM_INT8)] / static_cast<double>(o.kume);
@@ -27,7 +29,7 @@ double SimIlkOneri(const UyumModeli& m, std::uint32_t tohum) {
 bool YenidenEgit(const UyumModeli& mevcut, const std::vector<Ornek>& sonuclar, UyumModeli& aday,
                  double& eskiHata, double& yeniHata, const YenidenEgitimAyari& ayar) {
     const std::uint32_t t = 40000u + 100u * (mevcut.surum + ayar.tohumEki);   // her denemede yeni sanal kampusler
-    std::vector<Ornek> egitim = Sim(t, 4000u), dogrulama = Sim(t + 20u, 1000u);
+    std::vector<Ornek> egitim = Sim(mevcut, t, 4000u), dogrulama = Sim(mevcut, t + 20u, 1000u);
     std::vector<Ornek> gercek;
     for (std::size_t i = 0u; i < sonuclar.size(); ++i) {
         const std::size_t b = sonuclar[i].bolme == 0xFFu ? i % 5u : sonuclar[i].bolme;   // bir sonuc hep ayni kumede kalir

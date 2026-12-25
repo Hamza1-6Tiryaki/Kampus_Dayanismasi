@@ -2,7 +2,7 @@
 
 Öğrencilerin kitap, not, laboratuvar malzemesi, mentörlük, askıda destek ve engelsiz refakat taleplerini uygun destekçilerle buluşturan, veri tabansız ve çevrimdışı çalışan Win32 x86 C++17 uygulaması.
 
-**Akış:** talep → Assembly öncelik puanı → Max-Heap → Boole kapısı → 16 öznitelik → **Uyum Ağı (KDA-S sistolik dizisinde)** → en iyi üç destekçi → seçim → geri bildirim → yeniden eğitim.
+**Akış:** talep → Assembly öncelik puanı → Max-Heap → Boole kapısı → 32 öznitelik (kişi ve kampüs geçmişi dahil) → **Uyum Ağı (KDA-S sistolik dizisinde)** → en iyi üç destekçi → seçim → geri bildirim → yeniden eğitim.
 
 > Uyum Ağı, geliştirici varsayımlarına dayanan **sentetik veriyle** eğitilmiştir. Ölçümler gerçek kampüs başarımı değildir. KDA-S ve KDA-32 yazılım benzetimidir.
 
@@ -41,7 +41,7 @@ Visual Studio'da `KampusDayanisma.sln` dosyasını açıp platformu **Win32** se
 | `src/yapay_zeka` | Aday denetimi, öznitelikler, eğitim, int8, yeniden eğitim |
 | `src/simulator` | Öğrenci davranışı simülatörü |
 | `src/uygulama` | Dayanışma motoru, kontrol birimi, menüler, mimari kıyas |
-| `src/kalicilik` | `.bin` sürüm 1 ve 2 |
+| `src/kalicilik` | `.bin` sürüm 3 yazma, sürüm 1–3 okuma |
 | `src/kda32` | KDA-32 RISC benzetimi (karşılaştırma) |
 | `src/gui` | Direct2D arayüz |
 | `test` | Testler ve ölçüm programları |

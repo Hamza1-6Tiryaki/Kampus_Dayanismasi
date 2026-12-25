@@ -425,11 +425,15 @@ void EkranOneriCiz(D2dCizici& c,
 
         // Kisa gerekce cumlesi
         std::wostringstream gerekce;
-        gerekce << k.mesafe << L" m uzakta, " << k.ortakSaat << L" ortak saat, ";
-        if (k.yeniGonullu) {
-            gerekce << L"yeni gönüllü.";
+        const auto& gc = k.gecmis;                  // Uyum Agi'nin okudugu kisi gecmisi: kabul / oneri
+        const bool gecmisVar = gc.oneri[0] + gc.oneri[1] + gc.oneri[2] > 0u;
+        if (gecmisVar) {
+            gerekce << L"Son önerilerde kabul: yakın " << gc.kabul[0] << L"/" << gc.oneri[0] << L", orta " << gc.kabul[1] << L"/" << gc.oneri[1]
+                    << L", uzak " << gc.kabul[2] << L"/" << gc.oneri[2] << L".";
         } else {
-            gerekce << L"geçmiş kabul oranı %" << k.kabulYuzde << L".";
+            gerekce << k.mesafe << L" m uzakta, " << k.ortakSaat << L" ortak saat, ";
+            if (k.yeniGonullu) gerekce << L"yeni gönüllü.";
+            else gerekce << L"geçmiş kabul oranı %" << k.kabulYuzde << L".";
         }
         const D2D1_RECT_F gerKutu = OneriRect(kr.left + 14.0f, sy + 2.0f, kr.right - 14.0f, kr.bottom - 74.0f);
         c.Kutu(gerKutu, 7.0f, AlfaIle(uyumRenk, 0.08f), AlfaIle(uyumRenk, 0.35f), 0.9f);

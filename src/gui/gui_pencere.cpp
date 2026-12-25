@@ -849,6 +849,30 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
             }
         }
 
+        // Ek durum 3: Gecmisten ogrenme. Ilk siradaki kisi ayni turden talepleri reddeder, ikincisi kabul edip tamamlar.
+        if (durum.sonOneriVar && durum.sonOneri.kartSayisi > 1) {
+            auto& m = durum.sistem.Motor();
+            const std::uint32_t gun = m.bugun(), red = durum.sonOneri.kartlar[0].ogrNo, kabul = durum.sonOneri.kartlar[1].ogrNo;
+            kampus::uygulama::TalepBilgisi b;
+            m.talepGetir(durum.sonOneri.talepNo, b);
+            const kampus::PaketVerisi p = kampus::asm_cekirdek::Coz_ASM(b.paket32);
+            for (std::uint32_t i = 1u; i <= 3u; ++i) {
+                m.gunAyarla(gun + 7u * i);
+                kampus::uygulama::OneriSonucu o;
+                const std::uint32_t t1 = m.talepAc(b.ogrNo, p), t2 = m.talepAc(b.ogrNo, p);
+                if (m.oner(o, t1)) m.reddet(t1, red);
+                if (m.oner(o, t2) && m.sec(t2, kabul)) m.sonuclandir(t2, true);
+            }
+            m.gunAyarla(gun + 28u);
+            OneriEkraniAc(durum, m.talepAc(b.ogrNo, p));
+            CanliOzetYenile(durum);
+            for (int t = 0; t < 2; ++t) {
+                durum.koyuTema = (t == 0);
+                kareCizVeKaydet(EKRAN_ONERI, true, std::wstring(L"05e_oneriler_gecmis_") + temaAdlari[t] + L".png");
+            }
+            m.gunAyarla(gun);
+        }
+
         // Ek durum 2: Aday bulunamayan talep (B5 bolge 5 + saat={0,0,0} + kat=1 -> 0 aday, elenme sayilari dolu)
         durum.sistem.Motor().bolgeAta(5, 5);
         {

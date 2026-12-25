@@ -671,7 +671,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         // YZ-1: KDA-S sistolik dizi ciktisi == MatrisCarp_CPP
         constexpr int YIGIN = 4;
         constexpr int GIRIS = kampus::yz::OZNITELIK_SAYISI;
-        constexpr int CIKIS = kampus::yz::GIZLI_SAYISI;
+        constexpr int CIKIS = KDAS_NORON;
         std::int8_t girdi[YIGIN * GIRIS]{};
         for (int i = 0; i < YIGIN * GIRIS; ++i) {
             girdi[i] = static_cast<std::int8_t>((i * 19 + 7) % 128);

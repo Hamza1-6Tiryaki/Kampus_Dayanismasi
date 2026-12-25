@@ -48,7 +48,7 @@ void EkranModelCiz(D2dCizici& c,
     const kampus::uygulama::ModelBilgisi bilgi = d.sistem.Motor().modelBilgisi();
     const kampus::yz::UyumModeli& model = d.sistem.Motor().model();
 
-    c.Yazi(L"Uyum Ağı Model Yönetimi (16-8-1)",
+    c.Yazi(L"Uyum Ağı Model Yönetimi (32-32-2)",
            ModelRect(sol, ust, sag, ust + 28.0f), c.baslik20, tema.yaziAna);
 
     // Zorunlu uyari bandi: "Sentetik veriyle egitildi"
@@ -122,7 +122,7 @@ void EkranModelCiz(D2dCizici& c,
                6.0f, bRenk, AlfaIle(bRenk, 0.0f), 0.0f);
     }
 
-    c.Yazi(L"Yeniden eğitim yalnızca model gerilemiyorsa kabul edilir; deneylerde etkisi sınırlı kaldı (rapor 4.0.4).",
+    c.Yazi(L"Ağ, kişi ve kampüs geçmişini her öneride okur; yeniden eğitim olmadan da son sonuçlara göre puan değişir (rapor 4.0.4).",
            ModelRect(solKart.left + 16.0f, barY + 42.0f, solKart.right - 16.0f, barY + 74.0f),
            c.mono11, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING,
            DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
@@ -222,35 +222,35 @@ void EkranModelCiz(D2dCizici& c,
         sy += 36.0f;
     };
 
-    ozetSatir(L"Katman Yapısı", L"16 → 8 (ReLU) → 1 (Sigmoid)", tema.mavi);
-    ozetSatir(L"Toplam Parametre", L"145 (136 ağırlık + 9 bias)", tema.yaziAna);
+    ozetSatir(L"Katman Yapısı", L"32 → 32 (ReLU) → 2 (Sigmoid)", tema.mavi);
+    ozetSatir(L"Toplam Parametre", L"1.122 (1.088 ağırlık + 34 bias)", tema.yaziAna);
     ozetSatir(L"Ölçek Çarpanı",
               L"[" + std::to_wstring(model.carpan[0]) + L", " + std::to_wstring(model.carpan[1]) + L"]",
               tema.turkuaz);
     ozetSatir(L"Bit Kaydırma",
               L"[" + std::to_wstring(model.kaydirma[0]) + L", " + std::to_wstring(model.kaydirma[1]) + L"]",
               tema.turkuaz);
-    ozetSatir(L"Çıkış Biası (q2)", std::to_wstring(model.q2), tema.amber);
+    ozetSatir(L"Çıkış Biası (q2)", L"[" + std::to_wstring(model.q2[0]) + L", " + std::to_wstring(model.q2[1]) + L"]", tema.amber);
 
     // Gizli katman w2 agirliklari ve q1 biaslari
-    c.Yazi(L"Çıkış Katmanı int8 Ağırlıkları (w2[0..7]):",
-           ModelRect(sagKart.left + 16.0f, sy + 6.0f, sagKart.right - 16.0f, sy + 26.0f),
+    c.Yazi(L"Çıkış int8 ağırlıkları, 32 nöron (üst: kabul, alt: tamamlama):",
+           ModelRect(sagKart.left + 16.0f, sy + 2.0f, sagKart.right - 16.0f, sy + 22.0f),
            c.govde12Kalin, tema.yaziIkincil);
-    sy += 30.0f;
+    sy += 26.0f;
 
-    const float wGap = 5.0f;
-    const float wW = (sagW - 32.0f - 3.0f * wGap) / 4.0f;
+    const float wGap = 4.0f;
+    const float wW = (sagW - 32.0f - 7.0f * wGap) / 8.0f;
+    const float wH = (std::min)(38.0f, (sagKart.bottom - 48.0f - sy) / 4.0f - wGap);
     for (int i = 0; i < kampus::yz::GIZLI_SAYISI; ++i) {
-        const int col = i % 4;
-        const int row = i / 4;
-        const float wx = sagKart.left + 16.0f + static_cast<float>(col) * (wW + wGap);
-        const float wy = sy + static_cast<float>(row) * 44.0f;
-        const int val = static_cast<int>(model.w2[i]);
-        const D2D1_COLOR_F rnk = (val >= 0) ? tema.yesil : tema.kirmizi;
-        c.Kutu(ModelRect(wx, wy, wx + wW, wy + 38.0f), 5.0f, tema.yuzey2, AlfaIle(rnk, 0.45f), 0.9f);
-        c.Yazi(L"h" + std::to_wstring(i) + L": " + std::to_wstring(val),
-               ModelRect(wx + 4.0f, wy, wx + wW - 4.0f, wy + 38.0f),
-               c.mono11, rnk, DWRITE_TEXT_ALIGNMENT_CENTER);
+        const float wx = sagKart.left + 16.0f + static_cast<float>(i % 8) * (wW + wGap);
+        const float wy = sy + static_cast<float>(i / 8) * (wH + wGap);
+        c.Kutu(ModelRect(wx, wy, wx + wW, wy + wH), 4.0f, tema.yuzey2, tema.kenarlik, 0.8f);
+        for (int k = 0; k < kampus::yz::CIKTI_SAYISI; ++k) {
+            const int val = static_cast<int>(model.w2[i][k]);
+            const float ky = wy + static_cast<float>(k) * wH * 0.5f;
+            c.Yazi(std::to_wstring(val), ModelRect(wx, ky, wx + wW, ky + wH * 0.5f),
+                   c.mono11, val >= 0 ? tema.yesil : tema.kirmizi, DWRITE_TEXT_ALIGNMENT_CENTER);
+        }
     }
 
     c.Yazi(L"Güvenlik: Aday model yalnızca ayrılmış veride daha iyiyse etkinleştirilir.",

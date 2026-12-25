@@ -23,9 +23,9 @@ def is_sira():
     return svg(642,106,s+kt(436,66,92,34,["KDA-S dizisi"],1,10.5)+ok((482,66),(482,43)))
 def mimari():
     s=yz(90,16,"x86 (C++ ve Assembly)",11.5,1,"start")+yz(500,16,"KDA-S",11.5,1)
-    L=[["Paketleme, Hash ve L1","32 bitlik talep ve profil"],["OncelikPuani_ASM → Max-Heap","en acil talep tepede"],["Boole kapısı: F = B·(A + C·D')","uygun olmayan aday elenir"],["Dijkstra ve öznitelik çıkarma","16 girdi, 0–127"]]
+    L=[["Paketleme, Hash ve L1","32 bitlik talep ve profil"],["OncelikPuani_ASM → Max-Heap","en acil talep tepede"],["Boole kapısı: F = B·(A + C·D')","uygun olmayan aday elenir"],["Dijkstra ve öznitelik çıkarma","32 girdi, int8"]]
     for i,l in enumerate(L): s+=kt(90,26+i*58,240,42,l)+(ok((210,68+i*58),(210,83+i*58)) if i<3 else "")
-    s+=kt(410,200,180,42,["Uyum Ağı 16-8-1","8×8 sistolik dizi"],1)+ok((330,221),(409,221))+ok((500,242),(500,274),(331,274))
+    s+=kt(410,200,180,42,["Uyum Ağı 32-32-2","8×8 sistolik dizi"],1)+ok((330,221),(409,221))+ok((500,242),(500,274),(331,274))
     s+=kt(90,258,240,42,["En iyi üç öneri ve rota","son karar öğrencide"])+ok((210,300),(210,315))
     s+=kt(90,316,240,42,["Geri bildirim","kabul, ret, tamamlanma"])+ok((330,337),(620,337),(620,221),(591,221),kes=1)+yz(475,331,"yeniden eğitim (x86) ve yeni ağırlıklar",10)
     return svg(660,364,s)
@@ -101,16 +101,18 @@ def graf():
     s+=f'<line x1="450" y1="80" x2="490" y2="80" stroke="#333" stroke-width="2.4"/>'+yz(498,84,"Engelsiz yol",11,0,"start")+ln(450,106,490,106,1)+yz(498,110,"Merdivenli yol",11,0,"start")+yz(450,140,"Kaynak B0, hedef B3",11,0,"start")
     return svg(620,222,s)
 def ag():
-    s=yz(110,14,"16 girdi",11,1)+yz(330,14,"8 gizli nöron (ReLU)",11,1)+yz(530,14,"Çıkış",11,1); G=["Mesafe","Ortak saat","Sınav (D)","Kabul oranı","⋮","Aktif görev"]
+    s=yz(110,14,"32 girdi",11,1)+yz(330,14,"32 gizli nöron (ReLU)",11,1)+yz(530,14,"Çıkış",11,1); G=["Mesafe","Ortak saat","Sınav (D)","Kabul oranı","⋮","Kişi geçmişi"]
     I=[36+i*34 for i in range(6)]; H=[30+i*25 for i in range(8)]
     for a in I:
         if a!=I[4]:
-            for b in H: s+=ln(119,a,322,b,0,"#c4c4c4")
-    for b in H: s+=ln(338,b,517,118,0,"#a5a5a5")
+            for b in [h for h in H if h!=H[6]]: s+=ln(119,a,322,b,0,"#c4c4c4")
+    for b in H:
+        if b!=H[6]: s+=ln(338,b,519,84,0,"#a5a5a5")+ln(338,b,519,152,0,"#a5a5a5")
     for g,a in zip(G,I): s+=(yz(110,a+5,"⋮",15) if g=="⋮" else f'<circle cx="110" cy="{a}" r="8" fill="#fff" stroke="#333"/>'+yz(94,a+4,g,10.5,0,"end"))
-    for b in H: s+=f'<circle cx="330" cy="{b}" r="8" fill="#d9d9d9" stroke="#333"/>'
-    s+='<circle cx="530" cy="118" r="13" fill="#444" stroke="#333"/>'+yz(550,115,"Başarı olasılığı",10.5,0,"start")+yz(550,129,"(sigmoid)",10,0,"start")
-    return svg(640,250,s+yz(220,240,"128 ağırlık + 8 bias",10.5)+yz(430,240,"8 ağırlık + 1 bias",10.5))
+    for b in H: s+=yz(330,b+5,"⋮",15) if b==H[6] else f'<circle cx="330" cy="{b}" r="8" fill="#d9d9d9" stroke="#333"/>'
+    for y,q in ((84,"P(kabul)"),(152,"P(tamam | kabul)")): s+=f'<circle cx="530" cy="{y}" r="12" fill="#444" stroke="#333"/>'+yz(548,y+4,q,10.5,0,"start")
+    s+=yz(548,122,"uyum = çarpım",10.5,1,"start")
+    return svg(650,250,s+yz(220,240,"1.024 ağırlık + 32 bias",10.5)+yz(430,240,"64 ağırlık + 2 bias",10.5))
 def pencere(w,h,t,s): return dk(2,2,w-4,h-4)+dk(2,2,w-4,24,"#e6e6e6")+yz(12,18,t,11,1,"start")+s
 def dg(x,y,w,t,g=0): return dk(x,y,w,20,"#444" if g else "#fff",q=3)+yz(x+w/2,y+14,t,10.5,0,"middle","#fff" if g else "#111")
 def ekran1():

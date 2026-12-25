@@ -1,0 +1,78 @@
+== temel
+  su anki ag                   ilk  63.9 ( +0.0 +-0.0)  karsilanan  80.7
+  1 ayni ag, iyi egitim        ilk  68.8 ( +4.9 +-0.5)  karsilanan  82.2
+  2 +iki cikis                 ilk  69.0 ( +5.1 +-0.7)  karsilanan  82.3
+  3 +ek girdi, 16 noron        ilk  69.5 ( +5.6 +-0.5)  karsilanan  82.2
+  4 +gecmis+cesitli kampus     ilk  69.4 ( +5.5 +-0.8)  karsilanan  82.3
+  5 +32 noron                  ilk  70.1 ( +6.2 +-0.6)  karsilanan  82.6
+  5 int8                       ilk  70.0 ( +6.1 +-0.7)  karsilanan  82.4
+  6 +mesafe sorusu             ilk  69.5 ( +5.7 +-0.9)  karsilanan  82.3
+  6 int8                       ilk  69.6 ( +5.7 +-0.9)  karsilanan  82.5
+  SINIR gecmis                 ilk  70.1 ( +6.2 +-0.6)  karsilanan  82.5
+  SINIR gecmis+soru            ilk  69.8 ( +5.9 +-0.6)  karsilanan  82.5
+  kusursuz bilgi               ilk  75.5 (+11.6 +-0.8)  karsilanan  83.4
+== tolerans yari
+  su anki ag                   ilk  58.4 ( +0.0 +-0.0)  karsilanan  77.7
+  1 ayni ag, iyi egitim        ilk  64.9 ( +6.5 +-0.8)  karsilanan  80.8
+  2 +iki cikis                 ilk  65.0 ( +6.5 +-1.2)  karsilanan  80.5
+  3 +ek girdi, 16 noron        ilk  65.4 ( +7.0 +-1.2)  karsilanan  80.9
+  4 +gecmis+cesitli kampus     ilk  67.0 ( +8.6 +-1.1)  karsilanan  81.7
+  5 +32 noron                  ilk  68.1 ( +9.6 +-1.0)  karsilanan  81.8
+  5 int8                       ilk  67.8 ( +9.4 +-1.1)  karsilanan  81.8
+  6 +mesafe sorusu             ilk  67.6 ( +9.2 +-0.9)  karsilanan  81.6
+  6 int8                       ilk  67.5 ( +9.1 +-0.8)  karsilanan  81.8
+  SINIR gecmis                 ilk  68.2 ( +9.8 +-1.1)  karsilanan  81.9
+  SINIR gecmis+soru            ilk  68.8 (+10.4 +-1.0)  karsilanan  82.1
+  kusursuz bilgi               ilk  73.6 (+15.2 +-1.2)  karsilanan  82.9
+== kisilik 2 kat
+  su anki ag                   ilk  69.6 ( +0.0 +-0.0)  karsilanan  81.6
+  1 ayni ag, iyi egitim        ilk  74.4 ( +4.9 +-0.5)  karsilanan  82.6
+  2 +iki cikis                 ilk  75.0 ( +5.4 +-0.6)  karsilanan  82.7
+  3 +ek girdi, 16 noron        ilk  75.2 ( +5.7 +-0.7)  karsilanan  82.7
+  4 +gecmis+cesitli kampus     ilk  75.6 ( +6.1 +-0.9)  karsilanan  82.8
+  5 +32 noron                  ilk  76.8 ( +7.3 +-0.7)  karsilanan  83.0
+  5 int8                       ilk  76.7 ( +7.1 +-0.7)  karsilanan  83.1
+  6 +mesafe sorusu             ilk  76.8 ( +7.2 +-1.0)  karsilanan  82.9
+  6 int8                       ilk  76.5 ( +6.9 +-0.7)  karsilanan  83.0
+  SINIR gecmis                 ilk  76.0 ( +6.4 +-0.8)  karsilanan  82.8
+  SINIR gecmis+soru            ilk  76.3 ( +6.7 +-0.9)  karsilanan  82.9
+  kusursuz bilgi               ilk  82.2 (+12.7 +-0.8)  karsilanan  83.9
+== bos saat az
+  su anki ag                   ilk  55.6 ( +0.0 +-0.0)  karsilanan  77.0
+  1 ayni ag, iyi egitim        ilk  62.0 ( +6.4 +-0.6)  karsilanan  79.9
+  2 +iki cikis                 ilk  62.1 ( +6.5 +-0.7)  karsilanan  79.8
+  3 +ek girdi, 16 noron        ilk  62.3 ( +6.8 +-0.6)  karsilanan  80.1
+  4 +gecmis+cesitli kampus     ilk  59.7 ( +4.1 +-0.6)  karsilanan  78.9
+  5 +32 noron                  ilk  62.4 ( +6.8 +-0.6)  karsilanan  80.3
+  5 int8                       ilk  62.3 ( +6.8 +-0.7)  karsilanan  80.2
+  6 +mesafe sorusu             ilk  62.3 ( +6.7 +-0.4)  karsilanan  80.2
+  6 int8                       ilk  62.0 ( +6.4 +-0.5)  karsilanan  79.8
+  SINIR gecmis                 ilk  62.8 ( +7.2 +-0.5)  karsilanan  80.2
+  SINIR gecmis+soru            ilk  63.3 ( +7.7 +-0.6)  karsilanan  80.4
+  kusursuz bilgi               ilk  68.0 (+12.5 +-0.6)  karsilanan  81.8
+== egitimde olmayan
+  su anki ag                   ilk  42.7 ( +0.0 +-0.0)  karsilanan  69.2
+  1 ayni ag, iyi egitim        ilk  47.7 ( +5.0 +-0.7)  karsilanan  73.5
+  2 +iki cikis                 ilk  47.3 ( +4.7 +-0.9)  karsilanan  73.0
+  3 +ek girdi, 16 noron        ilk  47.6 ( +5.0 +-0.7)  karsilanan  73.5
+  4 +gecmis+cesitli kampus     ilk  49.7 ( +7.1 +-1.1)  karsilanan  75.0
+  5 +32 noron                  ilk  50.2 ( +7.6 +-0.9)  karsilanan  75.6
+  5 int8                       ilk  50.2 ( +7.5 +-1.0)  karsilanan  75.4
+  6 +mesafe sorusu             ilk  50.5 ( +7.8 +-0.8)  karsilanan  76.1
+  6 int8                       ilk  50.5 ( +7.9 +-1.0)  karsilanan  76.1
+  SINIR gecmis                 ilk  51.0 ( +8.4 +-1.1)  karsilanan  76.0
+  SINIR gecmis+soru            ilk  51.5 ( +8.8 +-0.9)  karsilanan  76.3
+  kusursuz bilgi               ilk  55.2 (+12.5 +-1.0)  karsilanan  77.9
+== ORTALAMA
+  su anki ag                   ilk  58.0  karsilanan  77.3
+  1 ayni ag, iyi egitim        ilk  63.6  karsilanan  79.8
+  2 +iki cikis                 ilk  63.7  karsilanan  79.7
+  3 +ek girdi, 16 noron        ilk  64.0  karsilanan  79.9
+  4 +gecmis+cesitli kampus     ilk  64.3  karsilanan  80.1
+  5 +32 noron                  ilk  65.5  karsilanan  80.6
+  5 int8                       ilk  65.4  karsilanan  80.6
+  6 +mesafe sorusu             ilk  65.3  karsilanan  80.6
+  6 int8                       ilk  65.2  karsilanan  80.6
+  SINIR gecmis                 ilk  65.6  karsilanan  80.7
+  SINIR gecmis+soru            ilk  65.9  karsilanan  80.8
+  kusursuz bilgi               ilk  70.9  karsilanan  82.0

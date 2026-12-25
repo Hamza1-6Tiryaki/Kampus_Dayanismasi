@@ -15,6 +15,36 @@ std::int8_t Oran127(std::uint32_t basari, std::uint32_t deneme) {
 }
 int KategoriZorlugu(std::uint32_t oneri, std::uint32_t tamam) { return 127 - Oran127(tamam, oneri); }
 
+int MesafeBandi(std::int8_t x) { return x < 22 ? 0 : (x < 48 ? 1 : 2); }
+void GecmiseYaz(Gecmis& g, std::int8_t x, bool kabul) {
+    const int b = MesafeBandi(x);
+    ++g.oneri[b];
+    if (kabul) ++g.kabul[b];
+}
+
+namespace {
+std::int8_t Oran8(std::int64_t pay, std::int64_t payda) {      // pay / payda, -127..127'ye yuvarlanir
+    const std::int64_t p = pay * 254 + (pay < 0 ? -payda : payda);
+    const std::int64_t v = p / (2 * payda);
+    return static_cast<std::int8_t>(v < -127 ? -127 : (v > 127 ? 127 : v));
+}
+// Kisinin beklenenden fazla (+) veya az (-) basarisi: (k - n * K / N) / (n + 3). Az veride 0'a yakin kalir.
+std::int8_t Artik8(std::uint32_t k, std::uint32_t n, std::int64_t K, std::int64_t N) {
+    return Oran8(static_cast<std::int64_t>(k) * N - K * static_cast<std::int64_t>(n), N * (static_cast<std::int64_t>(n) + 3));
+}
+void GecmisOznitelikleri(std::int8_t* oz, const Gecmis& kisi, const Gecmis& kampus) {
+    for (int b = 0; b < 3; ++b) {
+        const std::int64_t K = kampus.kabul[b] + 1ll, N = kampus.oneri[b] + 2ll;
+        oz[OZ_KISI_KABUL + b] = Artik8(kisi.kabul[b], kisi.oneri[b], K, N);
+        oz[OZ_KISI_SAYI + b] = Oran8(kisi.oneri[b], kisi.oneri[b] + 3ll);
+        oz[OZ_KAMPUS_KABUL + b] = Oran8(K * (kampus.oneri[b] < 50u ? kampus.oneri[b] : 50u), N * 50);
+    }
+    const std::int64_t K = kampus.tamam + 3ll, N = kampus.sonuc + 4ll;
+    oz[OZ_KISI_TAMAM] = Artik8(kisi.tamam, kisi.sonuc, K, N);
+    oz[OZ_KAMPUS_TAMAM] = Oran8(K, N);
+}
+} // namespace
+
 int SonYediGunKabul(const DestekciKaydi& d, std::uint32_t gun) {
     int n = 0;
     for (std::uint16_t k : d.kabulGun)
@@ -23,7 +53,7 @@ int SonYediGunKabul(const DestekciKaydi& d, std::uint32_t gun) {
 }
 
 Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const PaketVerisi& dp, int dBolge,
-                       int mesafe, std::uint32_t gun, Aday& a) {
+                       int mesafe, std::uint32_t gun, Aday& a, const Gecmis* kisi) {
     if (mesafe < 0) return Elenme::YOL_YOK;
     if (d.aktifGorev >= AKTIF_GOREV_SINIRI) return Elenme::GOREV_SINIRI;
     a = Aday{};
@@ -60,7 +90,15 @@ Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const Pake
     // Suren gorevler henuz basarisiz sayilmaz: payda yalnizca sonuclanan kabullerdir.
     const std::uint32_t acikIs = d.kabul - d.tamam < d.aktifGorev ? d.kabul - d.tamam : d.aktifGorev;
     a.oz[OZ_TAMAM_ORANI] = Oran127(d.tamam, d.kabul - acikIs);
-    a.oz[OZ_DENEYIM] = Olcek127(d.deneyim[t.paket.kategori & 0x0Fu], 15);
+    const int deneyim = d.deneyim[t.paket.kategori & 0x0Fu];
+    a.oz[OZ_DENEYIM] = Olcek127(deneyim, 15);
+    a.oz[OZ_YETERLI_SAAT] = Olcek127(a.ortakSaat, 6);
+    a.oz[OZ_USTALIK] = Olcek127(deneyim, 3);
+    a.oz[OZ_KAT_LAB] = bit(t.paket.kategori == 1u);
+    a.oz[OZ_KAT_MENTOR] = bit(t.paket.kategori == 3u);
+    a.oz[OZ_YAKIN_MESAFE] = Olcek127(mesafe, 1000);
+    static const Gecmis bos;
+    GecmisOznitelikleri(a.oz, kisi != nullptr ? *kisi : bos, t.kampus != nullptr ? *t.kampus : bos);
     return Elenme::UYGUN;
 }
 

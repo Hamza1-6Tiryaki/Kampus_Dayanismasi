@@ -73,16 +73,18 @@ struct AktifTalepKart {
     std::uint32_t bayrak     = 0u;
 };
 
+constexpr int KDAS_NORON = kampus::kda_s::BOYUT;   // bir iste hesaplanan noron sayisi
+
 struct KdasDurum {
     kampus::kda_s::SistolikDizi dizi;
     int yigin = 4;
     bool oneridenGeldi = false;
     std::uint32_t etiketOgrNo[4] = {};
     std::int8_t girdi[4 * kampus::yz::OZNITELIK_SAYISI] = {};
-    std::int8_t agirlik[kampus::yz::OZNITELIK_SAYISI * kampus::yz::GIZLI_SAYISI] = {};
-    std::int32_t bias[kampus::yz::GIZLI_SAYISI] = {};
-    std::int32_t ciktiKdas[4 * kampus::yz::GIZLI_SAYISI] = {};
-    std::int32_t ciktiCpp[4 * kampus::yz::GIZLI_SAYISI] = {};
+    std::int8_t agirlik[kampus::yz::OZNITELIK_SAYISI * KDAS_NORON] = {};
+    std::int32_t bias[KDAS_NORON] = {};
+    std::int32_t ciktiKdas[4 * KDAS_NORON] = {};
+    std::int32_t ciktiCpp[4 * KDAS_NORON] = {};
     std::uint32_t isTanimlayici = 0u;
     int seciliSatir = 0;
     int seciliSutun = 0;

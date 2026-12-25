@@ -1,6 +1,7 @@
 // Talepten geri bildirime uctan uca davranis: T-03 (genisletilmis), T-17, T-18, T-22, YZ-1 (cikarim), YZ-4, YZ-7, YZ-8, YZ-9
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -8,6 +9,7 @@
 #include "../src/asm_cekirdek/mux_sayac_asm.h"
 #include "../src/asm_cekirdek/oncelik_asm.h"
 #include "../src/asm_cekirdek/paket_asm.h"
+#include "../src/simulator/davranis.h"
 #include "../src/uygulama/kontrol_birimi.h"
 #include "../src/uygulama/mimari_kiyas.h"
 #include "../src/yapay_zeka/adaylar.h"
@@ -72,7 +74,7 @@ static void Eslesme() {
     K(!m.oner(r, t) && r.elenen.uygunluk == 1, "sinavi olan farkli bolgedeki destekci elenir");
     m.gunAyarla(702u);
     K(m.oner(r, t) && r.kartSayisi == 1 && r.kartlar[0].ogrNo == 4u && r.kartlar[0].mesafe == 90 && r.kartlar[0].ortakSaat == 8 && r.kartlar[0].yeniGonullu, "ertesi gun ayni destekci onerilir; mesafe Dijkstra");
-    K(r.olcum.cevrim == 62u, "tek adayda KDA-S 62 cevrim");
+    K(r.olcum.cevrim == 436u && r.olcum.karo == 20u, "tek adayda KDA-S 436 cevrim, 5 iste 20 karo");
     K(!m.sec(t, 2u), "onerilmeyen kisi secilemez");
     K(m.sec(t, 4u) && !m.sec(t, 4u) && !m.oner(r, t), "eslesen talep yeniden eslesmez");
     yz::DestekciKaydi k; std::uint32_t pk;
@@ -180,8 +182,8 @@ static void Model() {
     yz::Rng r(9u); kda_s::SistolikDizi d; int fark = 0;
     for (int i = 0; i < 300; ++i) {
         const int n = 1 + r.tam(255);
-        std::vector<std::int8_t> oz(static_cast<std::size_t>(n * 16));
-        for (auto& x : oz) x = static_cast<std::int8_t>(r.tam(128));
+        std::vector<std::int8_t> oz(static_cast<std::size_t>(n * yz::OZNITELIK_SAYISI));
+        for (auto& x : oz) x = static_cast<std::int8_t>(r.tam(255) - 127);
         std::vector<std::int32_t> z1(static_cast<std::size_t>(n)), z2(static_cast<std::size_t>(n)); std::vector<std::uint8_t> p1(static_cast<std::size_t>(n)), p2(static_cast<std::size_t>(n));
         yz::AgPuanla(b, oz.data(), n, z1.data(), p1.data(), d); yz::AgPuanla_ASM(b, oz.data(), n, z2.data(), p2.data());
         fark += z1 != z2 || p1 != p2;
@@ -189,7 +191,7 @@ static void Model() {
     K(fark == 0, "YZ-1 KDA-S cikarimi x86 Assembly noronuyla ayni (300 yigin)");
     // YZ-7: bilerek bozulan aday reddedilir
     std::vector<yz::Ornek> v;
-    for (int i = 0; i < 2000; ++i) { yz::Ornek o; for (auto& x : o.oz) x = static_cast<std::int8_t>(r.tam(128)); o.etiket = r.birim() < 1.0 / (1.0 + std::exp(-yz::AgIleri(b, o.oz))) ? 1u : 0u; v.push_back(o); }
+    for (std::uint32_t i = 0; i < 2u; ++i) { simulator::SimAyar a; a.tohum = 500u + i; a.secim = simulator::Secim::RASTGELE; a.ornekler = &v; simulator::Calistir(a); }
     yz::UyumModeli bozuk; yz::AgBaslat(bozuk, 5u); yz::Int8Donustur(bozuk, v);
     double e = 0, y = 0;
     K(!yz::ModelKabul(b, bozuk, v, e, y) && y > e, "YZ-7 bozuk aday model reddedilir");
@@ -218,6 +220,73 @@ static void Model() {
     kalicilik::Anlik2 g; m.anlikAl(g); g.modeller.clear(); yz::UyumModeli yeni = onceki; yeni.surum = 9u; yeni.w1[0][0] = static_cast<std::int8_t>(onceki.w1[0][0] ^ 1);
     g.modeller.push_back(yeni); g.modeller.push_back(onceki); std::string uy;
     K(m.anlikYukle(g, uy) && m.model().surum == 9u && m.modelBilgisi().oncekiSurum == 1u && m.modelGeri() && m.model().surum == 1u && m.model().w1[0][0] == onceki.w1[0][0] && !m.modelGeri(), "FG-12 onceki surume donulur");
+}
+
+// Yeniden egitim olmadan ogrenme: iki destekcinin toplam kabul ve tamamlama orani ayni, mesafe tercihleri terstir.
+static void GecmistenOgrenme() {
+    DayanismaMotoru m;
+    veri::KampusGrafi g; g.kenarEkle(0, 1, 900, true); g.kenarEkle(0, 2, 100, true); m.grafAta(g);
+    std::uint32_t gun = 700u; m.gunAyarla(gun);
+    m.destekciKaydet(D(1u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+    for (std::uint32_t i = 2; i <= 3; ++i) m.destekciKaydet(D(i, 1), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+    const yz::UyumModeli once = m.model();
+    const auto puan = [&](int bina, int (&p)[2], yz::Gecmis* gc = nullptr) {
+        const std::uint32_t t = m.talepAc(1u, P(0, 8, bina)); OneriSonucu o; std::string s;
+        const bool ok = m.oner(o, t) && o.kartSayisi == 2;
+        for (int i = 0; i < o.kartSayisi; ++i) { p[o.kartlar[i].ogrNo - 2u] = o.kartlar[i].puan; if (gc != nullptr) gc[o.kartlar[i].ogrNo - 2u] = o.kartlar[i].gecmis; }
+        return m.geriAl(s) && ok;
+    };
+    int uzak0[2] = {}, yakin0[2] = {}, uzak1[2] = {}, yakin1[2] = {};
+    K(puan(1, uzak0) && puan(2, yakin0) && uzak0[0] == uzak0[1] && yakin0[0] == yakin0[1], "gecmisi olmayan iki es destekci ayni puani alir");
+    for (int tur = 0; tur < 4; ++tur) for (int bina = 1; bina <= 2; ++bina) {
+        gun += 7u; m.gunAyarla(gun);
+        for (std::uint32_t k = 2; k <= 3; ++k) {   // 2: uzagi reddeder, 3: yakini reddeder
+            const std::uint32_t t = m.talepAc(1u, P(0, 8, bina)); OneriSonucu o; m.oner(o, t);
+            if ((k == 2u) == (bina == 1)) m.reddet(t, k); else { m.sec(t, k); m.sonuclandir(t, true); }
+        }
+    }
+    gun += 7u; m.gunAyarla(gun);
+    yz::Gecmis gc[2], gc2[2];
+    K(puan(1, uzak1, gc) && puan(2, yakin1), "gecmisten sonra puanlanir");
+    std::printf("  gecmisten ogrenme: uzak talep %d/%d -> %d/%d, yakin talep %d/%d -> %d/%d (uzagi reddeden / yakini reddeden)\n", uzak0[0], uzak0[1], uzak1[0], uzak1[1], yakin0[0], yakin0[1], yakin1[0], yakin1[1]);
+    K(gc[0].oneri[0] == 4u && gc[0].kabul[0] == 4u && gc[0].oneri[2] == 4u && gc[0].kabul[2] == 0u && gc[0].sonuc == 4u && gc[1].kabul[0] == 0u && gc[1].kabul[2] == 4u, "gecmis mesafe bandina gore tutulur");
+    K(uzak1[0] + 10 < uzak1[1] && yakin1[0] > yakin1[1], "ayni oranli iki kisi uzak ve yakin taleplerde farkli puanlanir");
+    K(m.model().surum == once.surum && m.model().w1[0][0] == once.w1[0][0], "agirliklar degismeden ogrenilir");
+    {   // Yalnizca ret: uzak talebi her reddediste uzak puani duser
+        DayanismaMotoru y; y.grafAta(g); y.gunAyarla(700u); y.destekciKaydet(D(1u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 0))); y.destekciKaydet(D(2u, 1), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+        int son = 256; bool duser = true; OneriSonucu o;
+        for (int i = 0; i < 5; ++i) { const std::uint32_t t = y.talepAc(1u, P(0, 8, 1)); duser = duser && y.oner(o, t) && o.kartlar[0].puan < son; son = o.kartlar[0].puan; std::printf("  %d ret sonrasi uzak puan %d\n", i, son); y.reddet(t, 2u); }
+        K(duser, "her ret sonrasinda uzak talebin puani duser");
+    }
+    // Ret geri alininca ve dosyadan yuklenince gecmis aynidir
+    std::string s; const std::uint32_t t = m.talepAc(1u, P(0, 8, 1)); OneriSonucu o; m.oner(o, t); m.reddet(t, 3u); m.geriAl(s); m.geriAl(s);
+    int p[2] = {};
+    K(puan(1, p, gc2) && p[0] == uzak1[0] && p[1] == uzak1[1] && gc2[1].oneri[2] == gc[1].oneri[2], "geri alinan ret gecmisten de silinir");
+    kalicilik::Anlik2 a; m.anlikAl(a); DayanismaMotoru m2; m2.grafAta(g); m2.gunAyarla(gun);
+    K(m2.anlikYukle(a, s), "gecmis dosyadan kurulur");
+    const std::uint32_t t2 = m2.talepAc(1u, P(0, 8, 1)); K(m2.oner(o, t2), "yuklenen motor onerir");
+    for (int i = 0; i < o.kartSayisi; ++i) K(o.kartlar[i].puan == uzak1[o.kartlar[i].ogrNo - 2u], "yuklenen gecmis ayni puani verir");
+    m.destekciKaydet([&] { yz::DestekciKaydi k; std::uint32_t pk = 0u; m.destekciGetir(2u, k, pk); return k; }(), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+    K(puan(1, p) && p[0] == uzak1[0], "profil guncellemesi gecmisi silmez");
+}
+
+// Surum 2 dosyasi (onceki programin urettigi): kayitlar ve gecmis korunur, model yenisiyle degisir, eski sonuclar egitime girmez.
+static void Surum2() {
+    const std::string yol = (std::filesystem::u8path(__FILE__).parent_path() / "veri" / "surum2_ornek.bin").string();
+    kalicilik::Anlik2 a; std::string u; DayanismaMotoru m; Kur(m);
+    K(kalicilik::yukle2(a, yol).basarili() && m.anlikYukle(a, u) && u.find("ağ yapısına") != std::string::npos, "surum 2 dosyasi uyariyla yuklenir");
+    K(m.destekciSayisi() == 6 && m.model().surum == yz::BaslangicModeli().surum && m.modelBilgisi().etiketliSonuc == 0, "surum 2: kayitlar var, eksik sonuclar egitimde kullanilmaz");
+    OneriSonucu o; int bakilan = 0; bool dogru = true;
+    m.gunAyarla(720u);                              // haftalik sinir penceresi kapansin
+    const std::uint32_t t = m.talepAc(101u, P(0, 8, 0));
+    m.oner(o, t);
+    for (int i = 0; i < o.kartSayisi; ++i) {
+        std::uint32_t on = 0, ka = 0, so = 0;
+        for (const auto& g : a.geriBildirimler) if (g.ogrNo == o.kartlar[i].ogrNo) { ++on; ka += g.sonuc != yz::Sonuc::RET; so += g.sonuc == yz::Sonuc::YARIDA || g.sonuc == yz::Sonuc::TAMAMLANDI; }
+        const yz::Gecmis& c = o.kartlar[i].gecmis; ++bakilan;
+        dogru = dogru && c.oneri[0] + c.oneri[1] + c.oneri[2] == on && c.kabul[0] + c.kabul[1] + c.kabul[2] == ka && c.sonuc == so;
+    }
+    K(bakilan == 3 && dogru, "surum 2: kisi gecmisi eski kayitlardan kurulur");
 }
 
 // Antigravity incelemesinde bulunan hatalar (gorevler/inceleme_raporu.md); her biri duzeltmeden once basarisizdi.
@@ -338,7 +407,7 @@ static void KontrolVeDosya() {
 }
 
 int main() {
-    Graf(); Eslesme(); Oncelik(); HaftalikSinir(); GeriAlma(); Model(); Inceleme(); KontrolVeDosya();
+    Graf(); Eslesme(); Oncelik(); HaftalikSinir(); GeriAlma(); Model(); GecmistenOgrenme(); Surum2(); Inceleme(); KontrolVeDosya();
     std::printf("test_motor -> Gecen: %d, Kalan: %d\n", gecen, kalan);
     return kalan == 0 ? 0 : 1;
 }

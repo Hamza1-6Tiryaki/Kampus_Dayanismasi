@@ -17,12 +17,12 @@ enum EkranKdasHit : int {
     HIT_KDAS_PE_BASE  = HIT_KDAS_BASE + 20 // +0..+63 -> satir*8 + sutun
 };
 
-// Son OneriSonucu yoksa kullanilacak 4 sabit ornek girdi satiri (16 oznitelik, 0..127)
+// Son OneriSonucu yoksa kullanilacak 4 sabit ornek girdi satiri (32 oznitelik)
 constexpr std::int8_t ORNEK_GIRDILER[4][kampus::yz::OZNITELIK_SAYISI] = {
-    { 96, 18, 64,   0, 11, 127, 127,   0, 25, 32, 127,   0, 25,  95, 102, 34 },
-    { 96, 18, 64,   0,  0, 127, 127, 127,  6,  0,   0,   0,  0,  48,  64,  0 },
-    { 96, 18, 64,   0, 57,   0, 127,   0, 38, 16, 127, 127,  0, 109, 107, 51 },
-    { 96, 18, 64, 127, 17, 127, 127,   0, 32, 16,   0,   0,  0,  64,  64,  0 }
+    { 96, 18, 64,   0, 11, 127, 127,   0, 25, 32, 127,   0, 25,  95, 102, 34, 127, 127,   0,   0,  21,  30, -12,   0,  85,  42,   0,  88,  70,  41,  14, 104 },
+    { 96, 18, 64,   0,  0, 127, 127, 127,  6,  0,   0,   0,  0,  48,  64,  0, 127,   0, 127,   0,   0,   0,   0,   0,   0,   0,   0,  88,  70,  41,   0, 104 },
+    { 96, 18, 64,   0, 57,   0, 127,   0, 38, 16, 127, 127,  0, 109, 107, 51, 127, 127,   0, 127, 113,   0,  25,  40,  30,  64,  76,  88,  70,  41,  20, 104 },
+    { 96, 18, 64, 127, 17, 127, 127,   0, 32, 16,   0,   0,  0,  64,  64,  0, 127,   0,   0,   0,  34, -30,   0,   0,  42,   0,   0,  88,  70,  41, -18, 104 }
 };
 
 D2D1_RECT_F KdasRect(float l, float t, float r, float b) {
@@ -51,8 +51,8 @@ D2D1_COLOR_F DurumRengi(kampus::kda_s::Durum durum, const TemaPaleti& tema) {
 
 void KdasBasaDon(GuiDurum& d) {
     auto& k = d.kdas;
-    constexpr int GIRIS = kampus::yz::OZNITELIK_SAYISI; // 16
-    constexpr int CIKIS = kampus::yz::GIZLI_SAYISI;     // 8
+    constexpr int GIRIS = kampus::yz::OZNITELIK_SAYISI;
+    constexpr int CIKIS = KDAS_NORON;                   // gizli katmanin ilk isi: noron 0-7
 
     for (int i = 0; i < 4 * GIRIS; ++i) k.girdi[i] = 0;
     for (int i = 0; i < 4 * CIKIS; ++i) {
@@ -119,10 +119,10 @@ void EkranKdasCiz(D2dCizici& c,
     const auto durum = k.dizi.durum();
     const auto& olcum = k.dizi.olcum();
     const std::uint32_t beklenen = kampus::kda_s::BeklenenCevrim(
-        k.yigin, kampus::yz::OZNITELIK_SAYISI, kampus::yz::GIZLI_SAYISI);
+        k.yigin, kampus::yz::OZNITELIK_SAYISI, KDAS_NORON);
 
     // Ust baslik + is tanimlayicisi + kaynak bilgisi
-    c.Yazi(L"KDA-S 8×8 Sistolik Dizi (Katman 1: 16×8)",
+    c.Yazi(L"KDA-S 8×8 Sistolik Dizi (Gizli katman, iş 1/4)",
            KdasRect(sol, ust, sol + 460.0f, ust + 28.0f), c.baslik20, tema.yaziAna);
 
     const std::wstring kaynakStr = k.oneridenGeldi
@@ -340,7 +340,7 @@ void EkranKdasCiz(D2dCizici& c,
     }
 
     // Bitti: tum yigin x 8 ciktilari karsilastir
-    constexpr int CIKIS = kampus::yz::GIZLI_SAYISI;
+    constexpr int CIKIS = KDAS_NORON;
     int esitSayisi = 0;
     int toplamEleman = k.yigin * CIKIS;
     std::int64_t maksFark = 0;
