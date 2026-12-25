@@ -1,5 +1,5 @@
 """sistem_analizi_v2.md -> HTML + PDF (eski raporun Word sablonu bicimi). Kullanim: python rapor_olustur.py"""
-import html,pathlib,re,subprocess,tempfile
+import base64,html,pathlib,re,subprocess,tempfile
 D=pathlib.Path(__file__).resolve().parent; AD="Kampus_Dayanisma_Agi_Sistem_Analizi_v2"
 F="font-family=\"Calibri, 'Segoe UI', Arial, sans-serif\""
 def yz(x,y,s,b=11,k=0,a="middle",r="#111"): return f'<text x="{x}" y="{y}" font-size="{b}" text-anchor="{a}" fill="{r}"{" font-weight=\"bold\"" if k else ""}>{html.escape(s)}</text>'
@@ -180,6 +180,9 @@ def cevir(md):
             while not L[j].startswith("```"): j+=1
             g=L[i+1:j]; k=next((k for k in SEK if g[0].startswith(k)),None)
             sekil(*SEK[k]) if k else o.append("<pre>"+html.escape("\n".join(g))+"</pre>"); i=j
+        elif l.startswith("@@RESIM "):
+            dosya,ad2=l[8:].split("|"); v=base64.b64encode((D/"rapor_gorsel"/(dosya+".png")).read_bytes()).decode()
+            sekil(lambda:f'<img src="data:image/png;base64,{v}">',ad2)
         elif l.startswith("@@SEKIL "): sekil(*CIZ[l.split()[1]])
         elif l.startswith("|"):
             j=i

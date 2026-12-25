@@ -301,3 +301,4 @@ ul,ol{padding-left:16mm}
 p.table-caption{text-indent:0;text-align:left}
 table code,li code,p code{font-family:Consolas,monospace;font-size:.92em}
 .n{white-space:nowrap}.m{text-align:center}
+figure img{width:92%;border:.5pt solid #888;display:block;margin:0 auto}

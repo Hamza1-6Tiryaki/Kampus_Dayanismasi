@@ -4,7 +4,7 @@
 **Dersler:** MYM203 Veri Yapıları, MYM205 Bilgisayar Organizasyonu
 **Hazırlayan:** Hamza Tiryaki
 
-> Taslak 9. Başlık numaraları önceki analizin şablonunu izler; 2.1.1.2–2.1.1.6 yeni eklenmiştir. Yedi bölümün tamamı yazılmıştır.
+> Taslak 10. Başlık numaraları önceki analizin şablonunu izler; 2.1.1.2–2.1.1.6 yeni eklenmiştir. Yedi bölümün tamamı yazılmıştır.
 
 ## 1. PLANLAMA
 
@@ -18,6 +18,8 @@ Projenin iki ayırt edici yönü olacaktır:
 @@SEKIL surec
 
 Rapor yedi bölümden oluşmaktadır. 1. bölüm ihtiyacı, kapsamı ve riskleri; 2. bölüm gereksinimleri ve yöntem seçimini; 3. bölüm tasarımı ve ön deney sonuçlarını açıklar. 4–7. bölümler gerçekleştirme, izleme, bakım ve süreç yönetimini ele alır. Tasarım kararlarının ölçüme dayandığı yerlerde sonuç, ölçüm koşuluyla birlikte verilmiştir.
+
+Tasarım bölümleri geliştirme öncesi plan diliyle yazılmıştır. Uygulama tamamlanmıştır; çalışan C++ sürümünün test ve ölçüm sonuçları 4.0.1 – 4.0.6'da verilmiştir.
 
 ## 1.1. MEVCUT ADIMLARIN ALT ADIMLARININ BELİRLENMESİ VE AÇIKLANMASI
 
@@ -45,7 +47,7 @@ Belge incelemesinde üç tür bilgi birbirinden ayrılmıştır. **Zorunlu** bil
 | Öncelik puanı Assembly ile hesaplanmalıdır | Ortak proje dokümanı | Max-Heap sırası `OncelikPuani_ASM` ile belirlenir |
 | Boole fonksiyonu destekçi uygunluğunu denetler | Ortak proje dokümanı | Yapay zekadan önce çalışan kapı olarak korunmuştur |
 | Veri tabanı kullanılmaz | Ortak proje dokümanı | Model ağırlıkları da `.bin` dosyasında saklanır |
-| Eşleştirme belirli bir destekçi seçmemektedir | Mevcut kod | D-1 düzeltmesi planlanmıştır |
+| Eşleştirme belirli bir destekçi seçmemektedir | Mevcut kod | D-1 düzeltilmiştir |
 | KDA-32 komut kümesinde çarpma yoktur | Mevcut kod | Matris işi için ayrı bir dizi tasarlanmıştır |
 
 #### 1.1.1.2. YÜZ YÜZE GÖRÜŞME
@@ -114,17 +116,17 @@ Bu ayrım ön deneyle de desteklenmiştir. Talep sırasını da öğrenen bir a�
 
 #### 1.1.2.2. TEKNİK FİZİBİLİTE
 
-Uyum Ağı'nda 145 parametre bulunacaktır: 136 ağırlık ve 9 bias. Bu boyut ekran kartı gerektirmez. KDA-S ön modeli doğru matris sonucu vermiştir. Python ön denemesinde Uyum Ağı sabit yöntemleri geçmiştir (3.6.7).
+Uyum Ağı'nda 145 parametre bulunacaktır: 136 ağırlık ve 9 bias. Bu boyut ekran kartı gerektirmez. KDA-S ön modeli doğru matris sonucu vermiştir. Uyum Ağı hem Python ön denemesinde (3.6.7) hem C++ sürümünde (4.0.3) sabit yöntemleri geçmiştir.
 
 **Teknik fizibilitenin bileşenleri**
 
-| Bileşen | Kanıt | Kalan belirsizlik |
+| Bileşen | Kanıt | C++ sürümündeki durum |
 |---|---|---|
-| Çekirdek veri yapıları | Mevcut testler geçmektedir | D-1 – D-3 düzeltmeleri |
-| Assembly nöron yordamı | 100.000 rastgele denemede C++ ile aynı | Kod tabanına eklenmesi |
-| 8×8 sistolik dizi | Çevrim düzeyindeki ön model doğru | C++ sürümü ve görselleştirme |
-| Uyum Ağı | Ön deneyde iki sabit yöntemi geçmiştir | C++ eğitim modülü |
-| int8 hesabı | Örnek hesapta en fazla 0,003 olasılık farkı | Bütün doğrulama verisinde ölçüm |
+| Çekirdek veri yapıları | Mevcut testler geçmektedir | D-1 – D-3 düzeltildi |
+| Assembly nöron yordamı | 100.000 rastgele denemede C++ ile aynı | Eklendi, T-19 geçti |
+| 8×8 sistolik dizi | Çevrim düzeyindeki ön model doğru | Tamamlandı, YZ-1 geçti |
+| Uyum Ağı | Ön deneyde iki sabit yöntemi geçmiştir | Tamamlandı, YZ-2 ve YZ-6 geçti |
+| int8 hesabı | Örnek hesapta en fazla 0,003 olasılık farkı | Başarı farkı 0,1 puandan az |
 
 #### 1.1.2.3. TEKNOLOJİK FİZİBİLİTE
 
@@ -320,7 +322,7 @@ Geri bildirimle birlikte öneri anındaki 16 öznitelik de saklanacaktır. Deste
 
 **Planlanan iyileştirme:** Aktif görev sınırı ve nöbet sırası uygulanacaktır.
 
-Ön deneyde sınır konmadığında işlerin %89'u destekçilerin %10'unda toplanmıştır. Haftalık 2 görev sınırıyla bu pay %55'e inmiştir (3.6.7).
+C++ ölçümünde sınır konmadığında işlerin %97'si destekçilerin %10'unda toplanmıştır. Haftalık 2 görev sınırıyla bu pay %58'e inmiştir (4.0.3).
 
 ##### 1.2.2.4. MEKÂN
 
@@ -432,7 +434,7 @@ Aynı kişi hem geliştirici hem test sorumlusu olduğundan kendi hatasını gö
 |---|---|---|
 | Windows bilgisayar | Geliştirme, eğitim ve sunum | Mevcut |
 | Visual Studio, MSVC x86 | Derleme | Mevcut |
-| Git | Kod ve model sürümleri | Depo açılmış, ilk commit bekliyor |
+| Git | Kod ve model sürümleri | Kullanılıyor |
 | Yedek disk veya özel uzak depo | Yedekleme | Y0'da belirlenecek |
 
 ### 1.4.3. ZAMAN ÇİZELGESİ (TAKVİM) OLUŞTURMA
@@ -622,7 +624,7 @@ Refakat bayrağı tanı içermese de kişinin sağlık durumu hakkında çıkar�
 - Git açık kaynaktır (GPLv2).
 - Hazır yapay zeka modeli, kütüphanesi veya veri kümesi kullanılmayacaktır.
 - Yararlanılan kaynaklar raporda gösterilecektir.
-- Geliştirme ve raporlamada yapay zeka aracı kullanılırsa dersin kurallarına göre beyan edilecektir.
+- Analiz, kodlama, test ve raporlamada Claude Code ve Antigravity yapay zeka araçları kullanılmıştır. Bu kullanım, dersin kurallarına göre beyan edilecektir.
 
 #### 1.7.1.3. DENETİM VE RAPORLAMA ZORUNLULUKLARI
 
@@ -675,7 +677,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-08 | Her önerinin yanında onu etkileyen temel bilgiler (mesafe, ortak saat, kabul oranı) gösterilecektir. | Z | H-3 |
 | FG-09 | Buluşma için en kısa rota, gerekiyorsa engelsiz rota hesaplanacaktır. | Z | H-3 |
 | FG-10 | Önerinin kabul, ret veya tamamlanma sonucu kaydedilecektir. | Z | H-4 |
-| FG-11 | Her 32 yeni sonuçta aday model eğitilecek, yalnızca daha kötü değilse kullanılacaktır. | Z | H-4 |
+| FG-11 | Her 32 yeni sonuçta aday model eğitilecek, yalnızca 4.0.4'teki iki koşulu sağlarsa kullanılacaktır. | Z | H-4 |
 | FG-12 | Kullanıcı bir önceki model sürümüne dönebilecektir. | Ö | H-4 |
 | FG-13 | Son talep veya eşleştirme geri alınabilecek, ona bağlı geri bildirim de silinecektir. | Z | H-1 |
 | FG-14 | Profiller, talepler, geri bildirimler ve model ağırlıkları `.bin` dosyasında saklanacaktır. | Z | H-1, H-4 |
@@ -835,7 +837,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | 9 | Talep sırası yalnızca Assembly öncelik puanı ve açılış sırasıyla belirlenir. |
 | 10 | Uyum puanı destekçiye veya diğer öğrencilere gösterilmez. |
 | 11 | Geri alınan işlemin sonucu eğitimde kullanılmaz. |
-| 12 | Yeni model, ayrılmış veride mevcut modelden kötüyse kullanılmaz. |
+| 12 | Yeni model, gerçek sonuçlarda anlamlı biçimde daha iyi değilse veya yansız kampüslerde gerilerse kullanılmaz. |
 | 13 | Bozuk dosya, bellekteki sağlam verinin üzerine yazılmaz. |
 
 Yedinci kural bir tercihtir; 2–6 ve 8 numaralı kurallar ise kesin engeldir.
@@ -1038,7 +1040,7 @@ Hibrit yöntem seçilmiştir.
 
 Parasal bütçe 0 TL'dir. Süre 24 Aralık 2026 – 24 Ocak 2027 arasıdır. Önceki plandaki haftada yaklaşık 11 saatlik tempo esas alınmış, ilk dört güne çekirdek düzeltmeleri için 4 saat eklenerek 52 saatlik emek öngörülmüştür. Final sınavları bu süreyi azaltabilir.
 
-Plan, çekirdek sistemin ve KDA-32'nin mevcut kodunun yeniden kullanılmasına dayanmaktadır. Mevcut derlemenin testleri geçmiştir, ancak kod incelemesinde üç eksik bulunmuştur (3.1.1, D-1 – D-3). Bunlar ilk yinelemede giderilecektir.
+Plan, çekirdek sistemin ve KDA-32'nin mevcut kodunun yeniden kullanılmasına dayanmaktadır. Mevcut derlemenin testleri geçmiştir, ancak kod incelemesinde üç eksik bulunmuştur (3.1.1, D-1 – D-3). Bu eksikler giderilmiştir.
 
 **Zamanın iş türlerine dağılımı**
 
@@ -1173,7 +1175,7 @@ Kritik yol Y0.3, Y1.1, Y1.4, Y2.3, Y3.2 ve Y4.4 görevlerinden geçmektedir. Y2.
 
 | Boyut | Değerlendirme | Dayanak |
 |---|---|---|
-| Teknik | Uygulanabilir | KDA-S ön modeli doğru sonuç vermiş, Uyum Ağı ön denemede sabit yöntemleri geçmiştir; C++ sürümü henüz yazılmamıştır. |
+| Teknik | Uygulanabilir | KDA-S ön modeli doğru sonuç vermiş, Uyum Ağı ön denemede sabit yöntemleri geçmiştir. C++ sürümü de tamamlanmış ve bu sonuçları doğrulamıştır. |
 | Ekonomik | Uygun | Ücretsiz araçlar ve mevcut bilgisayar yeterlidir. |
 | Operasyonel | Uygun | Program tek bilgisayarda ve çevrimdışı çalışacaktır. |
 | Takvim | Sınırda | 52 saatlik planda tampon yalnızca son üç gündür. |
@@ -1224,7 +1226,7 @@ D-1..D-3 ──► simülatör ──► eğitim ──► int8 ──► KDA-S'
 
 ##### 3.1.1.4. TEST VE UYGUNLUK KONTROLLERİ
 
-T-01 – T-16 önceki test listesidir; T-03 genişletilmiştir. Mevcut derlemenin altı test programı geçmektedir. Bu testler D-1 – D-3 eksiklerini yakalamadığı için yeni testler eklenecektir.
+T-01 – T-16 önceki test listesidir; T-03 genişletilmiştir. Mevcut derlemenin altı test programı geçmektedir. Bu testler D-1 – D-3 eksiklerini yakalamadığı için T-17 – T-22 eklenmiştir. Sonuçlar 4.0.2'dedir.
 
 | Test | Girdi | Beklenen sonuç |
 |---|---|---|
@@ -1296,7 +1298,8 @@ Sistem heterojen olacaktır: genel işlemleri x86, matris işlemlerini KDA-S yü
 | Paketleme, öncelik puanı, Boole kapısı, sayaçlar, L1 | ✔ | |
 | Veri yapıları, rota, `.bin` kaydı | ✔ | |
 | Sinir ağında matris çarpımı | | ✔ |
-| Bias ekleme, ReLU, ölçekleme | | ✔ (dizi çıkışındaki birim) |
+| Bias ekleme | | ✔ |
+| ReLU, ölçekleme ve sigmoid tablosu | ✔ | |
 | Ağın eğitimi | ✔ | |
 
 ### 3.2.1. 32-BİT VERİ PAKETİ (EAX) BİT HARİTASI VE BAYRAK BAYTI TASARIMI
@@ -1331,7 +1334,7 @@ Komut biçimi değişmeyecektir: `OPCODE [31–28] | OGRENCI_ID [27–16] | KAYN
 | 9 | EGIT | Aday modeli eğitir ve sınar |
 | 10 | MODEL_GERI | Önceki model sürümüne döner |
 
-`ESLESTIR` artık kullanıcının seçtiği destekçiyi talebe atayacaktır. 11–15 arası kodlar geçersizdir. Kimlik alanları 12 bit olduğundan en fazla 4096 öğrenci ve talep numarası desteklenecektir.
+`ESLESTIR` artık kullanıcının seçtiği destekçiyi talebe atayacaktır. 11–15 arası kodlar geçersizdir. Komut kelimesindeki kimlikler 12 bittir. Talep numarası 1–4095 arasındadır. Öğrencinin tam numarası 32 bit saklanır, komutta son 12 biti kullanılır; iki öğrencinin son 12 biti aynıysa konsol komutu reddedilir ve işlem arayüzden tam numarayla yapılır.
 
 ```text
          ONER            seçim             tamamlandı
@@ -1346,10 +1349,10 @@ AÇIK(00) ────► ÖNERİLDİ(11) ────► EŞLEŞTİ(01) ──�
 |---|---|---|
 | Başlık | 28 bayt | İmza `KDA1`, sürüm 2 ve beş bölümün kayıt sayıları |
 | Profil | 8 bayt | Öğrenci no, paket |
-| Talep | 12 bayt | Komut, paket, bekleme günü |
+| Talep | 24 bayt | Komut, paket, açılış günü, sahibin tam numarası, destekçi, geri bildirim sırası |
 | Destekçi eki | 44 bayt | Öğrenci no, saat maskesi (3 sözcük), durum, son iki kabul günü, üç sayaç, kategori deneyimi (2 sözcük) |
-| Geri bildirim | 28 bayt | Talep no, öğrenci no, sonuç, 16 öznitelik |
-| Model | 196 bayt | Sürüm, tohum, 136 ağırlık, 9 bias, iki katmanın ölçekleri |
+| Geri bildirim | 28 bayt | Talep no, öğrenci no, sonuç ve kategori, 16 öznitelik |
+| Model | 776 bayt | 49 sözcük tam sayı model ve yeniden eğitim için 145 kayan noktalı parametre |
 | Sonuç | 4 bayt | FNV-1a sağlama toplamı |
 
 En fazla iki model saklanacaktır: kullanılan ve bir önceki. Sürüm 1 dosyaları okunabilecektir.
@@ -1379,10 +1382,10 @@ Bütün kayıtlar 32 bitlik sözcüklerden oluşur. Aşağıdaki tablolar sözc�
 |---|---|---|
 | 0 | Talep numarası | uint32 |
 | 1 | Öğrenci numarası | uint32 |
-| 2 | Sonuç | 0 ret, 1 yarıda kaldı, 2 tamamlandı |
+| 2 | Sonuç ve kategori | 7–0: 0 ret, 1 yarıda kaldı, 2 tamamlandı, 3 bekliyor; 15–8: kategori |
 | 3–6 | Öznitelikler | 16 × int8, öneri anındaki değer |
 
-**Model (49 sözcük, 196 bayt)**
+**Model (194 sözcük, 776 bayt)**
 
 | Sözcük | Alan | Biçim |
 |---|---|---|
@@ -1393,6 +1396,7 @@ Bütün kayıtlar 32 bitlik sözcüklerden oluşur. Aşağıdaki tablolar sözc�
 | 36–43 | Birinci katman biasları | 8 × int32 |
 | 44 | İkinci katman biası | int32 |
 | 45–48 | Ölçekler | Her katman için çarpan ve kaydırma |
+| 49–193 | Kayan noktalı parametreler | 145 × float32; yalnızca eğitimde kullanılır |
 
 **Bellekte tutulan talep kaydı**
 
@@ -1758,7 +1762,7 @@ Aday sayısı 255'i aşarsa liste birden çok yığın hâlinde puanlanacaktır.
 | Geri bildirimler | 4096 × 28 bayt | 114,7 KB |
 | Mesafe ve önceki dizileri | 2 × 256 × 4 bayt | 2,0 KB |
 | 32 adayın öznitelikleri | 32 × 16 bayt | 0,5 KB |
-| İki model | 2 × 196 bayt | 0,4 KB |
+| İki model | 2 × 776 bayt | 1,6 KB |
 
 Boyutlar ham veri içindir; bağlı liste göstericileri ve bellek ayırma yükü dahil değildir. Bu veri miktarı, dış bir veri tabanı olmadan bellekte çalışmayı mümkün kılmaktadır.
 
@@ -1819,8 +1823,8 @@ KDA-S'de program sayacı, genel amaçlı yazmaç kümesi ve komut çözme aşama
 |---|---|---|
 | BOŞTA | Tanımlayıcı beklenir | Geçerli tanımlayıcı geldiğinde |
 | AĞIRLIK YÜKLE | Her çevrimde bir satır yüklenir | 8 çevrim sonunda |
-| AKIT | Kaydırılmış girdiler verilir | Son girdi satırı verildiğinde |
-| BOŞALT | Kalan toplamlar alttan alınır | Son sonuç alındığında |
+| AKIT | Her çevrimde yeni bir aday diziye girmeye başlar | Son aday ilk PE satırına girdiğinde |
+| BOŞALT | Gecikmeli girdiler tamamlanır, kalan toplamlar alınır | Son sonuç alındığında |
 | BİTTİ | Çevrim sayısı yazılır | x86 sonucu okuduğunda |
 
 Tanımlayıcıda ağ veya katman geçersizse, yığın 0 ise ya da boyutlar ağırlık tablosuyla uyuşmuyorsa iş başlatılmayacak ve hata kodu döndürülecektir. Örneğin Uyum Ağı'nın ilk katmanını 32 adayla çalıştıran tanımlayıcı `0x00201008` olur: ağ 0, katman 0, yığın 32, giriş 16, çıkış 8.
@@ -1950,13 +1954,13 @@ Aynı talebin adaylarında talep bilgileri ortaktır. Bu nedenle tek başlarına
 1. Ağ, simülatörün ürettiği verilerle x86 üzerinde eğitilecektir.
 2. Ağırlıklar int8'e dönüştürülüp KDA-S'ye yüklenecektir.
 3. Kabul, ret ve tamamlanma sonuçları geri bildirim olarak saklanacaktır.
-4. Her 32 yeni sonuçta aday bir model eğitilecektir.
-5. Aday model, eğitimde kullanılmayan verilerde mevcut modelden kötüyse reddedilecektir.
+4. Her 32 yeni sonuçta aday bir model eğitilebilecektir.
+5. Aday model, 4.0.4'teki iki kabul koşulunu sağlamazsa reddedilecektir.
 6. Kabul edilen ağırlıklar sürüm numarasıyla `.bin` dosyasına yazılacaktır.
 
 Yeni sonuçlar tek başına eğitim için azdır. Ön deneyde 250 örnekle eğitilen ağ %51,9, 46.254 örnekle eğitilen ağ %62,8 başarıya ulaşmıştır (3.6.11). Bu nedenle aday model sıfırdan ve yalnızca 32 sonuçla eğitilmeyecektir. Mevcut ağırlıklardan başlanacak, her eğitim adımında yeni sonuçlar simülatör verisiyle karıştırılacaktır.
 
-**Yeniden eğitimin ilk ayarları**
+**Yeniden eğitimin ayarları**
 
 | Ayar | Değer | Gerekçe |
 |---|---|---|
@@ -1964,9 +1968,11 @@ Yeni sonuçlar tek başına eğitim için azdır. Ön deneyde 250 örnekle eğit
 | Veri | 4.000 simülatör örneği ve bütün geçerli sonuçlar | Az sonuca aşırı uyumu önlemek |
 | Öğrenme oranı | İlk eğitimin onda biri: 0,005 | Ani değişimi önlemek |
 | Geçiş sayısı | 5 | Kısa eğitim |
-| Kabul denetimi | Ayrılmış simülatör verisi ve son sonuçlar | Genel başarıyı korumak |
+| Gerçek sonuçların ağırlığı | Her sonuç 2 kez | Az sayıdaki gerçek veriyi görünür kılmak |
+| Sonuçların bölünmesi | 3/5 eğitim, 1/5 doğrulama, 1/5 kabul | Kabul kararını eğitimden ayırmak |
+| Kabul denetimi | Gerçek sonuçlarda anlamlı iyileşme ve 6 yansız kampüste gerilememe | Seçim yanlılığına karşı koruma |
 
-Bu ayarlar henüz denenmemiştir; YZ-7 testinde sınanacaktır.
+Bu ayarlar 4.0.4'te sınanmıştır. 32 sonuç yalnızca deneme eşiğidir; bu kadar az veriyle model çoğunlukla değişmemektedir.
 
 ### 3.6.3. GÜVENLİK VE ADALET SINIRLARI
 
@@ -2023,13 +2029,15 @@ Sabit destekçi seçme yöntemleri yalnızca kıyas için kullanılacaktır.
 
 Simülatör, gerçek veri olmadığı için ağın eğitim ve test verisini üretecektir. Aşağıdaki sayılar **geliştirici varsayımıdır**. Görüşme sonuçları gelirse eğitimden önce güncellenecek, değişiklik ve gerekçesi kaydedilecektir. Kurallar, model daha iyi görünsün diye değiştirilmeyecektir.
 
+Boş saat varsayımı bir kez değiştirilmiştir. İlk değer herkes için %15 idi. Arayüz testinde, boş saati çok olan kişilerin bu aralığın dışında kaldığı ve ağın onları ayırt edemediği görülmüştür. Değişiklik ölçülen kazancı artırmamış, düşürmüştür (4.0.3).
+
 #### 3.6.6.1. SANAL KAMPÜS
 
 | Öğe | Varsayım |
 |---|---|
 | Kampüs | 20 bina, 3 bölge; yolların %80'i engelsiz |
 | Destekçi | 200 öğrenci; her kategoride yetkinlik olasılığı %35, lab yetkisi %40 |
-| Haftalık saat | 80 saatlik dilimin her biri %15 olasılıkla boş |
+| Haftalık saat | 80 dilim; boş olma olasılığı kişiden kişiye %5–%55 |
 | Yeni talep | Günde ortalama 7, sınav haftasında 14 |
 | İşleme sınırı | Günde en fazla 8 talep, talep başına günde 3 öneri |
 | Son süre | Aciliyete göre 1–9 gün |
@@ -2085,7 +2093,7 @@ Ret ve yarıda kalma aynı etiketi alır, çünkü ağın yanıtladığı soru i
 
 ### 3.6.7. ÖN DENEME SONUÇLARI
 
-Kurallar sabitlendikten sonra Python ile bir ön deneme yapılmıştır. 38 sanal kampüs eğitim ve doğrulama, her ölçümde 30 yeni kampüs test için kullanılmıştır. Uyum Ağı 46.254 öneriyle eğitilmiştir. Sonuçlar yalnızca bu simülatör için geçerlidir.
+Kurallar sabitlendikten sonra Python ile bir ön deneme yapılmıştır. Bu bölümdeki, 3.6.10'daki ve 3.6.11'deki sayılar bu ön denemeye aittir ve boş saat olasılığının herkes için %15 olduğu ilk varsayımı kullanır. **Geçerli C++ sonuçları 4.0.3'tedir.** 38 sanal kampüs eğitim ve doğrulama, her ölçümde 30 yeni kampüs test için kullanılmıştır. Uyum Ağı 46.254 öneriyle eğitilmiştir. Sonuçlar yalnızca bu simülatör için geçerlidir.
 
 **Uyum Ağı: ilk önerilen adayın ortalama başarı olasılığı**
 
@@ -2166,7 +2174,7 @@ L = −[ y·ln(p) + (1 − y)·ln(1 − p) ]
 | Ağırlık küçültme | 0,0001 |
 | Geçiş sayısı | 40; doğrulama hatası en düşük ağırlıklar saklanır |
 
-Ayarlar test sonucuna göre aranmamıştır; tek seçim denenmiştir. C++ sürümünde geri yayılım **gradyan denetimi** ile doğrulanacaktır: küçük bir ε için `(L(w + ε) − L(w − ε)) / 2ε` değeri hesaplanan türevle karşılaştırılacak, bağıl fark 0,0001'den küçük olacaktır. ReLU'nun tam 0 noktasına denk gelen örnekler bu denetimde kullanılmayacaktır.
+Ayarlar test sonucuna göre aranmamıştır; tek seçim denenmiştir. C++ sürümünde geri yayılım **gradyan denetimi** ile doğrulanmıştır (en büyük bağıl fark 0,00000001): küçük bir ε için `(L(w + ε) − L(w − ε)) / 2ε` değeri hesaplanan türevle karşılaştırılacak, bağıl fark 0,0001'den küçük olacaktır. ReLU'nun tam 0 noktasına denk gelen örnekler bu denetimde kullanılmayacaktır.
 
 ### 3.6.9. TAM SAYI ÇIKARIMI
 
@@ -2276,25 +2284,29 @@ Uyum Ağı yedi durumun hepsinde sabit yöntemlerden yüksek sonuç vermiştir. 
 | Ekran | İçerik | Durum |
 |---|---|---|
 | Talep ve profil | Giriş alanları, 32 bitlik paket | Var |
-| Öneriler | Üç aday, puan, gerekçe, seç/reddet | Yeni |
-| Harita | Normal ve engelsiz rota | Var; D-2 düzeltilecek |
-| KDA-S | PE dizisi, girdi ve toplam akışı, çevrim sayacı | Yeni |
-| Model | Sürüm, başarı, sabit yöntemlerle kıyas | Yeni |
+| Öneriler | Üç aday, puan, gerekçe, seç/reddet | Tamamlandı |
+| Harita | Normal ve engelsiz rota | Var; D-2 düzeltildi |
+| KDA-S | PE dizisi, girdi ve toplam akışı, çevrim sayacı | Tamamlandı |
+| Model | Sürüm, sonuç sayıları, yeniden eğitim, önceki sürüm | Tamamlandı |
 | KDA-32 | Boru hattı ve CPI | Var |
 
-Aşağıdaki çizimler yerleşim taslağıdır, tamamlanmış ekran görüntüsü değildir.
+Aşağıdaki görüntüler çalışan programdan alınmıştır. Kişiler ve değerler sentetiktir.
 
-@@SEKIL ekran1
+@@RESIM 02_profil_talep_aydinlik|Profil ve talep ekranı
+
+Profil ekranında yetkinlikler, haftalık boş saatler ve sınav günleri girilir. A, B, C ve D bayrakları bu bilgilerden her aday için ayrı hesaplanır.
+
+@@RESIM 05b_oneriler_sunum_aydinlik|Destekçi önerileri (sunum modu)
 
 Öneriler ekranında en fazla üç aday bulunacaktır. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alacaktır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilecektir. Sayısal puan yalnızca sunum modunda görünecektir. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
 
-@@SEKIL ekran2
+@@RESIM 09_kdas_aydinlik|KDA-S ekranı: çalışan PE'ler koyu gösterilir
 
 KDA-S ekranında kullanıcı çevrimleri tek tek ilerletebilecektir. O anda çalışan PE'ler koyu gösterilecek, seçilen PE'nin ağırlığı, girdisi ve toplamı yan panelde okunacaktır. Alt bölümde KDA-S sonucu ile C++ sonucu karşılaştırılacaktır.
 
-@@SEKIL ekran3
+@@RESIM 10_model_aydinlik|Uyum Ağı model ekranı
 
-Model ekranı sürümleri, kabul ölçütlerini ve son geri bildirimleri gösterecektir. "Önceki sürüme dön" işlemi onay isteyecektir.
+Model ekranı sürümü, etiketli sonuç sayısını ve son eğitimin sonucunu gösterir. "Önceki sürüme dön" işlemi onay isteyecektir.
 
 **Arayüzde gösterilecek durum mesajları**
 
@@ -2377,7 +2389,7 @@ Sunumda ağın eğitilmesi beklenmeyecek, önceden eğitilmiş ağırlıklar kul
 
 **2. Talep sırasını neden yapay zeka belirlemiyor?** Denenmiştir. Karşılanan talep oranında anlamlı artış sağlanmamış, refakat taleplerinin karşılanma oranı 8,2 puan düşmüştür.
 
-**3. Neden yalnızca en yakın kişi seçilmiyor?** Yakın kişinin saati, isteği veya geçmişi uygun olmayabilir. Ön deneyde en yakın yöntem %40,1, Uyum Ağı %61,6 ilk öneri başarısına ulaşmıştır.
+**3. Neden yalnızca en yakın kişi seçilmiyor?** Yakın kişinin saati, isteği veya geçmişi uygun olmayabilir. C++ ölçümünde en yakın yöntem %48,9, Uyum Ağı %66,9 ilk öneri başarısına ulaşmıştır.
 
 **4. Doğrusal model yeterli değil mi?** Neredeyse yeterlidir. Gizli katmanın ön deneydeki katkısı 1 puandır. Gizli katman, sistolik dizide çok katmanlı bir ağın çalışmasını da göstermektedir.
 
@@ -2391,11 +2403,17 @@ Sunumda ağın eğitilmesi beklenmeyecek, önceden eğitilmiş ağırlıklar kul
 
 **9. Model yalnızca simülatörü ezberlemiş olamaz mı?** Test, eğitimde bulunmayan kampüslerde ve kişilerde yapılmıştır. Varsayımlar değiştirildiğinde de üstünlüğünü korumuştur. Yine de gerçek veriye genellenebildiği kanıtlanmamıştır.
 
-**10. Neden int8 kullanılıyor?** Çarpıcıları küçültür, veri miktarını azaltır ve MYM205'teki sayı gösterimi konusunu uygular. Örnek hesapta kayan noktalı sonuçla olasılık farkı en fazla 0,003 olmuştur.
+**10. Neden int8 kullanılıyor?** Çarpıcıları küçültür, veri miktarını azaltır ve MYM205'teki sayı gösterimi konusunu uygular. C++ ölçümünde int8 ile kayan nokta arasındaki başarı farkı 0,1 puandan küçüktür.
 
 **11. Yanlış öneri verirse ne olur?** Son karar öğrencidedir. Ret kaydedilir, aynı kişi bu talep için yeniden önerilmez ve sonuç sonraki eğitimde kullanılır.
 
-**12. Aynı güvenilir kişiler sürekli seçilmez mi?** Sınır olmadığında bu sorun görülmüştür. Haftada 2 görev sınırı, en yoğun %10'un iş payını %89'dan %55'e indirmiştir.
+**12. Aynı güvenilir kişiler sürekli seçilmez mi?** Sınır olmadığında bu sorun görülmüştür. Haftada 2 görev sınırı, en yoğun %10'un iş payını %97'den %58'e indirmiştir.
+
+**13. Assembly programı hızlandırdı mı?** Hayır. Ölçümde C++ sürümleri çoğu yordamda daha hızlıdır. Assembly, yazmaç ve bayrak düzeyindeki işlemleri göstermek için kullanılmıştır.
+
+**14. Sistem gerçekten öğreniyor mu?** Eğitim aşamasında öğrenmektedir. Kullanım sırasındaki yeniden eğitim ise güvenli fakat etkisi çok sınırlıdır; nedeni ve çözüm önerisi 4.0.4'tedir.
+
+**15. Kodu siz mi yazdınız?** Kod, yapay zeka araçlarının yardımıyla geliştirilmiştir. Tasarım kararları, varsayımlar, test sonuçları ve bilinen sınırlar bu raporda açıklanmıştır.
 
 ## 4. GERÇEKLEŞTİRME AŞAMASI
 
@@ -2413,7 +2431,7 @@ Bu bölüm, 3. bölümdeki tasarımın çalışan yazılıma nasıl dönüştür
 | 6 | Geri bildirim ve yeniden eğitim | YZ-7, YZ-8 |
 | 7 | `.bin` sürüm 2 ve arayüz | T-21, YZ-4, YZ-9 |
 
-Python ön denemesi yalnızca kuralları sınamak için kullanılmıştır. Teslim edilecek simülatör, eğitim ve çıkarım kodu C++ ile yazılacaktır. İki dilin rastgele sayı üreteçleri farklı olduğundan sonuçların birebir aynı olması beklenmeyecektir.
+Python ön denemesi yalnızca kuralları sınamak için kullanılmıştır. Teslim edilen simülatör, eğitim ve çıkarım kodu C++ ile yazılmıştır. İki dilin rastgele sayı üreteçleri farklı olduğundan sonuçlar birebir aynı değildir.
 
 **Adımlarda dikkat edilecek noktalar**
 
@@ -2427,7 +2445,7 @@ Python ön denemesi yalnızca kuralları sınamak için kullanılmıştır. Tesl
 | 6 | Kötü modelin mevcut dosyanın üzerine yazılması | Kabulden önce yalnızca bellekte tutma |
 | 7 | Eski sürüm dosyanın bozuk sayılması | Sürüm 1 örnek dosyasıyla test |
 
-Ayrı rastgelelik üreteçleri özellikle önemlidir. İki destekçi seçme yöntemi karşılaştırılırken yeni taleplerin de değişmesi, farkın yöntemden mi yoksa taleplerden mi geldiğini belirsizleştirir. Python ön denemesinde tek üreteç kullanıldığından seçimler ayrıştıktan sonra rastgele sonuçlar da ayrışmaktadır. C++ sürümünde talepler ayrı üretecek ve karşılaştırma daha hassas olacaktır.
+Ayrı rastgelelik üreteçleri özellikle önemlidir. İki destekçi seçme yöntemi karşılaştırılırken yeni taleplerin de değişmesi, farkın yöntemden mi yoksa taleplerden mi geldiğini belirsizleştirir. Python ön denemesinde tek üreteç kullanıldığından seçimler ayrıştıktan sonra rastgele sonuçlar da ayrışmaktadır. C++ sürümünde talepler ve davranış sonuçları seçimden bağımsız üretilmektedir; aynı kişi ve talep için her yöntem aynı rastlantı değerini görür.
 
 **Derleme ve çalıştırma hedefleri**
 
@@ -2440,11 +2458,164 @@ Ayrı rastgelelik üreteçleri özellikle önemlidir. İki destekçi seçme yön
 
 Test programları birbirinden bağımsızdır ve aynı anda çalıştırılabilir. Dosyaya yazan testler farklı geçici klasör kullanacaktır. Böylece bütün testlerin çalıştırılması kolaylaşacak ve test atlama eğilimi azalacaktır.
 
+#### 4.0.1. UYGULAMANIN DURUMU
+
+Uygulama tamamlanmıştır. Raporun tasarım bölümleri, geliştirme öncesi planı koruduğu için gelecek zamanla yazılmıştır. Bu bölümdeki sonuçlar ise çalışan C++ sürümünden alınmıştır.
+
+**Gereksinimlerin son durumu**
+
+| Gereksinim | Durum | Kanıt |
+|---|---|---|
+| FG-01 – FG-03 | Tamam | Profil ve talep formu, `test_gui` |
+| FG-04, FG-05 | Tamam | T-03, T-10, T-22 |
+| FG-06 – FG-09 | Tamam | T-17, T-18, `test_motor` |
+| FG-10, FG-13 | Tamam | YZ-8: 305 geri almanın tamamı önceki duruma bayt bayt döndü |
+| FG-11, FG-12 | Tamam; öğrenme kazancı sınırlı | YZ-7 ve 4.0.4 |
+| FG-14 | Tamam | T-21, YZ-4, YZ-9 |
+| FG-15, FG-16 | Tamam | YZ-1, KDA-S ekranı, 4.0.5 |
+| FG-17 | Tamam | Bekleme sırası ve nöbet ekranı |
+| FG-18 | Yapılmadı | İsteğe bağlıydı; eğitim grafiği arayüze eklenmedi |
+
+Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; hesap çekirdeği, simülatör ve öneri motoru Claude Code yardımıyla geliştirilmiştir. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
+
+#### 4.0.2. TEST SONUÇLARI
+
+**Win32 test programlarının sonuçları**
+
+| Program | Kapsam | Geçen | Kalan |
+|---|---|---|---|
+| `test_faz1_agy` | Assembly çekirdeği | Tamamı | 0 |
+| `test_veri_yapilari` | MYM203 yapıları | 1.194 | 0 |
+| `test_kabul` | T-01 – T-16 ve dayanıklılık | 17 | 0 |
+| `test_derleyici_opt`, `test_pipeline` | KDA-32 | 144 ve tamamı | 0 |
+| `test_kalicilik_log` | Sürüm 1 dosyası ve günlük | 45 | 0 |
+| `test_kalicilik_v2` | Sürüm 2 dosyası | 108 | 0 |
+| `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
+| `test_motor` | Talepten geri bildirime bütün akış | 1.885 | 0 |
+| `test_gui` | Düğmelerin etkisi ve 40.000 rastgele tıklama | 16 | 0 |
+
+Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca bu rapordaki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
+
+Testlerin gerçekten hata yakaladığını görmek için koda bilerek yedi hata yerleştirilmiştir. Altısı ilk denemede yakalanmıştır. Kaçan hata yedi günlük görev sınırının son günüyle ilgiliydi; bunun için yeni bir sınır testi eklenmiş ve hatayı yakaladığı doğrulanmıştır.
+
+#### 4.0.3. YAPAY ZEKA ÖLÇÜMLERİ
+
+Ölçümler, eğitimde ve tasarım kararlarında kullanılmamış 30 sanal kampüste yapılmıştır. Uyum Ağı 42.317 öneriyle eğitilmiştir. Beş farklı başlangıçtan doğrulama hatası en düşük olan model seçilmiştir.
+
+**YZ-2: İlk önerilen adayın ortalama başarı olasılığı (C++)**
+
+| Yöntem | Başarı |
+|---|---|
+| Rastgele | %37,8 |
+| Bina kodu farkı | %48,9 |
+| En kısa mesafe | %48,9 |
+| Geçmiş oranı en yüksek aday | %58,1 |
+| **Uyum Ağı, KDA-S'de int8** | **%66,9** |
+| Üst sınır | %77,0 |
+
+Beş modelin sonuçları %65,8 ile %66,9 arasındadır. Kayan noktalı ve int8 sürümlerin farkı 0,1 puandan küçüktür; 2 puanlık sınır sağlanmıştır.
+
+**YZ-6 ve YZ-10: Sistemin tamamı (C++)**
+
+| Destekçi seçimi | Karşılanan talep | Refakat | Yük payı |
+|---|---|---|---|
+| En yakın | %74,6 | %87,7 | %31 |
+| Uyum Ağı, sınırsız | %77,4 | %89,0 | %97 |
+| **Uyum Ağı, haftada 2 görev** | **%77,7** | **%88,9** | **%58** |
+| Uyum Ağı, haftada 1 görev | %77,1 | %88,8 | %33 |
+
+Uyum Ağı, karşılanan talepleri 3,1 puan artırmıştır (%95 güven aralığı ±0,4). Refakat taleplerindeki artış 1,2 puandır (±0,7). İki yöntem aynı taleplerle ve aynı rastlantı değerleriyle karşılaştırılmıştır.
+
+Kazanç, Python ön denemesindeki 6,0 puandan düşüktür. Ön denemede kişilerin boş saatleri gerçekçi olmayan biçimde azdı. Boş saatler artınca "en yakın" yöntemi de daha sık başarılı olmaktadır. Geçerli sonuç, daha gerçekçi varsayımla ölçülen 3,1 puandır.
+
+YZ-10 %60 sınırının altında, ancak ona yakındır. Yükün daha dengeli dağılması istenirse haftada 1 görev sınırı, karşılanan talepte yaklaşık 0,6 puan kayıpla payı %33'e indirmektedir.
+
+**Varsayımlar değiştiğinde ilk öneri başarısı (C++)**
+
+| Değişen varsayım | En yakın | Geçmiş oranı | Uyum Ağı | Üst sınır |
+|---|---|---|---|---|
+| Temel kurallar | %49,0 | %58,7 | %66,7 | %76,6 |
+| Yürüme toleransı 3 kat | %48,8 | %65,5 | %67,0 | %78,5 |
+| Yürüme toleransı yarı | %48,7 | %49,7 | %62,4 | %73,7 |
+| Kişilik farkı yarı | %50,4 | %51,4 | %62,9 | %70,0 |
+| Kişilik farkı 2 kat | %45,5 | %70,8 | %74,5 | %86,3 |
+| Kabulde görev etkisi 2 kat | %48,9 | %57,8 | %66,0 | %76,5 |
+| Davranış daha rastgele | %37,5 | %39,8 | %45,6 | %53,4 |
+| Boş saatler az | %36,7 | %47,0 | %59,0 | %68,5 |
+| Boş saatler çok | %54,4 | %60,7 | %67,9 | %78,6 |
+
+Uyum Ağı dokuz durumun hepsinde iki sabit yöntemi geçmiştir. En küçük üstünlük 1,5 puandır: yürüme toleransı üç kat arttığında mesafenin önemi azalır ve geçmiş oranı tek başına güçlü bir gösterge olur.
+
+#### 4.0.4. YENİDEN EĞİTİM DENEYİ
+
+Bu deneyde ağın kendi önerilerinden toplanan sonuçlarla yeniden eğitim yapılmıştır. İki kritik gözlem elde edilmiştir.
+
+**İlk kabul kuralı güvenli değildi.** Kural yalnızca ayrılmış verideki hataya bakıyordu. Çok sayıda sonuçla eğitilen modeller bazen 1,7 puana kadar kötüleştiği hâlde kabul edildi. Bunun nedeni **seçim yanlılığıdır**: geri bildirim yalnızca ağın önerdiği kişilerden gelir, bu veriyle yapılan denetim de aynı yanlılığı taşır.
+
+Kural iki koşula bağlanmıştır:
+
+1. Ayrılmış gerçek sonuçlarda istatistiksel olarak anlamlı iyileşme olmalıdır.
+2. Yansız sanal kampüslerde ilk önerinin başarısı düşmemelidir.
+
+**Yeni kabul kuralıyla ilk öneri başarısındaki değişim (puan, 8 tekrar)**
+
+| Gerçek davranış | 32 sonuç | 512 sonuç | 2.048 sonuç | 4.096 sonuç |
+|---|---|---|---|---|
+| Simülatörle aynı | 0,0 | 0,0 | 0,0 | 0,0 |
+| Yürüme toleransı yarı | 0,0 | +0,2 | 0,0 | 0,0 |
+| Kişilik farkı 2 kat | 0,0 | 0,0 | 0,0 | 0,0 |
+| Boş saatler az | 0,0 | 0,0 | 0,0 | 0,0 |
+
+Yeni kural ölçülebilir bir zarar oluşturmamıştır, ancak kazanç da çok küçüktür. Sonuç açıktır: **geri bildirim döngüsü güvenli çalışmakta, fakat bu hâliyle modeli belirgin biçimde iyileştirmemektedir.** İyileşme için önerilerin küçük bir bölümünde bilinçli olarak farklı adayların denenmesi (keşif) ve bu yansız sonuçlarla eğitim gerekir. Bu, sonraki sürüm için önerilmektedir.
+
+#### 4.0.5. MİMARİ VE HIZ KARŞILAŞTIRMASI
+
+**Aynı matris işinin KDA-32 ve KDA-S'deki çevrimleri**
+
+| Aday × girdi × çıktı | Çarp-topla | KDA-32 | KDA-S | Oran |
+|---|---|---|---|---|
+| 1 × 8 × 1 | 8 | 516 | 16 | 32 |
+| 1 × 16 × 8 | 128 | 7.406 | 46 | 161 |
+| 4 × 8 × 8 | 256 | 14.653 | 26 | 564 |
+| 4 × 16 × 8 | 512 | 29.229 | 52 | 562 |
+
+İki mimari de C++ ile aynı sonucu vermiştir. Farkın iki nedeni vardır: KDA-32'de donanım çarpıcısı yoktur ve KDA-S'de 64 PE aynı anda çalışır. Bu nedenle oran yalnızca "sistolik dizinin kazancı" olarak okunmamalıdır.
+
+**Assembly ve C++ sürelerinin karşılaştırılması (Release, çağrı başına)**
+
+| Yordam | Assembly | C++ | Hızlı olan |
+|---|---|---|---|
+| Paketleme | 3,9 ns | 2,5 ns | C++ |
+| Boole kapısı | 2,5 ns | 1,8 ns | C++ |
+| Öncelik puanı | 3,2 ns | 2,0 ns | C++ |
+| Nöron (16 girdi) | 10,2 ns | 10,7 ns | Yaklaşık eşit |
+| Ortak saat | 11,8 ns | 10,5 ns | C++ |
+
+Elle yazılan Assembly yordamları doğrudur, fakat derleyicinin ürettiği koddan **hızlı değildir**. Satır içi `__asm` blokları, derleyicinin işlevi çağrı yerine yerleştirmesini ve değerleri yazmaçta tutmasını sınırlar. Bu projede Assembly'nin katkısı hız değil, yazmaç, bayrak ve sayı gösterimi düzeyindeki işlemlerin açıkça gösterilmesidir.
+
+NG-04 sağlanmıştır: 256 bina, 200 destekçi ve 50 açık talep varken en öncelikli talebin seçilip 100 adayın puanlanması yaklaşık 1,8 ms sürmüştür; sınır 1.000 ms idi. 32 adayın KDA-S benzetiminde puanlanması 35 µs, aynı hesabın x86 Assembly yordamıyla yapılması 5 µs almıştır. Yazılım benzetimi, benzettiği donanım kadar hızlı değildir.
+
+#### 4.0.6. GELİŞTİRME SIRASINDA BULUNAN HATALAR
+
+**Bulunan önemli hatalar ve sonuçları**
+
+| Hata | Nasıl bulundu? | Etkisi | Çözüm |
+|---|---|---|---|
+| İlk model, boş saati çok olan kişileri ayırt edemiyordu | Arayüz testinde üç adayın puanı aynı çıktı | Durumların %73'ünde ilk iki aday eşitti | Simülatöre boş saati az ve çok olan kişiler eklendi; eşitlik %2'ye indi |
+| Yeniden eğitim kötü modeli kabul edebiliyordu | Uyum sağlama deneyi | 1,7 puana kadar kayıp | İki koşullu kabul kuralı |
+| Simülatör, işi bitmeden tamamlanmış sayıyordu | Bağımsız kod incelemesi | Ağ, geleceğe ait bilgi görüyordu | Sonuç, bitiş gününde kaydediliyor |
+| Süren görevler başarısız sayılıyordu | Bağımsız kod incelemesi | Yoğun destekçiler haksız yere düşük puan alıyordu | Oranda yalnızca sonuçlanan işler kullanılıyor |
+| Eski sürüm dosyadaki numarasız talep sonsuz döngü oluşturuyordu | Bağımsız kod incelemesi | Program çöküyordu | Yeni numara veriliyor |
+| Öneri ile seçim arasında uygunluğu kaybeden kişi seçilebiliyordu | Bağımsız kod incelemesi | Sınavı olan veya yetkinliği kalkan kişi eşleşebiliyordu | Kurallar seçim anında yeniden denetleniyor |
+| Aynı saniyedeki kayıtlarda en yeni yedek siliniyordu | Bağımsız kod incelemesi | Son yedek kaybolabiliyordu | Yedek sırası düzeltildi |
+
+Kod incelemesi, kodu yazandan farklı bir yapay zeka aracına yaptırılmıştır. 25 bulgudan kod hatası olanlar düzeltilmiş, davranışı etkileyenler için test eklenmiştir. Kod ile rapor arasındaki farklar ise raporda düzeltilmiştir. Bilinen bir sınır bırakılmıştır: dosya yeniden açıldığında, daha önce eğitimde kullanılmış sonuçlar da "yeni" sayılır. Bu durum gereksiz bir eğitim denemesine yol açabilir, kabul kuralını etkilemez. Bu düzeltmelerden sonra model yeniden eğitilmiş ve bütün ölçümler daha önce kullanılmamış kampüslerle tekrarlanmıştır.
+
 ### 4.1. SONUÇLANDIRMA
 
 Sistem, zorunlu gereksinimleri karşıladığında ve kabul testleri tamamlandığında sonuçlandırılacaktır.
 
-Sonuçlandırma, kod yazımının bittiği gün değil, program ile rapor aynı davranışı anlattığı gün tamamlanmış sayılacaktır. Raporda "uygulamadan sonra" olarak bırakılan sonuçlar doldurulacak, ön denemeyle farklı çıkan değerler açıklanacaktır.
+Sonuçlandırma, kod yazımının bittiği gün değil, program ile rapor aynı davranışı anlattığı gün tamamlanmış sayılacaktır. Ön denemeyle farklı çıkan değerler 4.0.3'te açıklanmıştır.
 
 #### 4.1.1. ESKİ SİSTEMDEN YENİ SİSTEME GEÇİŞ
 
@@ -2538,15 +2709,15 @@ Henüz son tarihi gelmemiş talepler karşılanma oranına katılmayacaktır. Bu
 
 | Hedef | Ölçüt | Python ön denemesi | C++ sonucu |
 |---|---|---|---|
-| H-1 | T-06, T-17 | – | Uygulamadan sonra |
-| H-2 | T-03, T-10, T-22 | – | Uygulamadan sonra |
-| H-3 | YZ-2, YZ-6 | Sağlandı | Uygulamadan sonra |
-| H-3 | YZ-10 | %55 (sınır %60) | Uygulamadan sonra |
-| H-4 | YZ-7, YZ-8 | Denenmedi | Uygulamadan sonra |
-| H-5 | YZ-1 | Ön modelde sağlandı | Uygulamadan sonra |
-| H-6 | 3.6.5 ve T-01 – T-16 | – | Uygulamadan sonra |
+| H-1 | T-06, T-17 | – | Sağlandı |
+| H-2 | T-03, T-10, T-22 | – | Sağlandı |
+| H-3 | YZ-2, YZ-6 | Sağlandı | Sağlandı: +18,0 puan ilk öneri, +3,1 puan karşılanan talep |
+| H-3 | YZ-10 | %55 (sınır %60) | %58, sınıra yakın |
+| H-4 | YZ-7, YZ-8 | Denenmedi | Testler geçti; öğrenme kazancı gösterilemedi |
+| H-5 | YZ-1 | Ön modelde sağlandı | Sağlandı |
+| H-6 | 3.6.5 ve T-01 – T-16 | – | Sağlandı |
 
-Değerlendirmede şu sınırlar açıkça belirtilecektir:
+H-4 kısmen karşılanmıştır: sistem sonuçları kaydetmekte ve kötü modeli reddetmekte, ancak kullanım sırasında belirgin biçimde iyileşmemektedir (4.0.4). Diğer sınırlar şunlardır:
 
 - Başarı oranları sentetik veriye aittir.
 - KDA-S bir benzetimdir; çevrim kazancı gerçek süre kazancı değildir.
@@ -2687,7 +2858,7 @@ Yedekleme, kullanıcı verisini ve kaynak kodu kapsayacaktır.
 
 Mevcut kod, `.bin` dosyasını önce `.tmp` olarak yazmakta ve son beş yedeği saklamaktadır. Bu davranış sürüm 2'de korunacaktır.
 
-Kaynak kod deposunda henüz commit yoktur. Y0'da ilk commit atılacak, `build/` klasörü depoya alınmayacak ve özel bir uzak kopya oluşturulacaktır.
+Kaynak kod yerel Git deposunda izlenmektedir; `build/` klasörü depoya alınmaz. Özel bir uzak kopya henüz oluşturulmamıştır.
 
 **Yedekleme planı**
 
@@ -2780,7 +2951,8 @@ Tekrarlanan sabitler `turler.h` içinde toplanacak, uzun fonksiyonlar görevleri
 
 | Borç | Planlanan çözüm |
 |---|---|
-| Testlerin D-1 – D-3'ü yakalamaması | T-17, T-18 ve genişletilmiş T-03 |
+| Testlerin D-1 – D-3'ü yakalamaması | T-17, T-18 ve genişletilmiş T-03 eklendi |
+| Geri bildirimdeki seçim yanlılığı | Sonraki sürümde keşif önerileri |
 | Yalnızca x86 desteği | Ders gereksinimi olduğu için korunacaktır |
 | Python ve C++ simülatörleri | Teslimde C++ sürümü esas alınacaktır |
 
@@ -2826,7 +2998,7 @@ Saklı yordam yoktur. Karşılığı olan Assembly yordamları C++ sürümleriyl
 
 #### 6.5.7. VERİ TABANI BOYUTUNUN KONTROL EDİLMESİ
 
-3.2.2'deki kayıt boyutlarına göre 200 destekçi, 1000 talep, 4096 geri bildirim ve iki model yaklaşık 137 KB yer tutacaktır. Dosya boyutu her sürümde bu hesapla karşılaştırılacaktır.
+3.2.2'deki kayıt boyutlarına göre 200 destekçi, 1000 talep, 4096 geri bildirim ve iki model yaklaşık 151 KB yer tutacaktır. Dosya boyutu her sürümde bu hesapla karşılaştırılacaktır.
 
 ### 6.6. SİSTEM KAYNAKLARININ EN İYİLENMESİ
 

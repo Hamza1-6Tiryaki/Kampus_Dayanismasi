@@ -122,7 +122,7 @@ void EkranModelCiz(D2dCizici& c,
                6.0f, bRenk, AlfaIle(bRenk, 0.0f), 0.0f);
     }
 
-    c.Yazi(L"Deneylerde anlamlı uyum için yaklaşık 500+ sonuç gerekti; 32 sonuç yalnızca deneme eşiğidir.",
+    c.Yazi(L"Yeniden eğitim yalnızca model gerilemiyorsa kabul edilir; deneylerde etkisi sınırlı kaldı (rapor 4.0.4).",
            ModelRect(solKart.left + 16.0f, barY + 42.0f, solKart.right - 16.0f, barY + 74.0f),
            c.mono11, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING,
            DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
