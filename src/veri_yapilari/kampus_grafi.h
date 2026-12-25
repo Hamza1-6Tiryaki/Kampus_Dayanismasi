@@ -33,6 +33,11 @@ namespace kampus::veri
         bool kenarEkle(int kaynak, int hedef, int mesafe, bool engelsiz, bool yonsuz = true);
         void temizle() noexcept;
         bool dugumGecerliMi(int dugum) const noexcept;
+        // Tek kaynaktan butun dugumlere en kisa mesafe. Ulasilamayan dugum: ULASILMAZ, onceki -1.
+        static constexpr int ULASILMAZ = 0x7FFFFFFF;
+        bool tumMesafeler(int baslangic, bool sadeceEngelsiz, int (&uzaklik)[MAKS_DUGUM], int (&onceki)[MAKS_DUGUM]) const;
+        // En kisa yol: butun kenarlar veya yalnizca engelsiz kenarlar.
+        bool dijkstra(int baslangic, int hedef, YolSonucu& sonuc, bool sadeceEngelsiz = false) const;
         bool engelsizDijkstra(int baslangic, int hedef, YolSonucu& sonuc) const;
         bool bfs(int baslangic, int hedef, YolSonucu& sonuc, bool sadeceEngelsiz = false) const;
 

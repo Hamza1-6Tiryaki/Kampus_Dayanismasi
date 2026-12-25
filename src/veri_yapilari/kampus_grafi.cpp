@@ -200,30 +200,25 @@ namespace kampus::veri
         return true;
     }
 
-    bool KampusGrafi::engelsizDijkstra(int baslangic, int hedef, YolSonucu& sonuc) const
+    bool KampusGrafi::tumMesafeler(int baslangic, bool sadeceEngelsiz,
+                                   int (&uzaklik)[MAKS_DUGUM], int (&onceki)[MAKS_DUGUM]) const
     {
-        sonucSifirla(sonuc);
-        if (!dugumGecerliMi(baslangic) || !dugumGecerliMi(hedef))
-        {
-            return false;
-        }
-
-        const int sonsuz = (std::numeric_limits<int>::max)();
-        int uzaklik[MAKS_DUGUM];
-        int onceki[MAKS_DUGUM];
         bool ziyaretEdildi[MAKS_DUGUM]{};
-
         for (int i = 0; i < MAKS_DUGUM; ++i)
         {
-            uzaklik[i] = sonsuz;
+            uzaklik[i] = ULASILMAZ;
             onceki[i] = -1;
+        }
+        if (!dugumGecerliMi(baslangic))
+        {
+            return false;
         }
         uzaklik[baslangic] = 0;
 
         for (int tur = 0; tur < MAKS_DUGUM; ++tur)
         {
             int enYakin = -1;
-            int enKisa = sonsuz;
+            int enKisa = ULASILMAZ;
             for (int i = 0; i < MAKS_DUGUM; ++i)
             {
                 if (!ziyaretEdildi[i] && uzaklik[i] < enKisa)
@@ -232,29 +227,20 @@ namespace kampus::veri
                     enYakin = i;
                 }
             }
-
             if (enYakin == -1)
-            {
-                break;
-            }
-            if (enYakin == hedef)
             {
                 break;
             }
             ziyaretEdildi[enYakin] = true;
 
-            for (const Kenar* kenar = komsular[enYakin];
-                 kenar != nullptr; kenar = kenar->sonraki)
+            for (const Kenar* kenar = komsular[enYakin]; kenar != nullptr; kenar = kenar->sonraki)
             {
-                if (!kenar->engelsiz || ziyaretEdildi[kenar->hedef])
+                if ((sadeceEngelsiz && !kenar->engelsiz) || ziyaretEdildi[kenar->hedef] ||
+                    enKisa > ULASILMAZ - kenar->mesafe)
                 {
                     continue;
                 }
-                if (uzaklik[enYakin] > sonsuz - kenar->mesafe)
-                {
-                    continue;
-                }
-                const int yeniMesafe = uzaklik[enYakin] + kenar->mesafe;
+                const int yeniMesafe = enKisa + kenar->mesafe;
                 if (yeniMesafe < uzaklik[kenar->hedef])
                 {
                     uzaklik[kenar->hedef] = yeniMesafe;
@@ -262,12 +248,25 @@ namespace kampus::veri
                 }
             }
         }
+        return true;
+    }
 
-        if (uzaklik[hedef] == sonsuz)
+    bool KampusGrafi::dijkstra(int baslangic, int hedef, YolSonucu& sonuc, bool sadeceEngelsiz) const
+    {
+        sonucSifirla(sonuc);
+        int uzaklik[MAKS_DUGUM];
+        int onceki[MAKS_DUGUM];
+        if (!dugumGecerliMi(hedef) || !tumMesafeler(baslangic, sadeceEngelsiz, uzaklik, onceki) ||
+            uzaklik[hedef] == ULASILMAZ)
         {
             return false;
         }
         return yolOlustur(baslangic, hedef, onceki, uzaklik[hedef], sonuc);
+    }
+
+    bool KampusGrafi::engelsizDijkstra(int baslangic, int hedef, YolSonucu& sonuc) const
+    {
+        return dijkstra(baslangic, hedef, sonuc, true);
     }
 
     bool KampusGrafi::bfs(int baslangic, int hedef, YolSonucu& sonuc, bool sadeceEngelsiz) const
