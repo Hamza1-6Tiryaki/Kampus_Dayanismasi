@@ -113,6 +113,8 @@ static void HaftalikSinir() {
     K(m.oner(r, t) && r.kartlar[0].ogrNo == 2u, "tek aday sinirda olsa da onerilir");
     m.destekciKaydet(D(3u, 1), asm_cekirdek::Paketle_ASM(P(0, 0, 1)));
     K(m.oner(r, t) && r.kartSayisi == 1 && r.kartlar[0].ogrNo == 3u && r.elenen.haftalikSinir == 1, "baska aday varken haftalik sinirdaki onerilmez");
+    m.gunAyarla(702u);   // 696. gunun uzerinden 6 gun gecti: pencere hala dolu
+    K(m.oner(r, t) && r.kartSayisi == 1 && r.elenen.haftalikSinir == 1, "yedinci gun dolmadan sinir surer");
     m.gunAyarla(703u);
     K(m.oner(r, t) && r.kartSayisi == 2, "yedi gun gecince yeniden onerilebilir");
 }
