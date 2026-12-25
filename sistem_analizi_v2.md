@@ -935,7 +935,7 @@ Projede iki tür iş bulunmaktadır: arayüzü baştan belli olan işler (paketl
 
 Paket biçimi, iş tanımlayıcısı ve `.bin` düzeni gibi kararları baştan sabitlemek için uygundur. Zayıf yönü, modelin başarısız olduğunu ancak projenin sonunda göstermesidir.
 
-Bu yaklaşımın sabitleme disiplini özellikle `.bin` sürüm 2 için yararlıdır. Biçim sık değişirse eski kayıtlar açılamaz. Buna karşılık bütün geliştirmenin bitmesini bekleyip modeli en sonda sınamak kabul edilemez bir risktir.
+Bu yaklaşımın sabitleme disiplini özellikle `.bin` sürüm 3 için yararlıdır. Biçim sık değişirse eski kayıtlar açılamaz. Buna karşılık bütün geliştirmenin bitmesini bekleyip modeli en sonda sınamak kabul edilemez bir risktir.
 
 ##### 2.3.1.2. ÇEVİK YAKLAŞIMLAR (AGİLE)
 
@@ -958,7 +958,7 @@ Arayüzler baştan dondurulacak, geliştirme kısa yinelemelerle yürütülecekt
 | 32 bitlik paket alanları | Gizli nöron sayısı |
 | Boole fonksiyonu ve öncelik formülü | Eğitim ayarları |
 | İş tanımlayıcısının alanları | Ekran yerleşimi |
-| `.bin` sürüm 2 bölümleri | Haftalık görev sınırı |
+| `.bin` sürüm 3 bölümleri | Haftalık görev sınırı |
 | Kabul ölçütlerinin tanımı | Ölçütü karşılamak için kullanılan yöntem |
 
 Kabul ölçütleri sonuç görüldükten sonra değiştirilmeyecektir. Değişiklik zorunlu olursa eski ve yeni ölçüt birlikte raporlanacaktır.
