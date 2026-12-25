@@ -55,6 +55,15 @@ struct ModelBilgisi {
     int son32Tamam = 0, son32Toplam = 0;
 };
 
+// Defterdeki sonuclarin bir kisinin puanina etkisi: kisinin son onerisiyle ayni kosullarda iki kez puanlanir.
+struct OgrenmeSatiri {
+    std::uint32_t ogrNo = 0u;
+    int kategori = 0;
+    int mesafe = 0;              // yaklasik metre (oznitelikten)
+    int onceki = 0, simdiki = 0; // 0..255: defterdeki sonuclar yokken / varken
+    int oneri = 0, kabul = 0, tamam = 0;   // yalnizca defterdeki sonuclar
+};
+
 struct EgitimSonucu {
     bool calisti = false;        // yeterli sonuc yoksa false
     bool kabulEdildi = false;
@@ -97,6 +106,8 @@ public:
     std::size_t geriAlDerinligi() const;
 
     ModelBilgisi modelBilgisi() const;
+    // Degisimi en buyuk olandan baslayarak yazar; donen deger gecmisi olan toplam kisi sayisidir.
+    int ogrenilenler(OgrenmeSatiri* dizi, int kapasite) const;
     EgitimSonucu yenidenEgit(bool zorla = false);    // en az 32 yeni sonuc gerekir (zorla: en az 1)
     bool modelGeri();                                // onceki surume doner
     const yz::UyumModeli& model() const;

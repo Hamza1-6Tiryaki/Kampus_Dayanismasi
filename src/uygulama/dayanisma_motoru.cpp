@@ -1,6 +1,7 @@
 #include "dayanisma_motoru.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <vector>
 
 #include "../asm_cekirdek/mux_sayac_asm.h"
@@ -600,6 +601,55 @@ ModelBilgisi DayanismaMotoru::modelBilgisi() const {
     }
     return b;
 }
+int DayanismaMotoru::ogrenilenler(OgrenmeSatiri* dizi, int kapasite) const {
+    const Ic& s = *ic_;
+    struct Kisi { OgrenmeSatiri r; int son = -1, suren = 0; int is[16] = {}; };   // is: kategoriye gore tamamlanan
+    std::vector<Kisi> l;
+    veri::HashTablosu<std::uint32_t, int> yer{HASH_TABLO_BOYUTU};
+    for (int i = 0; i < s.gbSayi; ++i) {
+        const GeriBildirim& g = s.gb[i];
+        const int* y = yer.bul(g.ogrNo);
+        if (y == nullptr) {
+            yer.ekle(g.ogrNo, static_cast<int>(l.size()));
+            l.push_back({});
+            l.back().r.ogrNo = g.ogrNo;
+        }
+        Kisi& k = y == nullptr ? l.back() : l[static_cast<std::size_t>(*y)];
+        ++k.r.oneri;
+        k.r.kabul += g.sonuc != Sonuc::RET;
+        k.suren += g.sonuc == Sonuc::BEKLIYOR;
+        if (g.sonuc == Sonuc::TAMAMLANDI) { ++k.r.tamam; ++k.is[g.kategori & 15u]; }
+        if (!g.eksik) k.son = i;                       // surum 2 kayitlari yeniden puanlanamaz
+    }
+    l.erase(std::remove_if(l.begin(), l.end(), [&](const Kisi& k) { return k.son < 0 || s.destekciler.bul(k.r.ogrNo) == nullptr; }), l.end());
+    std::vector<std::int8_t> oz;
+    for (Kisi& k : l) {
+        const GeriBildirim& g = s.gb[k.son];
+        const Destekci& d = *s.destekciler.bul(k.r.ogrNo);
+        k.r.kategori = g.kategori;
+        k.r.mesafe = (g.oz[yz::OZ_MESAFE] * 2000 + 63) / 127;
+        DestekciKaydi once = d.k;                      // defterdeki sonuclar yasanmamis gibi
+        const auto dus = [](std::uint32_t& x, int n) { x -= (std::min)(x, static_cast<std::uint32_t>(n)); };
+        dus(once.oneri, k.r.oneri); dus(once.kabul, k.r.kabul); dus(once.tamam, k.r.tamam);
+        once.aktifGorev = static_cast<std::uint8_t>(once.aktifGorev - (std::min)(static_cast<int>(once.aktifGorev), k.suren));
+        for (int c = 0; c < 16; ++c) once.deneyim[c] = static_cast<std::uint8_t>(once.deneyim[c] - (std::min)(static_cast<int>(once.deneyim[c]), k.is[c]));
+        std::int8_t x[yz::OZNITELIK_SAYISI];
+        std::copy(g.oz, g.oz + yz::OZNITELIK_SAYISI, x);
+        yz::KisiOznitelikleri(x, once, g.kategori, yz::Gecmis{}, s.kampus);
+        oz.insert(oz.end(), x, x + yz::OZNITELIK_SAYISI);
+        yz::KisiOznitelikleri(x, d.k, g.kategori, d.gecmis, s.kampus);
+        oz.insert(oz.end(), x, x + yz::OZNITELIK_SAYISI);
+    }
+    if (l.empty()) return 0;
+    std::vector<std::int32_t> z(l.size() * 2u);
+    std::vector<std::uint8_t> puan(z.size());
+    yz::AgPuanla_ASM(s.model, oz.data(), static_cast<int>(z.size()), z.data(), puan.data());
+    for (std::size_t i = 0u; i < l.size(); ++i) { l[i].r.onceki = puan[2u * i]; l[i].r.simdiki = puan[2u * i + 1u]; }
+    std::stable_sort(l.begin(), l.end(), [](const Kisi& a, const Kisi& b) { return std::abs(a.r.simdiki - a.r.onceki) > std::abs(b.r.simdiki - b.r.onceki); });
+    for (int i = 0; i < kapasite && i < static_cast<int>(l.size()); ++i) dizi[i] = l[static_cast<std::size_t>(i)].r;
+    return static_cast<int>(l.size());
+}
+
 const yz::UyumModeli& DayanismaMotoru::model() const { return ic_->model; }
 
 EgitimSonucu DayanismaMotoru::yenidenEgit(bool zorla) {

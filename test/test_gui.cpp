@@ -81,6 +81,7 @@ int main() {
     const std::uint32_t t = d.seciliTalepNo, ilk = d.sonOneri.kartlar[0].ogrNo;
     EkranOneriTikla(d, HIT_ONERI_RED_BASE, false);
     bool var = false; for (int i = 0; i < d.sonOneri.kartSayisi; ++i) var = var || d.sonOneri.kartlar[i].ogrNo == ilk;
+    { const uygulama::OgrenmeSatiri* o = nullptr; for (int i = 0; i < d.ogrenilenKisi && i < 8; ++i) if (d.ogrenilen[i].ogrNo == ilk) o = &d.ogrenilen[i]; K(o != nullptr && o->oneri == 1 && o->kabul == 0 && o->simdiki < o->onceki, "model ekrani reddedenin puan dususunu gosterir"); }
     K(d.sonOneri.kartSayisi > 0 && !var && m.modelBilgisi().etiketliSonuc == 2, "reddedilen aday listeden cikar, ret kaydedilir");
     const std::uint32_t sec = d.sonOneri.kartlar[0].ogrNo;
     EkranOneriTikla(d, HIT_ONERI_SEC_BASE, false);

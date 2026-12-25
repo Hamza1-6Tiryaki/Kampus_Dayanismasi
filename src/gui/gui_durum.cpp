@@ -172,6 +172,10 @@ void CanliVeriMetrikleriniGuncelle(GuiDurum& d) {
                      static_cast<double>(d.canliHashKova);
 }
 
+void OgrenilenleriYenile(GuiDurum& d) {
+    d.ogrenilenKisi = d.sistem.Motor().ogrenilenler(d.ogrenilen, 8);
+}
+
 void CanliOzetYenile(GuiDurum& d) {
     const auto& motor = d.sistem.Motor();
     const std::uint32_t bugun = motor.bugun();
@@ -228,6 +232,7 @@ void CanliOzetYenile(GuiDurum& d) {
     } else if (d.gecmisSeciliIndeks >= static_cast<int>(d.canliGecmis.size())) {
         d.gecmisSeciliIndeks = static_cast<int>(d.canliGecmis.size()) - 1;
     }
+    OgrenilenleriYenile(d);
 
     CanliVeriMetrikleriniGuncelle(d);
 }

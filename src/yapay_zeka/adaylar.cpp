@@ -45,6 +45,17 @@ void GecmisOznitelikleri(std::int8_t* oz, const Gecmis& kisi, const Gecmis& kamp
 }
 } // namespace
 
+void KisiOznitelikleri(std::int8_t* oz, const DestekciKaydi& d, int kategori, const Gecmis& kisi, const Gecmis& kampus) {
+    oz[OZ_KABUL_ORANI] = Oran127(d.kabul, d.oneri);
+    // Suren gorevler henuz basarisiz sayilmaz: payda yalnizca sonuclanan kabullerdir.
+    const std::uint32_t acikIs = d.kabul - d.tamam < d.aktifGorev ? d.kabul - d.tamam : d.aktifGorev;
+    oz[OZ_TAMAM_ORANI] = Oran127(d.tamam, d.kabul - acikIs);
+    const int deneyim = d.deneyim[kategori & 0x0F];
+    oz[OZ_DENEYIM] = Olcek127(deneyim, 15);
+    oz[OZ_USTALIK] = Olcek127(deneyim, 3);
+    GecmisOznitelikleri(oz, kisi, kampus);
+}
+
 int SonYediGunKabul(const DestekciKaydi& d, std::uint32_t gun) {
     int n = 0;
     for (std::uint16_t k : d.kabulGun)
@@ -86,19 +97,12 @@ Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const Pake
     a.oz[OZ_UST_DONEM] = bit((dp.bayrak & BAYRAK_UST_DONEM) != 0u);
     a.oz[OZ_LAB] = bit((dp.bayrak & BAYRAK_LAB_YETKI) != 0u);
     a.oz[OZ_AKTIF_GOREV] = Olcek127(d.aktifGorev, 5);
-    a.oz[OZ_KABUL_ORANI] = Oran127(d.kabul, d.oneri);
-    // Suren gorevler henuz basarisiz sayilmaz: payda yalnizca sonuclanan kabullerdir.
-    const std::uint32_t acikIs = d.kabul - d.tamam < d.aktifGorev ? d.kabul - d.tamam : d.aktifGorev;
-    a.oz[OZ_TAMAM_ORANI] = Oran127(d.tamam, d.kabul - acikIs);
-    const int deneyim = d.deneyim[t.paket.kategori & 0x0Fu];
-    a.oz[OZ_DENEYIM] = Olcek127(deneyim, 15);
     a.oz[OZ_YETERLI_SAAT] = Olcek127(a.ortakSaat, 6);
-    a.oz[OZ_USTALIK] = Olcek127(deneyim, 3);
     a.oz[OZ_KAT_LAB] = bit(t.paket.kategori == 1u);
     a.oz[OZ_KAT_MENTOR] = bit(t.paket.kategori == 3u);
     a.oz[OZ_YAKIN_MESAFE] = Olcek127(mesafe, 1000);
     static const Gecmis bos;
-    GecmisOznitelikleri(a.oz, kisi != nullptr ? *kisi : bos, t.kampus != nullptr ? *t.kampus : bos);
+    KisiOznitelikleri(a.oz, d, t.paket.kategori, kisi != nullptr ? *kisi : bos, t.kampus != nullptr ? *t.kampus : bos);
     return Elenme::UYGUN;
 }
 

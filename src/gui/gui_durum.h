@@ -142,6 +142,8 @@ struct GuiDurum {
     // Model ekrani durumu
     kampus::uygulama::EgitimSonucu sonEgitim{};
     bool sonEgitimVar = false;
+    kampus::uygulama::OgrenmeSatiri ogrenilen[8]{};   // puani en cok degisen kisiler
+    int ogrenilenKisi = 0;
     bool modelGeriOnayBekliyor = false;
     std::string modelDurumMesaji;
 
@@ -211,6 +213,7 @@ void DemoBaslat(GuiDurum& d);
 // Canli veri metriklerini (Ekran 0, 3, 5) gunceller.
 void CanliVeriMetrikleriniGuncelle(GuiDurum& d);
 void CanliOzetYenile(GuiDurum& d);
+void OgrenilenleriYenile(GuiDurum& d);   // model veya sonuclar degisince
 
 // Ekran 6 (KDA-32) icin secili demo + 4 senaryo CPI onbellegini tek seferde hesaplar.
 void Kda32YenidenHesapla(GuiDurum& d);

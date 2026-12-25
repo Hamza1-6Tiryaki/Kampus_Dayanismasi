@@ -2310,7 +2310,7 @@ Uyum Ağı yedi durumun hepsinde sabit yöntemlerden yüksek sonuç vermiştir. 
 | Öneriler | Üç aday, puan, gerekçe, seç/reddet | Tamamlandı |
 | Harita | Normal ve engelsiz rota | Var; D-2 düzeltildi |
 | KDA-S | PE dizisi, girdi ve toplam akışı, çevrim sayacı | Tamamlandı |
-| Model | Sürüm, sonuç sayıları, yeniden eğitim, önceki sürüm | Tamamlandı |
+| Model | Kişilerin öğrenilen puan değişimi, ağırlıklar, yeniden eğitim, önceki sürüm | Tamamlandı |
 | KDA-32 | Boru hattı ve CPI | Var |
 
 Aşağıdaki görüntüler çalışan programdan alınmıştır. Kişiler ve değerler sentetiktir.
@@ -2323,9 +2323,9 @@ Profil ekranında yetkinlikler, haftalık boş saatler ve sınav günleri girili
 
 Öneriler ekranında en fazla üç aday bulunacaktır. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alacaktır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilecektir. Sayısal puan yalnızca sunum modunda görünecektir. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
 
-@@RESIM 05e_oneriler_gecmis_aydinlik|Geçmişten öğrenme: üç hafta sonra aynı türden talep
+@@RESIM 05f_oneriler_sonra_aydinlik|Geçmişten öğrenme: dört hafta sonra aynı türden talep
 
-İkinci görüntüde #1005 aynı türden üç talebi reddetmiş, #1008 üçünü tamamlamıştır. #1008'in puanı 197'den 220'ye çıkmış, önceki birinci #1005 ilk üçün dışında kalmıştır. Bu sırada yeniden eğitim yapılmamıştır.
+Bu görüntüden önce aynı türden taleplerde #1009 birinci sıradaydı. #1009 bir talebi reddetmiş, #1008 üç talebi tamamlamıştır. Sonuçta #1008 birinci olmuş, #1009 ilk üçün dışında kalmıştır. Bu sırada yeniden eğitim yapılmamıştır; puan değişimleri aşağıdaki model ekranında görülmektedir.
 
 @@RESIM 09_kdas_aydinlik|KDA-S ekranı: çalışan PE'ler koyu gösterilir
 
@@ -2333,7 +2333,7 @@ KDA-S ekranında kullanıcı çevrimleri tek tek ilerletebilecektir. O anda çal
 
 @@RESIM 10_model_aydinlik|Uyum Ağı model ekranı
 
-Model ekranı sürümü, etiketli sonuç sayısını ve son eğitimin sonucunu gösterir. "Önceki sürüme dön" işlemi onay isteyecektir.
+Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğini gösterir. Her kişi son önerisiyle aynı koşullarda iki kez puanlanır: sonuçlar hiç olmasaydı ve şimdi. Örnekte #1009'un puanı bir ret sonrasında 196'dan 182'ye inmiş, #1008'in puanı üç tamamlanan işle 205'ten 212'ye çıkmıştır. Yeniden eğitim, ek kazancı ölçülemediği için ekranda ikincil bir bölümdür. "Önceki Sürüme Dön" işlemi onay ister.
 
 **Arayüzde gösterilecek durum mesajları**
 
@@ -2519,8 +2519,8 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kalicilik_log` | Sürüm 1 dosyası ve günlük | 45 | 0 |
 | `test_kalicilik_v2` | Sürüm 2 ve 3 dosyaları | 114 | 0 |
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
-| `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.893 | 0 |
-| `test_gui` | Düğmeler, dosyadan yükleme ve 40.000 rastgele tıklama | 32 | 0 |
+| `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
+| `test_gui` | Düğmeler, dosyadan yükleme ve 40.000 rastgele tıklama | 33 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca bu rapordaki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 

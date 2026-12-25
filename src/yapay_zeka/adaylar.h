@@ -33,6 +33,8 @@ std::int8_t Oran127(std::uint32_t basari, std::uint32_t deneme);  // (basari+1)/
 int KategoriZorlugu(std::uint32_t oneri, std::uint32_t tamam);    // 1 - (tamam+1)/(oneri+2)
 int MesafeBandi(std::int8_t ozMesafe);                            // 0 yakin (< ~350 m), 1 orta (< ~750 m), 2 uzak
 void GecmiseYaz(Gecmis& g, std::int8_t ozMesafe, bool kabul);     // bir onerinin cevabi
+// Kisinin gecmisine bagli butun oznitelikleri yazar: oranlar, deneyim, kisi ve kampus gecmisi. Digerlerine dokunmaz.
+void KisiOznitelikleri(std::int8_t* oz, const DestekciKaydi& d, int kategori, const Gecmis& kisi, const Gecmis& kampus);
 int SonYediGunKabul(const DestekciKaydi& d, std::uint32_t gun);
 
 // mesafe < 0: yol yok. Uygunsa aday doldurulur.

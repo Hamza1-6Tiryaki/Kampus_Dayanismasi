@@ -48,7 +48,7 @@ void EkranModelCiz(D2dCizici& c,
     const kampus::uygulama::ModelBilgisi bilgi = d.sistem.Motor().modelBilgisi();
     const kampus::yz::UyumModeli& model = d.sistem.Motor().model();
 
-    c.Yazi(L"Uyum Ağı Model Yönetimi (32-32-2)",
+    c.Yazi(L"Uyum Ağı: Öğrenme ve Model (32-32-2)",
            ModelRect(sol, ust, sag, ust + 28.0f), c.baslik20, tema.yaziAna);
 
     // Zorunlu uyari bandi: "Sentetik veriyle egitildi"
@@ -59,149 +59,108 @@ void EkranModelCiz(D2dCizici& c,
            ModelRect(uyariKutu.left + 14.0f, uyariKutu.top, uyariKutu.right - 14.0f, uyariKutu.bottom),
            c.govde12Kalin, tema.amber);
 
-    // 5 KPI karti
+    // 4 KPI karti
     const float kpiY = uyariY + 50.0f;
     const float kpiH = 88.0f;
     const float kpiGap = 10.0f;
-    const float kpiW = (gen - 4.0f * kpiGap) / 5.0f;
+    const float kpiW = (gen - 3.0f * kpiGap) / 4.0f;
+    const auto kpi = [&](int i, const std::wstring& baslik, const std::wstring& deger, const std::wstring& alt, D2D1_COLOR_F renk) {
+        const float x = sol + static_cast<float>(i) * (kpiW + kpiGap);
+        KpiKartiCiz(c, tema, ModelRect(x, kpiY, x + kpiW, kpiY + kpiH), baslik, deger, alt, renk);
+    };
+    std::wstring son32Alt = L"Henüz sonuç yok";
+    if (bilgi.son32Toplam > 0) son32Alt = L"Tamamlama: %" + std::to_wstring((bilgi.son32Tamam * 100 + bilgi.son32Toplam / 2) / bilgi.son32Toplam);
+    kpi(0, L"Etkin Model", L"v" + std::to_wstring(bilgi.surum), bilgi.oncekiVar ? L"Önceki: v" + std::to_wstring(bilgi.oncekiSurum) : L"Başlangıç modeli", tema.mavi);
+    kpi(1, L"Geçmişinden Öğrenilen Kişi", std::to_wstring(d.ogrenilenKisi), L"Her sonuçta güncellenir", tema.mor);
+    kpi(2, L"Kayıtlı Sonuç", std::to_wstring(bilgi.etiketliSonuc), L"Kabul, ret ve tamamlama", tema.turkuaz);
+    kpi(3, L"Son 32'de Tamamlanan", std::to_wstring(bilgi.son32Tamam) + L" / " + std::to_wstring(bilgi.son32Toplam), son32Alt, tema.yesil);
 
-    const std::wstring oncekiStr = bilgi.oncekiVar
-        ? (L"v" + std::to_wstring(bilgi.oncekiSurum)) : L"Yok";
-    std::wstring son32Str = std::to_wstring(bilgi.son32Tamam) + L" / " + std::to_wstring(bilgi.son32Toplam);
-    std::wstring son32Alt = L"Son 32 sonuç";
-    if (bilgi.son32Toplam > 0) {
-        char pctBuf[32]{};
-        const double pct = (static_cast<double>(bilgi.son32Tamam) * 100.0) /
-                           static_cast<double>(bilgi.son32Toplam);
-        std::snprintf(pctBuf, sizeof(pctBuf), "Tamamlama: %%%.1f", pct);
-        son32Alt = Utf8ToWide(pctBuf);
-    }
-
-    KpiKartiCiz(c, tema, ModelRect(sol, kpiY, sol + kpiW, kpiY + kpiH),
-                L"Etkin Sürüm", L"v" + std::to_wstring(bilgi.surum),
-                L"Tohum: " + std::to_wstring(bilgi.tohum), tema.mavi);
-    KpiKartiCiz(c, tema, ModelRect(sol + (kpiW + kpiGap), kpiY, sol + 2.0f * kpiW + kpiGap, kpiY + kpiH),
-                L"Önceki Sürüm", oncekiStr,
-                bilgi.oncekiVar ? L"Geri dönülebilir" : L"Yedek sürüm yok", tema.mor);
-    KpiKartiCiz(c, tema, ModelRect(sol + 2.0f * (kpiW + kpiGap), kpiY, sol + 3.0f * kpiW + 2.0f * kpiGap, kpiY + kpiH),
-                L"Etiketli Sonuç", std::to_wstring(bilgi.etiketliSonuc),
-                L"Eğitimde kullanılabilir", tema.turkuaz);
-    KpiKartiCiz(c, tema, ModelRect(sol + 3.0f * (kpiW + kpiGap), kpiY, sol + 4.0f * kpiW + 3.0f * kpiGap, kpiY + kpiH),
-                L"Yeni Sonuç", std::to_wstring(bilgi.yeniSonuc) + L" / 32",
-                L"Son eğitimden beri", bilgi.yeniSonuc >= 32 ? tema.yesil : tema.amber);
-    KpiKartiCiz(c, tema, ModelRect(sol + 4.0f * (kpiW + kpiGap), kpiY, sag, kpiY + kpiH),
-                L"Son 32'de Tamamlanan", son32Str, son32Alt, tema.yesil);
-
-    // Alt iki sutun: Sol (Egitim & Geri Alma + EgitimSonucu), Sag (Agirlik / Nicemleme Ozeti)
     const float anaY = kpiY + kpiH + 14.0f;
     const float anaH = alan.bottom - 14.0f - anaY;
     const float solW = gen * 0.56f;
     const float sagX = sol + solW + 14.0f;
     const float sagW = sag - sagX;
 
-    // SOL KART
-    const D2D1_RECT_F solKart = ModelRect(sol, anaY, sol + solW, anaY + anaH);
+    // SOL KART: sonuclarin kisilerin puanina etkisi
+    const float egitimH = 96.0f;
+    const D2D1_RECT_F solKart = ModelRect(sol, anaY, sol + solW, anaY + anaH - egitimH - 12.0f);
     c.Kutu(solKart, 10.0f, tema.yuzey1, tema.kenarlik, 1.0f);
+    const float ks = solKart.left + 16.0f, kg = solKart.right - 16.0f;
+    c.Yazi(L"Geçmişten Öğrenme: Kişilerin Puanı Nasıl Değişti?",
+           ModelRect(ks, solKart.top + 12.0f, kg, solKart.top + 36.0f), c.altBaslik15, tema.yaziAna);
+    c.Yazi(L"Aynı koşullarda puan: kayıtlı sonuçlar olmasaydı → şimdi",
+           ModelRect(ks, solKart.top + 38.0f, kg, solKart.top + 58.0f), c.govde12Kalin, tema.yaziIkincil);
 
-    c.Yazi(L"Yeniden Eğitim ve Sürüm Kontrolü",
-           ModelRect(solKart.left + 16.0f, solKart.top + 12.0f, solKart.right - 16.0f, solKart.top + 36.0f),
-           c.altBaslik15, tema.yaziAna);
-
-    // Yeni sonuc ilerleme cubugu (0..32) + deneme esigi bilgi satiri
-    const float barY = solKart.top + 44.0f;
-    c.Yazi(L"Otomatik / Manuel Eğitim Eşiği (32 yeni etiketli sonuç):",
-           ModelRect(solKart.left + 16.0f, barY, solKart.right - 16.0f, barY + 20.0f),
-           c.govde12Kalin, tema.yaziIkincil);
-    const D2D1_RECT_F ilerKutu = ModelRect(solKart.left + 16.0f, barY + 24.0f, solKart.right - 16.0f, barY + 38.0f);
-    c.Kutu(ilerKutu, 6.0f, tema.yuzey2, tema.kenarlik, 0.8f);
-    const float oran = (std::min)(1.0f, static_cast<float>((std::max)(0, bilgi.yeniSonuc)) / 32.0f);
-    if (oran > 0.01f) {
-        const D2D1_COLOR_F bRenk = (bilgi.yeniSonuc >= 32) ? tema.yesil : tema.mavi;
-        c.Kutu(ModelRect(ilerKutu.left, ilerKutu.top,
-                         ilerKutu.left + (ilerKutu.right - ilerKutu.left) * oran, ilerKutu.bottom),
-               6.0f, bRenk, AlfaIle(bRenk, 0.0f), 0.0f);
+    if (d.ogrenilenKisi == 0) {
+        c.Yazi(L"Henüz sonuç yok. Bir öneriyi seçip tamamladığında veya reddettiğinde o kişinin puan değişimi burada görünür.",
+               ModelRect(ks, solKart.top + 76.0f, kg, solKart.top + 126.0f),
+               c.govde13, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
+    }
+    const float satirAdim = 38.0f;
+    const float listeUst = solKart.top + 66.0f;
+    const int sigan = (std::max)(0, static_cast<int>((solKart.bottom - 28.0f - listeUst) / satirAdim));
+    const int satirSayisi = (std::min)({d.ogrenilenKisi, 8, sigan});
+    for (int i = 0; i < satirSayisi; ++i) {
+        const auto& o = d.ogrenilen[i];
+        const int fark = o.simdiki - o.onceki;
+        const D2D1_COLOR_F renk = fark > 0 ? tema.yesil : (fark < 0 ? tema.kirmizi : tema.yaziIkincil);
+        const float y = listeUst + static_cast<float>(i) * satirAdim;
+        const D2D1_RECT_F r = ModelRect(ks, y, kg, y + satirAdim - 5.0f);
+        c.Kutu(r, 6.0f, tema.yuzey2, tema.kenarlik, 0.7f);
+        const float puanSol = r.right - 178.0f;
+        c.Yazi(L"#" + std::to_wstring(o.ogrNo), ModelRect(r.left + 10.0f, r.top, r.left + 96.0f, r.bottom), c.govde12Kalin, tema.yaziAna);
+        std::wstring neden = std::to_wstring(o.oneri) + L" öneri: " + std::to_wstring(o.kabul) + L" kabul, " + std::to_wstring(o.oneri - o.kabul) + L" ret, " + std::to_wstring(o.tamam) + L" biten";
+        c.Yazi(neden, ModelRect(r.left + 98.0f, r.top + 1.0f, puanSol - 6.0f, r.top + 17.0f), c.mono11, tema.yaziAna);
+        c.Yazi(std::wstring(KategoriAdi(static_cast<std::uint32_t>(o.kategori))) + L", ~" + std::to_wstring(o.mesafe) + L" m",
+               ModelRect(r.left + 98.0f, r.top + 16.0f, puanSol - 6.0f, r.bottom - 1.0f), c.mono11, tema.yaziIkincil);
+        c.Yazi(std::to_wstring(o.onceki) + L" → " + std::to_wstring(o.simdiki), ModelRect(puanSol, r.top, r.right - 66.0f, r.bottom),
+               c.mono12, tema.yaziAna, DWRITE_TEXT_ALIGNMENT_TRAILING);
+        const D2D1_RECT_F rz = ModelRect(r.right - 58.0f, r.top + 5.0f, r.right - 6.0f, r.bottom - 5.0f);
+        c.Kutu(rz, 5.0f, AlfaIle(renk, 0.16f), AlfaIle(renk, 0.60f), 0.9f);
+        c.Yazi((fark > 0 ? L"+" : L"") + std::to_wstring(fark), rz, c.mono12, renk, DWRITE_TEXT_ALIGNMENT_CENTER);
+    }
+    if (d.ogrenilenKisi > 0) {
+        std::wstring alt = L"Puan 0–255; iki puan da aynı modelle hesaplanır.";
+        if (d.ogrenilenKisi > satirSayisi) alt += L" En çok değişen " + std::to_wstring(satirSayisi) + L" kişi gösteriliyor.";
+        c.Yazi(alt, ModelRect(ks, solKart.bottom - 24.0f, kg, solKart.bottom - 6.0f), c.mono11, tema.yaziSoluk);
     }
 
-    c.Yazi(L"Ağ, kişi ve kampüs geçmişini her öneride okur; yeniden eğitim olmadan da son sonuçlara göre puan değişir (rapor 4.0.4).",
-           ModelRect(solKart.left + 16.0f, barY + 42.0f, solKart.right - 16.0f, barY + 74.0f),
-           c.mono11, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING,
-           DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
-
-    // Dugmeler: "Yeniden Egit" ve "Onceki Surume Don" (ikinci tiklamada onay)
-    const float btnY = barY + 80.0f;
-    c.TintButon(ModelRect(solKart.left + 16.0f, btnY, solKart.left + 190.0f, btnY + 40.0f),
-                L"Yeniden Eğit", tema.yesil, true,
+    // SOL ALT: yeniden egitim (istege bagli)
+    const D2D1_RECT_F egKart = ModelRect(sol, solKart.bottom + 12.0f, sol + solW, anaY + anaH);
+    c.Kutu(egKart, 10.0f, tema.yuzey1, tema.kenarlik, 1.0f);
+    const bool onay = d.modelGeriOnayBekliyor && bilgi.oncekiVar;
+    const float btnUst = egKart.top + 12.0f, btnAlt = btnUst + 32.0f;
+    c.Yazi(L"Yeniden Eğitim (isteğe bağlı)", ModelRect(ks, btnUst - 2.0f, ks + 220.0f, btnUst + 16.0f), c.govde12Kalin, tema.yaziAna);
+    c.Yazi(L"Yeni sonuç: " + std::to_wstring(bilgi.yeniSonuc) + L" / 32", ModelRect(ks, btnUst + 16.0f, ks + 220.0f, btnAlt + 2.0f),
+           c.mono11, bilgi.yeniSonuc >= 32 ? tema.yesil : tema.yaziIkincil);
+    c.TintButon(ModelRect(kg - 316.0f, btnUst, kg - 196.0f, btnAlt), L"Yeniden Eğit", tema.yesil, false,
                 hitler.HoverMi(HIT_MODEL_YENIDEN_EGIT), hitler, HIT_MODEL_YENIDEN_EGIT);
-
-    if (d.modelGeriOnayBekliyor && bilgi.oncekiVar) {
-        c.TintButon(ModelRect(solKart.left + 202.0f, btnY, solKart.right - 104.0f, btnY + 40.0f),
-                    L"Onayla: v" + std::to_wstring(bilgi.oncekiSurum) + L" Sürümüne Dön",
-                    tema.kirmizi, true,
+    if (onay) {
+        c.TintButon(ModelRect(kg - 188.0f, btnUst, kg - 66.0f, btnAlt), L"Onayla: v" + std::to_wstring(bilgi.oncekiSurum), tema.kirmizi, true,
                     hitler.HoverMi(HIT_MODEL_GERI_DON), hitler, HIT_MODEL_GERI_DON);
-        c.TintButon(ModelRect(solKart.right - 96.0f, btnY, solKart.right - 16.0f, btnY + 40.0f),
-                    L"İptal", tema.kenarlikVurgu, false,
+        c.TintButon(ModelRect(kg - 58.0f, btnUst, kg, btnAlt), L"İptal", tema.kenarlikVurgu, false,
                     hitler.HoverMi(HIT_MODEL_GERI_IPTAL), hitler, HIT_MODEL_GERI_IPTAL);
     } else {
-        c.TintButon(ModelRect(solKart.left + 202.0f, btnY, solKart.left + 402.0f, btnY + 40.0f),
-                    L"Önceki Sürüme Dön", tema.amber, false,
+        c.TintButon(ModelRect(kg - 188.0f, btnUst, kg, btnAlt), L"Önceki Sürüme Dön", tema.amber, false,
                     hitler.HoverMi(HIT_MODEL_GERI_DON), hitler, HIT_MODEL_GERI_DON);
     }
-
-    if (d.modelGeriOnayBekliyor && bilgi.oncekiVar) {
-        c.Yazi(L"Onay gerekiyor: Önceki sürüme dönmek için düğmeye ikinci kez tıklayın.",
-               ModelRect(solKart.left + 16.0f, btnY + 46.0f, solKart.right - 16.0f, btnY + 68.0f),
-               c.govde12Kalin, tema.kirmizi);
-    }
-
-    // Son EgitimSonucu kutusu
-    const float resY = btnY + 76.0f;
-    const D2D1_RECT_F resKutu = ModelRect(solKart.left + 16.0f, resY, solKart.right - 16.0f, solKart.bottom - 16.0f);
-    c.Kutu(resKutu, 8.0f, tema.yuzey2, tema.kenarlik, 1.0f);
-
-    c.Yazi(L"Son Eğitim Sonucu",
-           ModelRect(resKutu.left + 14.0f, resKutu.top + 10.0f, resKutu.right - 150.0f, resKutu.top + 32.0f),
-           c.govde12Kalin, tema.yaziAna);
-
-    if (!d.sonEgitimVar) {
-        c.Yazi(L"Henüz yeniden eğitim çalıştırılmadı. 32 yeni sonuç biriktiğinde 'Yeniden Eğit' düğmesi aday modeli ayrı doğrulama verisinde sınar.",
-               ModelRect(resKutu.left + 14.0f, resKutu.top + 40.0f, resKutu.right - 14.0f, resKutu.bottom - 38.0f),
-               c.govde13, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING,
-               DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
-    } else {
-        const wchar_t* durumStr = !d.sonEgitim.calisti
-            ? L"ÇALIŞTIRILMADI"
-            : (d.sonEgitim.kabulEdildi ? L"KABUL EDİLDİ" : L"REDDEDİLDİ");
-        const D2D1_COLOR_F durumRnk = !d.sonEgitim.calisti
-            ? tema.amber
-            : (d.sonEgitim.kabulEdildi ? tema.yesil : tema.kirmizi);
-
-        const D2D1_RECT_F rz = ModelRect(resKutu.right - 144.0f, resKutu.top + 8.0f, resKutu.right - 12.0f, resKutu.top + 32.0f);
-        c.Kutu(rz, 6.0f, AlfaIle(durumRnk, 0.16f), AlfaIle(durumRnk, 0.70f), 1.0f);
-        c.Yazi(durumStr, rz, c.mono11, durumRnk, DWRITE_TEXT_ALIGNMENT_CENTER);
-
-        if (d.sonEgitim.calisti) {
-            char hataBuf[96]{};
-            std::snprintf(hataBuf, sizeof(hataBuf), "Eski Hata: %.4f   |   Yeni Hata: %.4f",
-                          d.sonEgitim.eskiHata, d.sonEgitim.yeniHata);
-            c.Yazi(Utf8ToWide(hataBuf),
-                   ModelRect(resKutu.left + 14.0f, resKutu.top + 38.0f, resKutu.right - 14.0f, resKutu.top + 60.0f),
-                   c.mono12, tema.mavi);
+    // Tek satir durum: onay > son islem > son egitim > aciklama
+    std::wstring durum = L"Ağırlıkları değiştirir. Aday model ancak daha iyiyse kullanılır.";
+    D2D1_COLOR_F durumRenk = tema.yaziIkincil;
+    if (onay) { durum = L"Önceki sürüme dönmek için Onayla düğmesine bas."; durumRenk = tema.kirmizi; }
+    else if (!d.modelDurumMesaji.empty()) durum = Utf8ToWide(d.modelDurumMesaji);
+    else if (d.sonEgitimVar) {
+        if (!d.sonEgitim.calisti) durum = L"Yeniden eğitim için en az 32 yeni sonuç gerekiyor; şu an " + std::to_wstring(bilgi.yeniSonuc) + L" var.";
+        else {
+            durum = Utf8ToWide(d.sonEgitim.mesaj);
+            char h[64]{};
+            std::snprintf(h, sizeof(h), " (hata %.4f → %.4f)", d.sonEgitim.eskiHata, d.sonEgitim.yeniHata);
+            durum += Utf8ToWide(h);
+            durumRenk = d.sonEgitim.kabulEdildi ? tema.yesil : tema.amber;
         }
-
-        const std::wstring msg = d.sonEgitim.mesaj.empty()
-            ? L"Eğitim mesajı yok."
-            : Utf8ToWide(d.sonEgitim.mesaj);
-        c.Yazi(msg,
-               ModelRect(resKutu.left + 14.0f, resKutu.top + 64.0f, resKutu.right - 14.0f, resKutu.bottom - 34.0f),
-               c.govde13, tema.yaziAna, DWRITE_TEXT_ALIGNMENT_LEADING,
-               DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
     }
-
-    if (!d.modelDurumMesaji.empty()) {
-        c.Yazi(Utf8ToWide(d.modelDurumMesaji),
-               ModelRect(resKutu.left + 14.0f, resKutu.bottom - 28.0f, resKutu.right - 14.0f, resKutu.bottom - 6.0f),
-               c.mono11, tema.turkuaz);
-    }
+    c.Yazi(durum, ModelRect(ks, btnAlt + 8.0f, kg, egKart.bottom - 6.0f), c.mono11, durumRenk,
+           DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
 
     // SAG KART: Model Mimarisi & Tam Sayi Nicemleme Ozeti
     const D2D1_RECT_F sagKart = ModelRect(sagX, anaY, sagX + sagW, anaY + anaH);
@@ -270,6 +229,7 @@ bool EkranModelTikla(GuiDurum& d, int hitId, bool sagTik) {
         d.sonEgitimVar = true;
         if (d.sonEgitim.kabulEdildi) {
             KdasBasaDon(d);
+            OgrenilenleriYenile(d);
         }
         GunlukEkle(d, d.sonEgitim.mesaj.empty() ? "Yeniden eğitim tamamlandı." : d.sonEgitim.mesaj);
         return true;
@@ -297,6 +257,7 @@ bool EkranModelTikla(GuiDurum& d, int hitId, bool sagTik) {
         d.modelGeriOnayBekliyor = false;
         if (d.sistem.Motor().modelGeri()) {
             KdasBasaDon(d);
+            OgrenilenleriYenile(d);
             const auto yeniBilgi = d.sistem.Motor().modelBilgisi();
             d.modelDurumMesaji = "Önceki model sürümüne dönüldü (v" + std::to_string(yeniBilgi.surum) + ").";
             GunlukEkle(d, d.modelDurumMesaji);

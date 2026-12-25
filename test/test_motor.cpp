@@ -290,6 +290,15 @@ static void GecmistenOgrenme() {
         for (int i = 0; i < 5; ++i) { const std::uint32_t t = y.talepAc(1u, P(0, 8, 1)); duser = duser && y.oner(o, t) && o.kartlar[0].puan < son; son = o.kartlar[0].puan; std::printf("  %d ret sonrasi uzak puan %d\n", i, son); y.reddet(t, 2u); }
         K(duser, "her ret sonrasinda uzak talebin puani duser");
     }
+    {   // Ekrandaki "kayitli sonuclar olmasaydi -> simdi" satirlari
+        OgrenmeSatiri l[8]; const int n = m.ogrenilenler(l, 8); const OgrenmeSatiri* a = nullptr; const OgrenmeSatiri* b = nullptr;
+        for (int i = 0; i < n; ++i) (l[i].ogrNo == 2u ? a : b) = &l[i];
+        K(n == 2 && a != nullptr && b != nullptr && a->oneri == 8 && a->kabul == 4 && a->tamam == 4 && b->kabul == 4, "ogrenilen kisiler ve sayilari");
+        // Son oneri yakin binaydi (100 m) ve kosullar esit: baslangic puanlari ayni; simdiki puan motorun verdigi puandir.
+        K(n == 2 && a->mesafe > 90 && a->mesafe < 110 && a->onceki == b->onceki && a->simdiki == yakin1[0] && b->simdiki == yakin1[1], "simdiki puan onerideki puanla ayni");
+        K(n == 2 && std::abs(l[0].simdiki - l[0].onceki) >= std::abs(l[1].simdiki - l[1].onceki) && m.ogrenilenler(l, 0) == 2, "en cok degisen once");
+        DayanismaMotoru y; Kur(y); K(y.ogrenilenler(l, 8) == 0, "sonuc yokken liste bos");
+    }
     // Ret geri alininca ve dosyadan yuklenince gecmis aynidir
     std::string s; const std::uint32_t t = m.talepAc(1u, P(0, 8, 1)); OneriSonucu o; m.oner(o, t); m.reddet(t, 3u); m.geriAl(s); m.geriAl(s);
     int p[2] = {};
