@@ -492,13 +492,13 @@ void testSurum1AcmaT21() {
     KONTROL(hedef.talepler.size() == 2u, "T-21: Surum 1 talepleri eksiksiz tasinmali");
     KONTROL(hedef.talepler[0].komut32 == k0 &&
                 hedef.talepler[0].paket32 == 0x0000000Fu &&
-                hedef.talepler[0].acilisGun == 0u &&
+                hedef.talepler[0].acilisGun == 3u &&
                 hedef.talepler[0].ogrNo == 0x123u &&
                 hedef.talepler[0].destekciNo == 0u &&
                 hedef.talepler[0].geriBildirimSirasi == 0xFFFFFFFFu,
             "T-21: Ilk talep Talep2Kaydi alanlari dogru olmali");
     KONTROL(hedef.talepler[1].komut32 == k1 &&
-                hedef.talepler[1].acilisGun == 0u &&
+                hedef.talepler[1].acilisGun == 9u &&
                 hedef.talepler[1].ogrNo == 0x456u &&
                 hedef.talepler[1].destekciNo == 0u &&
                 hedef.talepler[1].geriBildirimSirasi == 0xFFFFFFFFu,
@@ -712,6 +712,25 @@ void testDosyaKaydetYukleVeYedek() {
     KONTROL(anlik2EsitMi(kaynak, yuklenen),
             "Diskten yuklenen Surum 2 verisi son kayitla birebir eslesmeli");
 
+    // Ayni saniyede cok sayida kayit: en yeni yedek hicbir zaman silinmemeli (B-07)
+    {
+        const std::string hizliYol = (temel / "hizli.bin").string(), hizliYedek = (temel / "hizli_yedek").string();
+        bool hepsi = true;
+        for (std::uint32_t i = 0u; i < 14u; ++i) {
+            Anlik2 h = kaynak;
+            h.talepler[0].acilisGun = 500u + i;
+            hepsi = hepsi && kaydet2(h, hizliYol, hizliYedek, 3u).basarili();
+            if (i == 0u) continue;
+            bool onceki = false;
+            for (const auto& g : std::filesystem::directory_iterator(hizliYedek)) {
+                Anlik2 y;
+                onceki = onceki || (yukle2(y, g.path().string()).basarili() && y.talepler[0].acilisGun == 499u + i);
+            }
+            hepsi = hepsi && onceki;
+        }
+        KONTROL(hepsi, "B-07: ayni saniyedeki kayitlarda bir onceki surum hep yedekte olmali");
+    }
+
     // Gecersiz veri kaydet2 ile mevcut dosyayi bozmamali
     Anlik2 gecersiz = kaynak;
     gecersiz.modeller[0].b2 = std::numeric_limits<float>::quiet_NaN();
@@ -735,7 +754,7 @@ void testDosyaKaydetYukleVeYedek() {
     Anlik2 v1Yuklenen;
     KONTROL(yukle2(v1Yuklenen, v1Yol).basarili() && v1Yuklenen.surum1denGeldi &&
                 v1Yuklenen.talepler.size() == 1u && v1Yuklenen.talepler[0].ogrNo == 77u &&
-                v1Yuklenen.talepler[0].acilisGun == 0u,
+                v1Yuklenen.talepler[0].acilisGun == 4u,
             "yukle2 diskteki Surum 1 dosyasini dogru acmali");
 
     geciciDizinSil(temel);

@@ -31,7 +31,7 @@ static void Fark(const char* ad, const std::vector<double>& d) {
     double o = 0, v = 0; const double n = static_cast<double>(d.size());
     for (double x : d) o += x / n;
     for (double x : d) v += (x - o) * (x - o) / (n - 1);
-    std::printf("  fark %-34s %+.4f  %%95 GA +-%.4f\n", ad, o, 1.96 * std::sqrt(v / n));
+    std::printf("  fark %-34s %+.4f  %%95 GA +-%.4f\n", ad, o, 2.045 * std::sqrt(v / n));
 }
 static void ModelYaz(const yz::UyumModeli& m, const char* yol) {
     std::FILE* f = nullptr;
@@ -48,7 +48,7 @@ static void ModelYaz(const yz::UyumModeli& m, const char* yol) {
 }
 int main(int argc, char** argv) {
     // YZ-3: tohum araliklari kesismez
-    const std::uint32_t E0 = 100, V0 = 200, T2 = 15000, T6 = 17000, TD = 19000; const int EN = 30, VN = 8, TN = 30;
+    const std::uint32_t E0 = 100, V0 = 200, T2 = 25000, T6 = 27000, TD = 29000; const int EN = 30, VN = 8, TN = 30;
     std::set<std::uint32_t> hepsi; std::size_t say = 0;
     for (auto p : {std::pair<std::uint32_t, int>{E0, EN}, {V0, VN}, {T2, TN}, {T6, TN}, {TD, 12}}) for (int i = 0; i < p.second; ++i) { hepsi.insert(p.first + static_cast<std::uint32_t>(i)); ++say; }
     std::printf("YZ-3 tohum kesisimi: %s\n", hepsi.size() == say ? "yok" : "VAR");
@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
     Fark("uyum(2) - en_yakin", fark(o, 3, 0)); Fark("uyum(2) - en_yakin(2)", fark(o, 3, 1)); Fark("uyum(2) - uyum(sinirsiz)", fark(o, 3, 2)); Fark("refakat: uyum(2) - en_yakin", fark(f, 3, 0));
 
     std::printf("== Varsayim duyarliligi (12 yeni kampus)\n");
-    const std::pair<const char*, simulator::Varsayim> V[] = {{"temel", {}}, {"tolerans 3 kat", {3, 1, 0, 1}}, {"tolerans yari", {.5, 1, 0, 1}}, {"kisilik yari", {1, .5, 0, 1}}, {"kisilik 2 kat", {1, 2, 0, 1}}, {"gorev etkisi 2 kat", {1, 1, .5, 1}}, {"daha rastgele", {1, 1, 0, .5}}, {"bos saat az", {1, 1, 0, 1, .05, .20}}, {"bos saat cok", {1, 1, 0, 1, .4, .8}}};
+    const std::pair<const char*, simulator::Varsayim> V[] = {{"temel", {}}, {"tolerans 3 kat", {3, 1, 0, 1}}, {"tolerans yari", {.5, 1, 0, 1}}, {"kisilik yari", {1, .5, 0, 1}}, {"kisilik 2 kat", {1, 2, 0, 1}}, {"kabulde gorev x2", {1, 1, .5, 1}}, {"daha rastgele", {1, 1, 0, .5}}, {"bos saat az", {1, 1, 0, 1, .05, .20}}, {"bos saat cok", {1, 1, 0, 1, .4, .8}}};
     for (auto& v : V) { const auto t = ilk(TD, 12, m[en], v.second); std::printf("  %-20s en_yakin %.3f gecmis %.3f uyum_int8 %.3f ust %.3f\n", v.first, t.toplam[2], t.toplam[3], t.toplam[5], t.toplam[6]); }
     return 0;
 }

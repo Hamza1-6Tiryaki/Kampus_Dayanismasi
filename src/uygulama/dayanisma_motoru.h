@@ -36,7 +36,8 @@ struct OneriSonucu {
     OneriKarti kartlar[3];
     ElenmeSayilari elenen;
     kda_s::Olcum olcum;          // iki katmanin toplam KDA-S olcumu
-    std::string mesaj;           // aday yoksa kullaniciya aciklama
+    bool yogun = false;          // butun adaylar haftalik sinirda
+    std::string mesaj;           // aday yoksa veya yogunluk varsa kullaniciya aciklama
 };
 
 struct TalepBilgisi {
@@ -77,6 +78,7 @@ public:
     std::uint32_t talepAc(std::uint32_t ogrNo, const PaketVerisi& paket, std::uint32_t istenenNo = 0u, int beklemeGunu = 0);
     // Komut kelimesindeki 12 bitlik kimlikten tam numara; yoksa veya birden fazlaysa 0.
     std::uint32_t numaraBul(std::uint32_t kimlik12) const;
+    int kimlikAdedi(std::uint32_t kimlik12) const;
     // talepNo 0 ise heap tepesindeki ACIK talep. Kalici kayit degismez; yalnizca durum ONERILDI olur.
     bool oner(OneriSonucu& sonuc, std::uint32_t talepNo = 0u);
     bool sec(std::uint32_t talepNo, std::uint32_t destekciNo);     // ONERILDI -> ESLESTI

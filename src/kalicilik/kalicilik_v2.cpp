@@ -335,11 +335,19 @@ KalicilikSonuc eskiDosyayiYedekle(const std::filesystem::path& kaynak,
 
     const std::string damga = zamanDamgasiUret();
     fs::path hedef = yedekKlasor / ("kampus_dayanisma_" + damga + ".bin");
-    int ek = 1;
-    while (fs::exists(hedef, ec) && !ec) {
+    // Ayni saniyedeki yedeklerde ek, var olan EN BUYUK ekten devam eder: ad sirasi her zaman yazilma sirasidir.
+    int ek = -1;
+    const std::string on = "kampus_dayanisma_" + damga;
+    for (const fs::directory_entry& giris : fs::directory_iterator(yedekKlasor, ec)) {
+        const std::string ad = giris.path().stem().string();
+        if (ad == on) ek = ek < 0 ? 0 : ek;
+        else if (ad.size() == on.size() + 5u && ad.compare(0u, on.size() + 1u, on + "_") == 0) ek = (std::max)(ek, std::atoi(ad.c_str() + on.size() + 1u));
+    }
+    ec.clear();
+    if (ek >= 0) {
         char ekBuf[16]{};
-        std::snprintf(ekBuf, sizeof(ekBuf), "_%02d", ek++);
-        hedef = yedekKlasor / ("kampus_dayanisma_" + damga + ekBuf + ".bin");
+        std::snprintf(ekBuf, sizeof(ekBuf), "_%04d", ek + 1);
+        hedef = yedekKlasor / (on + ekBuf + ".bin");
     }
 
     fs::copy_file(kaynak, hedef, fs::copy_options::overwrite_existing, ec);
@@ -566,7 +574,7 @@ KalicilikSonuc coz2(const std::vector<std::uint8_t>& tampon, Anlik2& hedef) {
             Talep2Kaydi yeni;
             yeni.komut32 = eski.komut32;
             yeni.paket32 = eski.paket32;
-            yeni.acilisGun = 0u;
+            yeni.acilisGun = eski.beklemeGunu;   // surum 1'de acilis gunu yok: motor bugun - bekleme olarak cevirir
             yeni.ogrNo = komutOgrId(eski.komut32);
             yeni.destekciNo = 0u;
             yeni.geriBildirimSirasi = 0xFFFFFFFFu;

@@ -24,6 +24,7 @@ private:
 struct Ornek {
     std::int8_t oz[OZNITELIK_SAYISI] = {};
     std::uint8_t etiket = 0u;                     // 1: tamamlandi
+    std::uint8_t bolme = 0xFFu;                   // 0-2 egitim, 3 dogrulama, 4 kabul; 0xFF: sirasina gore
 };
 
 struct EgitimAyari {

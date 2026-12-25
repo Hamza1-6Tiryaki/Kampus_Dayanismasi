@@ -1,39 +1,39 @@
 YZ-3 tohum kesisimi: yok
-egitim ornegi 42714 (basari 0.381), dogrulama 11622, gradyan denetimi en buyuk bagil fark 8.42e-09
-  model tohum 1 dogrulama hatasi 0.57774
-  model tohum 2 dogrulama hatasi 0.57713
-  model tohum 3 dogrulama hatasi 0.57803
-  model tohum 4 dogrulama hatasi 0.57745
-  model tohum 5 dogrulama hatasi 0.57762
+egitim ornegi 42317 (basari 0.388), dogrulama 11571, gradyan denetimi en buyuk bagil fark 8.42e-09
+  model tohum 1 dogrulama hatasi 0.57705
+  model tohum 2 dogrulama hatasi 0.57631
+  model tohum 3 dogrulama hatasi 0.57684
+  model tohum 4 dogrulama hatasi 0.57677
+  model tohum 5 dogrulama hatasi 0.57707
 secilen model: tohum 2 (yalnizca dogrulama hatasina gore)
 == YZ-2: ilk onerinin gercek basari olasiligi (30 yeni kampus)
-  rastgele     0.3761   (5 model: 0.3761-0.3761)
-  kod_farki    0.4814   (5 model: 0.4814-0.4814)
-  en_yakin     0.4839   (5 model: 0.4839-0.4839)
-  gecmis_oran  0.5664   (5 model: 0.5664-0.5664)
-  uyum_kayan   0.6651   (5 model: 0.6547-0.6651)
-  uyum_int8    0.6652   (5 model: 0.6540-0.6652)
-  ust_sinir    0.7684   (5 model: 0.7684-0.7684)
-  aday kumesi 42967, ilk iki adayin int8 puani ayni: %0.22
-  programdaki gomulu model ayni kampuslerde: int8 0.6652, esitlik %0.22
-  eski saat varsayiminda (%15 sabit): en_yakin 0.4015 gecmis 0.5037 int8 0.6147, esitlik %0.07
+  rastgele     0.3778   (5 model: 0.3778-0.3778)
+  kod_farki    0.4886   (5 model: 0.4886-0.4886)
+  en_yakin     0.4893   (5 model: 0.4893-0.4893)
+  gecmis_oran  0.5811   (5 model: 0.5811-0.5811)
+  uyum_kayan   0.6694   (5 model: 0.6598-0.6698)
+  uyum_int8    0.6693   (5 model: 0.6578-0.6694)
+  ust_sinir    0.7699   (5 model: 0.7699-0.7699)
+  aday kumesi 42579, ilk iki adayin int8 puani ayni: %2.19
+  programdaki gomulu model ayni kampuslerde: int8 0.6693, esitlik %2.19
+  eski saat varsayiminda (%15 sabit): en_yakin 0.4029 gecmis 0.4976 int8 0.6194, esitlik %0.35
 == YZ-6 / YZ-10: sistemin tamami (30 yeni kampus, sira: Assembly oncelik)
-  en_yakin               karsilanan 0.7479 (18285/24448)  refakat 0.8838 (2260/2557)  yuk payi 0.382
-  en_yakin, haftada 2    karsilanan 0.7488 (18307/24448)  refakat 0.8846 (2261/2556)  yuk payi 0.323
-  uyum, sinirsiz         karsilanan 0.7786 (19065/24487)  refakat 0.8984 (2298/2558)  yuk payi 0.955
-  uyum, haftada 2        karsilanan 0.7777 (19028/24468)  refakat 0.8933 (2285/2558)  yuk payi 0.579
-  uyum, haftada 1        karsilanan 0.7727 (18923/24488)  refakat 0.8932 (2283/2556)  yuk payi 0.333
-  fark uyum(2) - en_yakin                 +0.0296  %95 GA +-0.0042
-  fark uyum(2) - en_yakin(2)              +0.0288  %95 GA +-0.0044
-  fark uyum(2) - uyum(sinirsiz)           -0.0009  %95 GA +-0.0041
-  fark refakat: uyum(2) - en_yakin        +0.0093  %95 GA +-0.0070
+  en_yakin               karsilanan 0.7462 (18365/24612)  refakat 0.8766 (2251/2568)  yuk payi 0.307
+  en_yakin, haftada 2    karsilanan 0.7453 (18338/24606)  refakat 0.8742 (2245/2568)  yuk payi 0.281
+  uyum, sinirsiz         karsilanan 0.7741 (19068/24632)  refakat 0.8903 (2288/2570)  yuk payi 0.973
+  uyum, haftada 2        karsilanan 0.7770 (19148/24643)  refakat 0.8887 (2284/2570)  yuk payi 0.579
+  uyum, haftada 1        karsilanan 0.7705 (18980/24633)  refakat 0.8882 (2281/2568)  yuk payi 0.333
+  fark uyum(2) - en_yakin                 +0.0308  %95 GA +-0.0043
+  fark uyum(2) - en_yakin(2)              +0.0317  %95 GA +-0.0041
+  fark uyum(2) - uyum(sinirsiz)           +0.0028  %95 GA +-0.0040
+  fark refakat: uyum(2) - en_yakin        +0.0121  %95 GA +-0.0071
 == Varsayim duyarliligi (12 yeni kampus)
-  temel                en_yakin 0.487 gecmis 0.594 uyum_int8 0.675 ust 0.770
-  tolerans 3 kat       en_yakin 0.487 gecmis 0.648 uyum_int8 0.684 ust 0.792
-  tolerans yari        en_yakin 0.485 gecmis 0.496 uyum_int8 0.620 ust 0.738
-  kisilik yari         en_yakin 0.502 gecmis 0.530 uyum_int8 0.629 ust 0.704
-  kisilik 2 kat        en_yakin 0.446 gecmis 0.750 uyum_int8 0.759 ust 0.870
-  gorev etkisi 2 kat   en_yakin 0.480 gecmis 0.583 uyum_int8 0.672 ust 0.768
-  daha rastgele        en_yakin 0.372 gecmis 0.400 uyum_int8 0.457 ust 0.537
-  bos saat az          en_yakin 0.362 gecmis 0.481 uyum_int8 0.590 ust 0.692
-  bos saat cok         en_yakin 0.535 gecmis 0.619 uyum_int8 0.689 ust 0.788
+  temel                en_yakin 0.490 gecmis 0.587 uyum_int8 0.667 ust 0.766
+  tolerans 3 kat       en_yakin 0.488 gecmis 0.655 uyum_int8 0.670 ust 0.785
+  tolerans yari        en_yakin 0.487 gecmis 0.497 uyum_int8 0.624 ust 0.737
+  kisilik yari         en_yakin 0.504 gecmis 0.514 uyum_int8 0.629 ust 0.700
+  kisilik 2 kat        en_yakin 0.455 gecmis 0.708 uyum_int8 0.745 ust 0.863
+  kabulde gorev x2     en_yakin 0.489 gecmis 0.578 uyum_int8 0.660 ust 0.765
+  daha rastgele        en_yakin 0.375 gecmis 0.398 uyum_int8 0.456 ust 0.534
+  bos saat az          en_yakin 0.367 gecmis 0.470 uyum_int8 0.590 ust 0.685
+  bos saat cok         en_yakin 0.544 gecmis 0.607 uyum_int8 0.679 ust 0.786

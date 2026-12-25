@@ -36,7 +36,9 @@ struct Kisi {
     PaketVerisi p{};
     int bina = 0;
     double istek = 0.0, guven = 0.0, tolerans = 500.0;   // GIZLI: aga verilmez
-    std::vector<int> bitis;
+    struct Is { int gun, kategori; };
+    std::vector<Is> suren;       // tamamlanacak isler: istatistik ancak bitis gununde guncellenir
+    int tamamlanan = 0;          // isinma sonrasi
 };
 struct SimTalep {
     std::uint32_t no = 0u;
@@ -67,12 +69,15 @@ struct Dunya {
         for (int& b : bolge) b = r.tam(3);
         std::sort(bolge, bolge + BINA);   // kodlari yakin binalar cogunlukla ayni bolgede
         for (int i = 0; i < BINA; ++i) { x[i] = mx[bolge[i]] + 150.0 * r.normal(); y[i] = my[bolge[i]] + 150.0 * r.normal(); }
+        bool var[BINA][BINA] = {};
         for (int i = 0; i < BINA; ++i) {
             int sira[BINA];
             for (int j = 0; j < BINA; ++j) sira[j] = j;
             const auto d = [&](int j) { return std::hypot(x[i] - x[j], y[i] - y[j]); };
             std::sort(sira, sira + BINA, [&](int a, int b) { return d(a) < d(b); });
             const auto ekle = [&](int j) {
+                if (var[i][j]) return;            // ayni iki bina arasinda tek yol
+                var[i][j] = var[j][i] = true;
                 graf.kenarEkle(i, j, (std::max)(1, static_cast<int>(d(j) * 1.2 + 0.5)), r.birim() < 0.8, true);
             };
             for (int n = 1; n < 4; ++n) ekle(sira[n]);
@@ -157,7 +162,7 @@ SimSonuc Calistir(const SimAyar& A) {
             for (int i = 0; i < n; ++i) std::copy(a[i].oz, a[i].oz + OZNITELIK_SAYISI, oz + i * OZNITELIK_SAYISI);
             AgPuanla(*A.model, oz, n, zi, pu, dizi);
         }
-        int en = 0; double ed = -1e300;
+        int en = 0; double ed = -1e300, ek = 0.0;
         for (int i = 0; i < n; ++i) {
             double d = 0.0;
             switch (s) {
@@ -169,7 +174,9 @@ SimSonuc Calistir(const SimAyar& A) {
                 case Secim::UYUM_INT8: d = zi[i]; break;
                 default: d = pKabul(t, a[i]) * pTamam(t, a[i]); break;
             }
-            if (d > ed) { ed = d; en = i; }
+            // Esitlikte kura: sabit yontemlerin yuku kucuk numaralarda toplanmasin.
+            const double kura = Kura(A.tohum, 5u, t.no, static_cast<std::uint32_t>(a[i].indeks));
+            if (d > ed || (d == ed && kura > ek)) { ed = d; ek = kura; en = i; }
         }
         return en;
     };
@@ -178,8 +185,14 @@ SimSonuc Calistir(const SimAyar& A) {
         const double pSinav = SinavHaftasi(g) ? 0.30 : 0.05;
         for (int i = 0; i < DESTEKCI; ++i) {
             Kisi& q = D.kisi[static_cast<std::size_t>(i)];
-            q.bitis.erase(std::remove_if(q.bitis.begin(), q.bitis.end(), [g](int b) { return b <= g; }), q.bitis.end());
-            q.k.aktifGorev = static_cast<std::uint8_t>(q.bitis.size());
+            for (std::size_t j = 0u; j < q.suren.size();) {
+                if (q.suren[j].gun > g) { ++j; continue; }
+                const int k = q.suren[j].kategori;
+                ++q.k.tamam; ++D.katTamam[k]; ++D.katOneri[k];
+                if (q.k.deneyim[k] < 15) ++q.k.deneyim[k];
+                q.suren.erase(q.suren.begin() + static_cast<std::ptrdiff_t>(j));
+            }
+            q.k.aktifGorev = static_cast<std::uint8_t>(q.suren.size());
             const std::uint8_t bit = static_cast<std::uint8_t>(1u << (g % 7));
             q.k.sinavGun = Kura(A.tohum, 1u, static_cast<std::uint32_t>(g), static_cast<std::uint32_t>(i)) < pSinav ? bit : std::uint8_t{0};
         }
@@ -243,7 +256,14 @@ SimSonuc Calistir(const SimAyar& A) {
                         A.ilk->esitlik += z[0] == z[1];
                     }
                 }
-                HaftalikSinirUygula(a, n);
+                bool hepsi = false;
+                HaftalikSinirUygula(a, n, hepsi);
+                if (hepsi) {                          // once en az gorevi olanlar
+                    int az = a[0].aktifGorev, k = 0;
+                    for (int i = 1; i < n; ++i) az = (std::min)(az, a[i].aktifGorev);
+                    for (int i = 0; i < n; ++i) if (a[i].aktifGorev == az) a[k++] = a[i];
+                    n = k;
+                }
                 const Aday x = a[sec(A.secim, t, a, n)];
                 Kisi& q = D.kisi[static_cast<std::size_t>(x.indeks)];
                 const std::uint32_t kn = static_cast<std::uint32_t>(x.indeks);
@@ -251,17 +271,17 @@ SimSonuc Calistir(const SimAyar& A) {
                 const bool tamam = kabul && Kura(A.tohum, 3u, t.no, kn) < pTamam(t, x);
                 const int k = t.p.kategori;
                 t.denenen.push_back(x.indeks);
-                ++q.k.oneri; ++D.katOneri[k];
+                ++q.k.oneri;
+                if (!tamam) ++D.katOneri[k];          // ret ve yarida kalma hemen bellidir
                 if (kabul) {
                     ++q.k.kabul;
-                    q.bitis.push_back(g + 2);
-                    q.k.aktifGorev = static_cast<std::uint8_t>(q.bitis.size());
                     q.k.kabulGun[0] = q.k.kabulGun[1];
                     q.k.kabulGun[1] = static_cast<std::uint16_t>(g);
                 }
                 if (tamam) {
-                    ++q.k.tamam; ++D.katTamam[k];
-                    if (q.k.deneyim[k] < 15) ++q.k.deneyim[k];
+                    q.suren.push_back({g + 2, k});
+                    q.k.aktifGorev = static_cast<std::uint8_t>(q.suren.size());
+                    q.tamamlanan += g >= A.isinma;
                 }
                 S.ozet = S.ozet * 16777619u ^ (t.no * 1009u + kn * 4u + (kabul ? 2u : 0u) + (tamam ? 1u : 0u));
                 if (A.ornekler != nullptr && g >= A.isinma) {
@@ -282,7 +302,7 @@ SimSonuc Calistir(const SimAyar& A) {
     }
     std::vector<std::uint32_t> is;
     double top = 0.0, ust = 0.0;
-    for (const Kisi& q : D.kisi) { is.push_back(q.k.tamam); top += q.k.tamam; }
+    for (const Kisi& q : D.kisi) { is.push_back(static_cast<std::uint32_t>(q.tamamlanan)); top += q.tamamlanan; }
     std::sort(is.begin(), is.end(), std::greater<std::uint32_t>());
     for (int i = 0; i < DESTEKCI / 10; ++i) ust += is[static_cast<std::size_t>(i)];
     S.yukPayi = top > 0.0 ? ust / top : 0.0;

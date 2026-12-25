@@ -91,17 +91,37 @@ struct DayanismaMotoru::Ic {
     GeriBildirim* gbBul(std::uint32_t id) {
         return (id == YOK || id < gbTaban || id - gbTaban >= static_cast<std::uint32_t>(gbSayi)) ? nullptr : &gb[id - gbTaban];
     }
-    // Defter dolduysa en eski SONUCLANMIS kayitlar silinir; kimlikler korunur, eski geri almalar gecersizlesir.
+    // Defter dolunca en eski sonuclanmis kayitlardan 1024'u silinir. Acik taleplerin ret/yarida kayitlari korunur:
+    // ayni kisinin yeniden onerilmemesi dosyadan bu kayitlarla kurulur. Kimlikler yenilenir, eski geri almalar silinir.
     std::uint32_t gbEkle(const GeriBildirim& g) {
         if (gbSayi == GB_KAPASITE) {
-            int k = 0;
-            while (k < 1024 && gb[k].sonuc != Sonuc::BEKLIYOR) ++k;
-            if (k == 0) return YOK;
-            std::copy(gb + k, gb + gbSayi, gb);
-            gbSayi -= k;
-            gbTaban += static_cast<std::uint32_t>(k);
-            egitilenSonuc = (std::max)(0, egitilenSonuc - k);
+            std::vector<int> yeniYer(static_cast<std::size_t>(gbSayi), -1);
+            int k = 0, silinen = 0;
+            for (int i = 0; i < gbSayi; ++i) {
+                const Talep* t = talepler.bul(gb[i].talepNo);
+                const bool acikTalep = t != nullptr && t->durum != TalepDurumu::TAMAM;
+                if (silinen < 1024 && gb[i].sonuc != Sonuc::BEKLIYOR && !acikTalep) { ++silinen; continue; }
+                yeniYer[static_cast<std::size_t>(i)] = k;
+                gb[k++] = gb[i];
+            }
+            if (silinen == 0) return YOK;
+            const std::uint32_t eskiTaban = gbTaban, yeniTaban = gbTaban + static_cast<std::uint32_t>(gbSayi);
+            const auto cevir = [&](const veri::ListeOgesi& o) {
+                Talep* t = talepler.bul(o.id);
+                if (t == nullptr || t->gbId == YOK) return;
+                const std::uint32_t s = t->gbId - eskiTaban;
+                const int y = s < yeniYer.size() ? yeniYer[s] : -1;
+                t->gbId = y < 0 ? YOK : yeniTaban + static_cast<std::uint32_t>(y);
+            };
+            for (std::uint32_t no : kimlikler(acik)) cevir({no, 0u});
+            std::vector<veri::ListeOgesi> l(gecmis.boyut());
+            const std::size_t m = l.empty() ? 0u : gecmis.ileriKopyala(l.data(), l.size());
+            for (std::size_t i = 0u; i < m; ++i) cevir(l[i]);
+            gbSayi = k;
+            gbTaban = yeniTaban;
+            egitilenSonuc = (std::max)(0, egitilenSonuc - silinen);
             undo.temizle();
+            sayaclariKur();
         }
         gb[gbSayi] = g;
         return gbTaban + static_cast<std::uint32_t>(gbSayi++);
@@ -115,24 +135,25 @@ struct DayanismaMotoru::Ic {
         std::fill(katOneri, katOneri + 16, 0u);
         std::fill(katTamam, katTamam + 16, 0u);
         for (int i = 0; i < gbSayi; ++i) {
+            if (gb[i].sonuc == Sonuc::BEKLIYOR) continue;   // suren is zorluk hesabina girmez
             ++katOneri[gb[i].kategori & 15u];
             katTamam[gb[i].kategori & 15u] += gb[i].sonuc == Sonuc::TAMAMLANDI;
         }
     }
 
-    int listele(const Talep& t, std::uint32_t gun, yz::Aday* a, std::uint32_t* no, ElenmeSayilari& e) {
+    int listele(const Talep& t, std::uint32_t gun, std::vector<yz::Aday>& a, std::vector<std::uint32_t>& no, ElenmeSayilari& e) {
+        a.clear();
+        no.clear();
         yz::TalepGirdisi g;
         static const std::uint32_t bos[3] = {0u, 0u, 0u};
         g.paket = asm_cekirdek::Coz_ASM(t.paket);
         const Destekci* sahip = destekciler.bul(t.ogrNo);
         g.saat = sahip != nullptr ? sahip->k.saat : bos;
-        g.bekleme = static_cast<int>(gun - t.acilis);
+        g.bekleme = bekleme(t, gun);
         g.bolge = bolge[g.paket.bina];
         g.zorluk = yz::KategoriZorlugu(katOneri[g.paket.kategori], katTamam[g.paket.kategori]);
         const int* m = uzakliklar(g.paket.bina, (g.paket.bayrak & BAYRAK_REFAKAT) != 0u);
-        int n = 0;
         for (std::uint32_t id : kimlikler(destekciSirasi)) {
-            if (n == yz::MAKS_ADAY) break;
             const Destekci* d = destekciler.bul(id);
             if (d == nullptr) continue;
             if (id == t.ogrNo) { ++e.kendisi; continue; }
@@ -144,21 +165,22 @@ struct DayanismaMotoru::Ic {
                 case yz::Elenme::GOREV_SINIRI: ++e.gorevSiniri; break;
                 case yz::Elenme::YETKINLIK: ++e.yetkinlik; break;
                 case yz::Elenme::UYGUNLUK: ++e.uygunluk; break;
-                case yz::Elenme::UYGUN: x.indeks = n; no[n] = id; a[n++] = x; break;
+                case yz::Elenme::UYGUN: x.indeks = static_cast<int>(no.size()); no.push_back(id); a.push_back(x); break;
             }
         }
-        return n;
+        return static_cast<int>(a.size());
     }
+    static int bekleme(const Talep& t, std::uint32_t gun) { return gun > t.acilis ? static_cast<int>(gun - t.acilis) : 0; }
     int oncelik(const Talep& t, std::uint32_t gun) {
-        yz::Aday a[yz::MAKS_ADAY];
-        std::uint32_t no[yz::MAKS_ADAY];
+        std::vector<yz::Aday> a;
+        std::vector<std::uint32_t> no;
         ElenmeSayilari e;
         const int n = listele(t, gun, a, no, e);
         const PaketVerisi p = asm_cekirdek::Coz_ASM(t.paket);
         int bina = p.bina, en = 0;
-        for (int i = 1; i < n; ++i) if (a[i].mesafe < a[en].mesafe) en = i;
-        if (n > 0) bina = asm_cekirdek::Coz_ASM(destekciler.bul(no[en])->paket).bina;
-        return asm_cekirdek::OncelikPuani_ASM(p.aciliyet, static_cast<int>(gun - t.acilis), (p.bayrak & BAYRAK_REFAKAT) != 0u, p.bina, bina);
+        for (int i = 1; i < n; ++i) if (a[static_cast<std::size_t>(i)].mesafe < a[static_cast<std::size_t>(en)].mesafe) en = i;
+        if (n > 0) bina = asm_cekirdek::Coz_ASM(destekciler.bul(no[static_cast<std::size_t>(en)])->paket).bina;
+        return asm_cekirdek::OncelikPuani_ASM(p.aciliyet, bekleme(t, gun), (p.bayrak & BAYRAK_REFAKAT) != 0u, p.bina, bina);
     }
     void bilgi(const Talep& t, std::uint32_t gun, TalepBilgisi& b) {
         b.no = t.no; b.ogrNo = t.ogrNo; b.paket32 = t.paket; b.acilisGun = t.acilis;
@@ -185,11 +207,14 @@ void DayanismaMotoru::sifirla() {
 }
 void DayanismaMotoru::grafAta(const veri::KampusGrafi& g) { ic_->graf = g; ic_->mesafeSil(); }
 void DayanismaMotoru::bolgeAta(int bina, int bolge) { if (bina >= 0 && bina < veri::MAKS_DUGUM) ic_->bolge[bina] = bolge; }
-void DayanismaMotoru::gunAyarla(std::uint32_t gun) { gun_ = gun; }
+void DayanismaMotoru::gunAyarla(std::uint32_t gun) { gun_ = (std::min)(gun, 65534u); }   // 65535 "kabul yok" anlamina gelir
 
 bool DayanismaMotoru::destekciKaydet(const DestekciKaydi& k, std::uint32_t paket32) {
     if (k.ogrNo == 0u) { hata_ = "Öğrenci numarası 0 olamaz."; return false; }
     if (k.tamam > k.kabul || k.kabul > k.oneri) { hata_ = "Destekçi sayaçları tutarsız."; return false; }
+    bool gecerli = (k.saat[2] >> 16) == 0u && k.sinavGun < 128u;
+    for (std::uint8_t x : k.deneyim) gecerli = gecerli && x <= 15u;
+    if (!gecerli) { hata_ = "Destekçi profilinde geçersiz alan var."; return false; }
     const Destekci d{k, paket32};
     if (ic_->destekciler.varMi(k.ogrNo)) return ic_->destekciler.guncelle(k.ogrNo, d);
     return ic_->destekciler.ekle(k.ogrNo, d) && ic_->destekciSirasi.sonaEkle(veri::ListeOgesi{k.ogrNo, 0u});
@@ -211,6 +236,12 @@ std::uint32_t DayanismaMotoru::numaraBul(std::uint32_t kimlik12) const {
     return bulunan;
 }
 
+int DayanismaMotoru::kimlikAdedi(std::uint32_t kimlik12) const {
+    int n = 0;
+    for (std::uint32_t id : ic_->kimlikler(ic_->destekciSirasi)) n += (id & 0x0FFFu) == kimlik12;
+    return n;
+}
+
 std::uint32_t DayanismaMotoru::talepAc(std::uint32_t ogrNo, const PaketVerisi& paket, std::uint32_t istenen, int bekleme) {
     Ic& s = *ic_;
     if (!s.destekciler.varMi(ogrNo)) { hata_ = "Önce öğrenci profili kaydedilmeli."; return 0u; }
@@ -219,8 +250,13 @@ std::uint32_t DayanismaMotoru::talepAc(std::uint32_t ogrNo, const PaketVerisi& p
     if (bekleme < 0 || static_cast<std::uint32_t>(bekleme) > gun_) { hata_ = "Bekleme günü geçersiz."; return 0u; }
     std::uint32_t no = istenen;
     if (no == 0u) {
-        while (s.sonrakiNo <= MAKS_TALEP_NO && s.talepler.varMi(s.sonrakiNo)) ++s.sonrakiNo;
-        no = s.sonrakiNo;
+        // Son verilenden ilerler, sonda basa doner; geri alinan numaralar yeniden kullanilabilir.
+        for (std::uint32_t i = 0u; i < MAKS_TALEP_NO && no == 0u; ++i) {
+            const std::uint32_t aday = (s.sonrakiNo - 1u + i) % MAKS_TALEP_NO + 1u;
+            if (!s.talepler.varMi(aday)) no = aday;
+        }
+        if (no == 0u) no = MAKS_TALEP_NO + 1u;
+        else s.sonrakiNo = no;
     }
     if (no > MAKS_TALEP_NO) { hata_ = "Talep numarası sınırı (4095) doldu."; return 0u; }
     if (s.talepler.varMi(no)) { hata_ = "Bu talep numarası kullanılıyor."; return 0u; }
@@ -278,13 +314,13 @@ bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
     Ic& s = *ic_;
     r = OneriSonucu{};
     if (talepNo == 0u) {
-        // Oncelik sirasinda, uygun adayi olan ilk ACIK talep. Adayi olmayan talep kuyrukta kalir.
+        // Oncelik sirasinda, uygun adayi olan ilk bekleyen talep (onerisi acik kalmis olan dahil). Adayi olmayan talep kuyrukta kalir.
         std::vector<TalepBilgisi> l(s.acik.boyut());
         const int n = l.empty() ? 0 : acikTalepler(l.data(), static_cast<int>(l.size()));
         bool ilkVar = false;
         OneriSonucu ilk;
         for (int i = 0; i < n; ++i) {
-            if (l[static_cast<std::size_t>(i)].durum != TalepDurumu::ACIK) continue;
+            if (l[static_cast<std::size_t>(i)].durum == TalepDurumu::ESLESTI) continue;
             if (oner(r, l[static_cast<std::size_t>(i)].no)) return true;
             if (!ilkVar) { ilk = r; ilkVar = true; }
         }
@@ -296,10 +332,11 @@ bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
     if (t == nullptr) { hata_ = r.mesaj = "Talep bulunamadı."; return false; }
     if (t->durum != TalepDurumu::ACIK && t->durum != TalepDurumu::ONERILDI) { hata_ = r.mesaj = "Bu talep için öneri istenemez."; return false; }
     r.talepNo = talepNo;
-    yz::Aday a[yz::MAKS_ADAY];
-    std::uint32_t no[yz::MAKS_ADAY];
+    std::vector<yz::Aday> a;
+    std::vector<std::uint32_t> no;
     int n = s.listele(*t, gun_, a, no, r.elenen);
-    r.elenen.haftalikSinir = yz::HaftalikSinirUygula(a, n);
+    r.elenen.haftalikSinir = yz::HaftalikSinirUygula(a.data(), n, r.yogun);
+    a.resize(static_cast<std::size_t>(n));
     r.uygunAday = n;
     t->kartSayisi = 0;
     t->durum = TalepDurumu::ACIK;
@@ -310,19 +347,33 @@ bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
         hata_ = r.mesaj;
         return false;
     }
-    std::vector<std::int8_t> oz(static_cast<std::size_t>(n * yz::OZNITELIK_SAYISI));
-    for (int i = 0; i < n; ++i) std::copy(a[i].oz, a[i].oz + yz::OZNITELIK_SAYISI, oz.begin() + i * yz::OZNITELIK_SAYISI);
-    std::int32_t z[yz::MAKS_ADAY];
-    std::uint8_t puan[yz::MAKS_ADAY];
-    if (!yz::AgPuanla(s.model, oz.data(), n, z, puan, s.dizi, &r.olcum)) { hata_ = r.mesaj = "Uyum puanı hesaplanamadı."; return false; }
+    std::vector<std::int8_t> oz;
+    for (const yz::Aday& x : a) oz.insert(oz.end(), x.oz, x.oz + yz::OZNITELIK_SAYISI);
+    std::vector<std::int32_t> z(a.size());
+    std::vector<std::uint8_t> puan(a.size());
+    for (int bas = 0; bas < n; bas += yz::MAKS_ADAY) {          // 255'ten cok aday birden cok yiginda puanlanir
+        kda_s::Olcum o;
+        if (!yz::AgPuanla(s.model, oz.data() + bas * yz::OZNITELIK_SAYISI, (std::min)(yz::MAKS_ADAY, n - bas), z.data() + bas, puan.data() + bas, s.dizi, &o)) {
+            hata_ = r.mesaj = "Uyum puanı hesaplanamadı.";
+            return false;
+        }
+        r.olcum.cevrim += o.cevrim; r.olcum.karo += o.karo;
+        r.olcum.yuklemeCevrimi += o.yuklemeCevrimi; r.olcum.yararliCarpTopla += o.yararliCarpTopla;
+    }
+    if (r.yogun) r.mesaj = "Uygun destekçilerin hepsi bu hafta 2 görev aldı; önce en az görevi olanlar öneriliyor.";
+    const auto once = [&](std::size_t x, std::size_t y) {       // x, y'den once mi onerilmeli?
+        if (r.yogun && a[x].aktifGorev != a[y].aktifGorev) return a[x].aktifGorev < a[y].aktifGorev;
+        if (z[x] != z[y]) return z[x] > z[y];
+        return a[x].mesafe < a[y].mesafe;
+    };
     // z'ye gore ilk uc; esitlikte yakin olan, sonra kayit sirasi.
-    bool alindi[yz::MAKS_ADAY] = {};
+    std::vector<bool> alindi(a.size(), false);
     for (; r.kartSayisi < 3 && r.kartSayisi < n; ++r.kartSayisi) {
-        int en = -1;
-        for (int i = 0; i < n; ++i)
-            if (!alindi[i] && (en < 0 || z[i] > z[en] || (z[i] == z[en] && a[i].mesafe < a[en].mesafe))) en = i;
+        std::size_t en = a.size();
+        for (std::size_t i = 0u; i < a.size(); ++i)
+            if (!alindi[i] && (en == a.size() || once(i, en))) en = i;
         alindi[en] = true;
-        const Destekci& d = *s.destekciler.bul(no[a[en].indeks]);
+        const Destekci& d = *s.destekciler.bul(no[static_cast<std::size_t>(a[en].indeks)]);
         OneriKarti& k = r.kartlar[r.kartSayisi];
         k.ogrNo = d.k.ogrNo;
         k.bina = asm_cekirdek::Coz_ASM(d.paket).bina;
@@ -350,18 +401,25 @@ bool DayanismaMotoru::sec(std::uint32_t talepNo, std::uint32_t destekciNo) {
     const Kart* k = nullptr;
     for (int i = 0; i < t->kartSayisi; ++i) if (t->kart[i].ogrNo == destekciNo) k = &t->kart[i];
     if (k == nullptr || d == nullptr) { hata_ = "Bu kişi önerilenler arasında değil."; return false; }
-    if (d->k.aktifGorev >= yz::AKTIF_GOREV_SINIRI) { hata_ = "Destekçinin görev sınırı doldu; öneriyi yenile."; return false; }
+    // Oneriden bu yana gun, profil veya gorev degismis olabilir: kesin kurallar secim aninda yeniden denetlenir.
+    std::vector<yz::Aday> a;
+    std::vector<std::uint32_t> no;
+    ElenmeSayilari e;
+    const int n = s.listele(*t, gun_, a, no, e);
+    const yz::Aday* guncel = nullptr;
+    for (int i = 0; i < n; ++i) if (no[static_cast<std::size_t>(i)] == destekciNo) guncel = &a[static_cast<std::size_t>(i)];
+    if (guncel == nullptr) { hata_ = "Bu destekçi artık uygun değil; öneriyi yenile."; return false; }
     Undo u;
     u.tur = Is::ESLESTIR; u.talepNo = talepNo; u.destekci = destekciNo; u.talep = *t; u.kayit = d->k; u.gbEklendi = true;
     GeriBildirim g;
     g.talepNo = talepNo; g.ogrNo = destekciNo; g.sonuc = Sonuc::BEKLIYOR;
     g.kategori = asm_cekirdek::Coz_ASM(t->paket).kategori;
-    std::copy(k->oz, k->oz + yz::OZNITELIK_SAYISI, g.oz);
+    std::copy(guncel->oz, guncel->oz + yz::OZNITELIK_SAYISI, g.oz);
     const std::uint32_t id = s.gbEkle(g);
     if (id == YOK) { hata_ = "Geri bildirim defteri dolu."; return false; }
     u.gbId = id;
     s.undo.it(u);
-    ++d->k.oneri; ++d->k.kabul; ++d->k.aktifGorev; ++s.katOneri[g.kategori];
+    ++d->k.oneri; ++d->k.kabul; ++d->k.aktifGorev;
     d->k.kabulGun[0] = d->k.kabulGun[1];
     d->k.kabulGun[1] = static_cast<std::uint16_t>(gun_);
     t->durum = TalepDurumu::ESLESTI;
@@ -410,6 +468,7 @@ bool DayanismaMotoru::sonuclandir(std::uint32_t talepNo, bool tamam) {
     s.undo.it(u);
     g->sonuc = tamam ? Sonuc::TAMAMLANDI : Sonuc::YARIDA;
     if (d->k.aktifGorev > 0u) --d->k.aktifGorev;
+    ++s.katOneri[g->kategori];
     if (tamam) {
         ++d->k.tamam;
         ++s.katTamam[g->kategori];
@@ -498,10 +557,14 @@ EgitimSonucu DayanismaMotoru::yenidenEgit(bool zorla) {
         yz::Ornek o;
         std::copy(s.gb[i].oz, s.gb[i].oz + yz::OZNITELIK_SAYISI, o.oz);
         o.etiket = s.gb[i].sonuc == Sonuc::TAMAMLANDI ? 1u : 0u;
+        // Kume, kaydin kimligine baglidir: sonradan etiketlenen kayitlar baskasinin kumesini degistirmez.
+        o.bolme = static_cast<std::uint8_t>((s.gb[i].talepNo * 31u + s.gb[i].ogrNo) % 5u);
         sonuclar.push_back(o);
     }
     yz::UyumModeli aday;
-    r.kabulEdildi = yz::YenidenEgit(s.model, sonuclar, aday, r.eskiHata, r.yeniHata);
+    yz::YenidenEgitimAyari ayar;
+    ayar.tohumEki = static_cast<std::uint32_t>(b.etiketliSonuc);
+    r.kabulEdildi = yz::YenidenEgit(s.model, sonuclar, aday, r.eskiHata, r.yeniHata, ayar);
     s.egitilenSonuc = b.etiketliSonuc;
     if (r.kabulEdildi) {
         s.onceki = s.model;
@@ -553,18 +616,28 @@ void DayanismaMotoru::anlikAl(kalicilik::Anlik2& a) const {
 bool DayanismaMotoru::anlikYukle(const kalicilik::Anlik2& a, std::string& uyari) {
     Ic& s = *ic_;
     uyari.clear();
-    // Once denetle, sonra degistir.
-    if (a.geriBildirimler.size() > static_cast<std::size_t>(GB_KAPASITE)) { hata_ = "Geri bildirim sayısı sınırı aşıyor."; return false; }
-    for (const kalicilik::Talep2Kaydi& k : a.talepler) {
-        const UygulamaKomutAlanlari c = asm_cekirdek::KomutCoz_ASM(k.komut32);
-        if (static_cast<TalepDurumu>(c.durum) != TalepDurumu::ESLESTI) continue;
-        const std::uint32_t i = k.geriBildirimSirasi;
-        if (i >= a.geriBildirimler.size() || a.geriBildirimler[i].sonuc != Sonuc::BEKLIYOR ||
-            a.geriBildirimler[i].ogrNo != k.destekciNo || a.geriBildirimler[i].talepNo != c.kaynakId) {
-            hata_ = "Eşleşmiş talebin geri bildirim kaydı tutarsız.";
-            return false;
+    // Once denetle, sonra degistir: hata varsa bellekteki veri oldugu gibi kalir.
+    const auto ret = [this](const char* m) { hata_ = m; return false; };
+    if (a.geriBildirimler.size() > static_cast<std::size_t>(GB_KAPASITE)) return ret("Geri bildirim sayısı sınırı aşıyor.");
+    veri::HashTablosu<std::uint32_t, int> profil{HASH_TABLO_BOYUTU};          // numara -> eslesen talep sayisi
+    for (const kalicilik::ProfilKaydi& p : a.profiller)
+        if (p.ogrNo == 0u || !profil.ekle(p.ogrNo, 0)) return ret("Dosyada geçersiz veya tekrarlı öğrenci numarası var.");
+    if (!a.surum1denGeldi) {
+        for (const DestekciKaydi& d : a.destekciler) if (!profil.varMi(d.ogrNo)) return ret("Dosyada profili olmayan destekçi var.");
+        for (const GeriBildirim& g : a.geriBildirimler) if (!profil.varMi(g.ogrNo)) return ret("Geri bildirimde kayıtlı olmayan destekçi var.");
+        for (const kalicilik::Talep2Kaydi& k : a.talepler) {
+            const UygulamaKomutAlanlari c = asm_cekirdek::KomutCoz_ASM(k.komut32);
+            if (!profil.varMi(k.ogrNo)) return ret("Dosyada sahibi kayıtlı olmayan talep var.");
+            if (static_cast<TalepDurumu>(c.durum) != TalepDurumu::ESLESTI) continue;
+            const std::uint32_t i = k.geriBildirimSirasi;
+            if (i >= a.geriBildirimler.size() || a.geriBildirimler[i].sonuc != Sonuc::BEKLIYOR ||
+                a.geriBildirimler[i].ogrNo != k.destekciNo || a.geriBildirimler[i].talepNo != c.kaynakId)
+                return ret("Eşleşmiş talebin geri bildirim kaydı tutarsız.");
+            ++*profil.bul(k.destekciNo);
         }
+        for (const DestekciKaydi& d : a.destekciler) if (d.aktifGorev < *profil.bul(d.ogrNo)) return ret("Destekçinin aktif görev sayısı eşleşmelerinden az.");
     }
+    for (const yz::UyumModeli& m : a.modeller) if (m.carpan[0] <= 0 || m.carpan[1] <= 0) return ret("Dosyadaki model geçersiz.");
     sifirla();
     for (std::size_t i = 0u; i < a.profiller.size(); ++i) {
         const kalicilik::ProfilKaydi& p = a.profiller[i];
@@ -582,13 +655,15 @@ bool DayanismaMotoru::anlikYukle(const kalicilik::Anlik2& a, std::string& uyari)
         const UygulamaKomutAlanlari c = asm_cekirdek::KomutCoz_ASM(k.komut32);
         Talep t;
         t.no = c.kaynakId; t.ogrNo = k.ogrNo; t.paket = k.paket32; t.destekci = k.destekciNo;
-        t.acilis = (std::min)(k.acilisGun, gun_);
+        t.acilis = k.acilisGun;
         t.durum = static_cast<TalepDurumu>(c.durum);
         if (t.durum == TalepDurumu::ONERILDI) t.durum = TalepDurumu::ACIK;
         if (a.surum1denGeldi) {
             if (const std::uint32_t tam = numaraBul(k.ogrNo & 0x0FFFu)) t.ogrNo = tam;
-            t.acilis = gun_;
-            t.durum = TalepDurumu::ACIK;
+            t.acilis = gun_ - (std::min)(k.acilisGun, gun_);            // surum 1: alan bekleme gunudur
+            if (t.durum != TalepDurumu::TAMAM) t.durum = TalepDurumu::ACIK; // surum 1 destekciyi saklamaz
+            t.destekci = 0u;
+            for (std::uint32_t i = 1u; (t.no == 0u || s.talepler.varMi(t.no)) && i <= MAKS_TALEP_NO; ++i) t.no = i;
         }
         if (k.geriBildirimSirasi < a.geriBildirimler.size()) t.gbId = k.geriBildirimSirasi;
         for (const GeriBildirim& g : a.geriBildirimler)

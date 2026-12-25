@@ -39,6 +39,7 @@ Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const Pake
 
     a.mesafe = mesafe;
     a.ortakSaat = static_cast<int>(ortak);
+    a.aktifGorev = d.aktifGorev;
     a.haftalikSinirda = SonYediGunKabul(d, gun) >= HAFTALIK_GOREV_SINIRI;
     const int fark = static_cast<int>(dp.donem) - static_cast<int>(t.paket.donem);
     const auto bit = [](bool b) { return static_cast<std::int8_t>(b ? 127 : 0); };
@@ -56,14 +57,17 @@ Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const Pake
     a.oz[OZ_LAB] = bit((dp.bayrak & BAYRAK_LAB_YETKI) != 0u);
     a.oz[OZ_AKTIF_GOREV] = Olcek127(d.aktifGorev, 5);
     a.oz[OZ_KABUL_ORANI] = Oran127(d.kabul, d.oneri);
-    a.oz[OZ_TAMAM_ORANI] = Oran127(d.tamam, d.kabul);
+    // Suren gorevler henuz basarisiz sayilmaz: payda yalnizca sonuclanan kabullerdir.
+    const std::uint32_t acikIs = d.kabul - d.tamam < d.aktifGorev ? d.kabul - d.tamam : d.aktifGorev;
+    a.oz[OZ_TAMAM_ORANI] = Oran127(d.tamam, d.kabul - acikIs);
     a.oz[OZ_DENEYIM] = Olcek127(d.deneyim[t.paket.kategori & 0x0Fu], 15);
     return Elenme::UYGUN;
 }
 
-int HaftalikSinirUygula(Aday* a, int& n) {
+int HaftalikSinirUygula(Aday* a, int& n, bool& hepsi) {
     int uygun = 0;
     for (int i = 0; i < n; ++i) uygun += a[i].haftalikSinirda ? 0 : 1;
+    hepsi = n > 0 && uygun == 0;
     if (uygun == 0 || uygun == n) return 0;
     int k = 0;
     for (int i = 0; i < n; ++i) if (!a[i].haftalikSinirda) a[k++] = a[i];

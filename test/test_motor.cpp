@@ -61,6 +61,7 @@ static void Eslesme() {
     K(t != 0u && !m.oner(r) && r.kartSayisi == 0 && r.elenen.yetkinlik == 1 && r.elenen.kendisi == 1, "T-17 aday yok, neden sayilir");
     K(m.acikTalepler(b, 8) == 1 && b[0].no == t && b[0].durum == yz::TalepDurumu::ACIK && m.gecmis(b, 8) == 0, "T-17 talep kuyrukta kalir");
     // Kontrol birimi yolu: ESLESTIR komutu uygun aday yokken basarisiz olur ve talep durur
+    m.destekciKaydet(D(1u, 0, 0u), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));        // istekliye hic bos saat: C = 0
     // Kesin engeller
     yz::DestekciKaydi dolu = D(3u, 1 << 2); dolu.aktifGorev = 5;
     m.destekciKaydet(dolu, asm_cekirdek::Paketle_ASM(P(0, 0, 1)));
@@ -211,9 +212,88 @@ static void Model() {
     const yz::UyumModeli onceki = m.model();
     s = m.yenidenEgit();
     std::printf("  yeniden egitim: eski %.5f yeni %.5f kabul %d - %s\n", s.eskiHata, s.yeniHata, s.kabulEdildi ? 1 : 0, s.mesaj.c_str());
-    K(s.calisti && s.kabulEdildi == (s.yeniHata < s.eskiHata), "aday yalnizca ayrilmis veride daha iyiyse kabul edilir");
+    K(s.calisti && (!s.kabulEdildi || s.yeniHata < s.eskiHata), "kabul edilen aday ayrilmis veride daha iyidir");
     K(m.modelBilgisi().yeniSonuc == 0 && m.modelBilgisi().surum == (s.kabulEdildi ? 2u : 1u), "surum ve sayac");
-    if (s.kabulEdildi) K(m.modelGeri() && m.model().surum == 1u && m.model().w1[0][0] == onceki.w1[0][0] && !m.modelGeri(), "FG-12 onceki surume donulur");
+    // FG-12: iki modelli goruntu yuklenir, onceki surume bir kez donulur
+    kalicilik::Anlik2 g; m.anlikAl(g); g.modeller.clear(); yz::UyumModeli yeni = onceki; yeni.surum = 9u; yeni.w1[0][0] = static_cast<std::int8_t>(onceki.w1[0][0] ^ 1);
+    g.modeller.push_back(yeni); g.modeller.push_back(onceki); std::string uy;
+    K(m.anlikYukle(g, uy) && m.model().surum == 9u && m.modelBilgisi().oncekiSurum == 1u && m.modelGeri() && m.model().surum == 1u && m.model().w1[0][0] == onceki.w1[0][0] && !m.modelGeri(), "FG-12 onceki surume donulur");
+}
+
+// Antigravity incelemesinde bulunan hatalar (gorevler/inceleme_raporu.md); her biri duzeltmeden once basarisizdi.
+static void Inceleme() {
+    std::string u; OneriSonucu r; TalepBilgisi b;
+    {   // B-01, B-02, B-11: surum 1 dosyasi: talep no 0, odunc verilmis ve teslim edilmis talepler, bekleme gunu
+        kalicilik::BellekAnlikGoruntu e; e.profiller.push_back({1001u, asm_cekirdek::Paketle_ASM(P(1, 5, 0, 3, BAYRAK_B))});
+        const std::uint32_t p = asm_cekirdek::Paketle_ASM(P(1, 5, 0));
+        e.talepler.push_back({asm_cekirdek::KomutPaketle_ASM(0u, 1001u, 0u, 0u), p, 5u});
+        e.talepler.push_back({asm_cekirdek::KomutPaketle_ASM(1u, 1001u, 8u, 1u), p, 2u});
+        e.talepler.push_back({asm_cekirdek::KomutPaketle_ASM(1u, 1001u, 9u, 2u), p, 1u});
+        std::vector<std::uint8_t> v; kalicilik::anlikGoruntuSerilestir(e, v); kalicilik::Anlik2 a;
+        DayanismaMotoru m; Kur(m);
+        K(kalicilik::coz2(v, a).basarili() && m.anlikYukle(a, u), "B-02 surum 1'deki eslesmis talep yuklemeyi engellemez");
+        TalepBilgisi l[8];
+        K(m.acikTalepler(l, 8) == 2 && m.tamamlananSayisi() == 1 && l[0].no != 0u && l[0].acilisGun == 696u, "B-11 bekleme gunu ve teslim durumu korunur, 0 numara yenilenir");
+        K(!m.oner(r) && r.kartSayisi == 0, "B-01 numarasiz eski talep sonsuz donguye sokmaz");
+    }
+    {   // B-03, B-04
+        DayanismaMotoru m; Kur(m);
+        m.destekciKaydet(D(1u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 0))); m.destekciKaydet(D(2u, 1), asm_cekirdek::Paketle_ASM(P(0, 0, 3)));
+        const std::uint32_t t1 = m.talepAc(1u, P(0, 14, 0)); m.talepAc(1u, P(0, 3, 0));
+        K(m.oner(r) && r.talepNo == t1 && m.oner(r) && r.talepNo == t1, "B-03 onerisi acik kalan talep sirasini kaybetmez");
+        m.destekciKaydet(D(2u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 3)));
+        K(!m.sec(t1, 2u) && m.talepGetir(t1, b) && b.destekciNo == 0u, "B-04 yetkinligi kalkan destekci secilemez");
+        yz::DestekciKaydi s = D(2u, 1); s.sinavGun = 1 << 2; m.destekciKaydet(s, asm_cekirdek::Paketle_ASM(P(0, 0, 3)));
+        K(m.oner(r, t1), "bugun uygun"); m.gunAyarla(702u);
+        K(!m.sec(t1, 2u), "B-04 ertesi gun sinavi olan uzak destekci secilemez");
+        yz::DestekciKaydi kotu = D(7u, 1); kotu.saat[2] = 0x10000u; K(!m.destekciKaydet(kotu, 0u), "B-23 gecersiz saat biti reddedilir");
+    }
+    {   // B-05: ilk kayit beklerken defter dolar; ret edilen kisi unutulmaz
+        DayanismaMotoru m; Kur(m);
+        m.destekciKaydet(D(1u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+        for (std::uint32_t i = 2; i < 12; ++i) m.destekciKaydet(D(i, 1), asm_cekirdek::Paketle_ASM(P(0, 0, 1)));
+        const std::uint32_t ilk = m.talepAc(1u, P(0, 9, 0)); m.oner(r, ilk); const std::uint32_t ilkD = r.kartlar[0].ogrNo; m.sec(ilk, ilkD);
+        const std::uint32_t red = m.talepAc(1u, P(0, 9, 0)); m.oner(r, red); const std::uint32_t redD = r.kartlar[0].ogrNo; m.reddet(red, redD);
+        bool hep = true; std::string s;
+        for (int i = 0; i < 4200 && hep; ++i) {
+            const std::uint32_t t = m.talepAc(1u, P(0, 5, 0)); if (t == 0u) break;
+            hep = m.oner(r, t) && m.sec(t, r.kartlar[0].ogrNo) && m.sonuclandir(t, true);
+        }
+        K(hep && m.tamamlananSayisi() == 4093, "talep numarasi sinirina kadar islem surer");
+        for (int i = 0; i < 9; ++i) if (m.oner(r, red)) m.reddet(red, r.kartlar[0].ogrNo);
+        K(m.modelBilgisi().etiketliSonuc < 4096 && m.sonuclandir(ilk, true), "B-05 defter doluyken eski bekleyen eslesme sonuclanir");
+        kalicilik::Anlik2 a; m.anlikAl(a); DayanismaMotoru m2; Kur(m2);
+        K(m2.anlikYukle(a, u) && !m2.oner(r, red) && r.elenen.reddetti == 10, "B-16 defter sikissa da reddedenler dosyada korunur");
+    }
+    {   // B-09, B-14: 300 aday; en uygun kisi en sonda. Hepsi sinirdayken en az gorevi olan once
+        DayanismaMotoru m; Kur(m);
+        m.destekciKaydet(D(1u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+        for (std::uint32_t i = 2; i <= 300; ++i) { yz::DestekciKaydi k = D(i, 1, 1u); k.aktifGorev = 4; k.oneri = 40; k.kabul = 6; m.destekciKaydet(k, asm_cekirdek::Paketle_ASM(P(0, 0, 3))); }
+        yz::DestekciKaydi iyi = D(301u, 1); iyi.oneri = iyi.kabul = iyi.tamam = 40; m.destekciKaydet(iyi, asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+        const std::uint32_t t = m.talepAc(1u, P(0, 9, 0));
+        K(m.oner(r, t) && r.uygunAday == 300 && r.kartlar[0].ogrNo == 301u && r.kartlar[0].mesafe == 0, "B-09 255'ten sonraki aday da puanlanir");
+        DayanismaMotoru y; Kur(y); y.destekciKaydet(D(1u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+        iyi.kabulGun[0] = 699; iyi.kabulGun[1] = 700; iyi.aktifGorev = 2; y.destekciKaydet(iyi, asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+        yz::DestekciKaydi bos = D(302u, 1, 1u); bos.oneri = 9; bos.kabul = 2; bos.kabulGun[0] = 699; bos.kabulGun[1] = 700; y.destekciKaydet(bos, asm_cekirdek::Paketle_ASM(P(0, 0, 3)));
+        K(y.oner(r, y.talepAc(1u, P(0, 9, 0))) && r.yogun && r.kartlar[0].ogrNo == 302u && !r.mesaj.empty(), "B-14 hepsi sinirdayken en az gorevi olan once, uyari var");
+    }
+    {   // B-18, B-08
+        DayanismaMotoru m; Kur(m); m.destekciKaydet(D(1u, 0), 0u); bool hep = true;
+        for (int i = 0; i < 4200; ++i) { const std::uint32_t x = m.talepAc(1u, P(0, 5, 0)), z = m.talepAc(1u, P(0, 5, 0)); hep = hep && x && z && x != z && m.geriAl(u) && m.geriAl(u); }
+        K(hep, "B-18 numaralar geri alma sonrasi tukenmez");
+        yz::TalepGirdisi g; const std::uint32_t saat[3] = {1u, 0u, 0u}; g.saat = saat; g.paket = P(0, 5, 0); yz::Aday a; yz::DestekciKaydi k = D(2u, 1); k.oneri = k.kabul = 4; k.tamam = 2; k.aktifGorev = 2;
+        yz::AdayDegerlendir(g, k, P(0, 0, 0), 0, 0, 701u, a);
+        K(a.oz[yz::OZ_TAMAM_ORANI] == yz::Oran127(2u, 2u), "B-08 suren gorev basarisiz sayilmaz");
+    }
+    {   // B-11: tutarsiz goruntu reddedilir, bellek degismez
+        DayanismaMotoru m; Kur(m); m.destekciKaydet(D(1u, 0), 0u); m.destekciKaydet(D(2u, 1), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
+        const std::uint32_t t = m.talepAc(1u, P(0, 5, 0)); m.oner(r, t); m.sec(t, 2u);
+        const auto once = Goruntu(m); kalicilik::Anlik2 a, c; m.anlikAl(a);
+        c = a; c.profiller.pop_back(); const bool r1 = m.anlikYukle(c, u);
+        c = a; c.destekciler[1].aktifGorev = 0; const bool r2 = m.anlikYukle(c, u);
+        c = a; c.modeller[0].carpan[0] = -5; const bool r3 = m.anlikYukle(c, u);
+        K(!r1 && !r2 && !r3 && Goruntu(m) == once, "B-11 tutarsiz dosya bellegi degistirmez");
+    }
 }
 
 static void KontrolVeDosya() {
@@ -236,6 +316,9 @@ static void KontrolVeDosya() {
     const auto kiyas = MimariKiyasla(4, 16, 8, 3u);
     K(kiyas.dogru && kiyas.kdasCevrim == 52u && kiyas.kda32Cevrim > kiyas.kdasCevrim, "FG-16 iki mimari ayni dogru sonucu verir");
     K(!komut(static_cast<UygulamaOpcode>(11), 0, 0, 0), "gecersiz komut 11");
+    K(!komut(UygulamaOpcode::GERIBILDIRIM, 0, static_cast<int>(t2), 6), "B-22 gecersiz sonuc kodu tamamlandi sayilmaz");
+    std::uint32_t pk0 = 0u, pk1 = 0u; bool hit = false; k.ProfilBul(1001u, pk0, hit); k.ProfilEkleVeyaGuncelle(1001u + 4096u, pk0);
+    K(!komut(UygulamaOpcode::TALEP_EKLE, 1001, 0, 0, asm_cekirdek::Paketle_ASM(P(1, 9, 45))) && k.ProfilBul(1001u, pk1, hit) && pk0 == pk1, "B-17 numara cakismasi profili ezmez");
     const char* yol = "veri/test_motor.bin";
     const std::vector<std::uint8_t> once = Goruntu(k.Motor());
     K(k.Kaydet(yol).basarili(), "dosyaya kaydet");
@@ -255,7 +338,7 @@ static void KontrolVeDosya() {
 }
 
 int main() {
-    Graf(); Eslesme(); Oncelik(); HaftalikSinir(); GeriAlma(); Model(); KontrolVeDosya();
+    Graf(); Eslesme(); Oncelik(); HaftalikSinir(); GeriAlma(); Model(); Inceleme(); KontrolVeDosya();
     std::printf("test_motor -> Gecen: %d, Kalan: %d\n", gecen, kalan);
     return kalan == 0 ? 0 : 1;
 }

@@ -140,6 +140,7 @@ void KontrolBirimi::OrnekVeriYukle() {
 }
 
 bool KontrolBirimi::ProfilEkleVeyaGuncelle(std::uint32_t ogrNo, std::uint32_t paket32) {
+    if (ogrNo == 0u) return false;
     if (profiller_.varMi(ogrNo)) {
         profiller_.guncelle(ogrNo, paket32);
     } else {
@@ -192,8 +193,16 @@ asm_cekirdek::IslemSayaclari KontrolBirimi::Sayaclar() const {
     return s;
 }
 
+void KontrolBirimi::BeklemeSirasiKur() {
+    std::vector<TalepBilgisi> l(4095u);
+    const int n = motor_.acikTalepler(l.data(), static_cast<int>(l.size()));
+    std::sort(l.begin(), l.begin() + n, [](const TalepBilgisi& a, const TalepBilgisi& b) { return a.no < b.no; });
+    beklemeSirasi_.temizle();
+    for (int i = 0; i < n; ++i) beklemeSirasi_.ekle(l[static_cast<std::size_t>(i)].no);
+}
+
 void KontrolBirimi::OneriYazdir(const OneriSonucu& r, std::ostream& os) const {
-    if (r.kartSayisi == 0) {
+    if (r.kartSayisi == 0 || r.yogun) {
         os << "[BILGI] " << r.mesaj << '\n';
     }
     for (int i = 0; i < r.kartSayisi; ++i) {
@@ -295,6 +304,12 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
     switch (static_cast<UygulamaOpcode>(kanal)) {
         case UygulamaOpcode::TALEP_EKLE: {
             std::uint32_t ogrNo = motor_.numaraBul(alan.ogrId);
+            if (ogrNo == 0u && (alan.ogrId == 0u || motor_.kimlikAdedi(alan.ogrId) > 1)) {
+                basarili = false;
+                os << "[HATA] Ogrenci numarasi gecersiz veya son 12 biti baska biriyle ayni; talebi arayuzden tam numarayla acin.\n";
+                ozetAkisi << "Numara belirsiz";
+                break;
+            }
             if (ogrNo == 0u) {
                 // Profili olmayan ogrenci icin yalnizca talep acabilen temel profil olusturulur.
                 PaketVerisi p = paket;
@@ -349,9 +364,15 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
         }
         case UygulamaOpcode::GERIBILDIRIM: {
             cikti = alan.kaynakId;
-            const std::uint8_t d = alan.durum & 3u;
+            const std::uint8_t d = alan.durum;
+            if (d > 2u) {
+                basarili = false;
+                os << "[HATA] Gecersiz sonuc kodu.\n";
+                ozetAkisi << "Gecersiz sonuc kodu";
+                break;
+            }
             basarili = d == 0u ? motor_.reddet(alan.kaynakId, motor_.numaraBul(alan.ogrId))
-                               : (d <= 2u && motor_.sonuclandir(alan.kaynakId, d == 2u));
+                               : motor_.sonuclandir(alan.kaynakId, d == 2u);
             if (!basarili) os << "[HATA] " << motor_.hata() << '\n';
             ozetAkisi << "Talep#" << alan.kaynakId << (d == 0u ? " ret" : d == 1u ? " yarida" : " tamam") << (basarili ? "" : " KAYDEDILEMEDI");
             gunluk_.bilgi("GERIBILDIRIM: " + ozetAkisi.str());
@@ -378,6 +399,7 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
             ozetAkisi << ozet;
             if (basarili) {
                 asm_cekirdek::SayacArtir_ASM(sayaclar_.geriAlSayisi);
+                BeklemeSirasiKur();
                 gunluk_.bilgi("GERI_AL: " + ozet);
             }
             break;
@@ -504,7 +526,8 @@ kalicilik::KalicilikSonuc KontrolBirimi::Yukle(const std::string& yol) {
     asm_cekirdek::SayaclariSifirla(sayaclar_);
     profiller_.temizle();
     nobetSirasi_.temizle();
-    beklemeSirasi_.temizle();
+    BeklemeSirasiKur();
+    sayaclar_.toplamTalep = static_cast<std::uint32_t>(anlik.talepler.size());
     for (const kalicilik::ProfilKaydi& p : anlik.profiller) {
         profiller_.ekle(p.ogrNo, p.paket32);
         l1_.Yaz(p.ogrNo, p.paket32);

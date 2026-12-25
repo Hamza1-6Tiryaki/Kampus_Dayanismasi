@@ -73,6 +73,7 @@ public:
     std::size_t UndoDerinligi() const { return motor_.geriAlDerinligi(); }
 
 private:
+    void BeklemeSirasiKur();
     void OneriYazdir(const OneriSonucu& r, std::ostream& os) const;
     void BoruHattiKaydiEkle(std::uint32_t komut32, const UygulamaKomutAlanlari& alanlar,
                             const std::string& ozet);

@@ -21,6 +21,7 @@ struct Aday {
     int indeks = -1;
     int mesafe = 0;
     int ortakSaat = 0;
+    int aktifGorev = 0;
     bool A = false, B = false, C = false, D = false;
     bool haftalikSinirda = false;
     std::int8_t oz[OZNITELIK_SAYISI] = {};
@@ -34,8 +35,9 @@ int SonYediGunKabul(const DestekciKaydi& d, std::uint32_t gun);
 // mesafe < 0: yol yok. Uygunsa aday doldurulur.
 Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const PaketVerisi& dPaket, int dBolge,
                        int mesafe, std::uint32_t gun, Aday& aday);
-// Sinirda olmayan aday varsa sinirdakileri cikarir; cikarilan sayiyi doner.
-int HaftalikSinirUygula(Aday* adaylar, int& sayi);
+// Sinirda olmayan aday varsa sinirdakileri cikarir ve cikarilan sayiyi doner. Hepsi sinirdaysa listeye dokunmaz,
+// hepsiSinirda = true yapar; bu durumda once en az gorevi olan onerilir.
+int HaftalikSinirUygula(Aday* adaylar, int& sayi, bool& hepsiSinirda);
 
 } // namespace kampus::yz
 #endif
