@@ -1,7 +1,10 @@
 #include "kontrol_birimi.h"
 
+#include <algorithm>
+#include <ctime>
 #include <iomanip>
 #include <sstream>
+#include <vector>
 
 #include "../asm_cekirdek/boole_asm.h"
 #include "../asm_cekirdek/oncelik_asm.h"
@@ -9,25 +12,40 @@
 
 namespace kampus::uygulama {
 
+namespace {
+// 30 Aralik 2019 Pazartesi'den bu yana gecen yerel gun: gun % 7 == 0 Pazartesi
+std::uint32_t BugunGunu() {
+    const std::time_t t = std::time(nullptr);
+    std::tm y{};
+    localtime_s(&y, &t);
+    y.tm_hour = 12; y.tm_min = y.tm_sec = 0; y.tm_isdst = -1;
+    std::tm b{};
+    b.tm_year = 119; b.tm_mon = 11; b.tm_mday = 30; b.tm_hour = 12; b.tm_isdst = -1;
+    return static_cast<std::uint32_t>(std::difftime(std::mktime(&y), std::mktime(&b)) / 86400.0 + 0.5);
+}
+const char* DurumMetni(yz::TalepDurumu d) {
+    switch (d) {
+        case yz::TalepDurumu::ACIK: return "ACIK";
+        case yz::TalepDurumu::ESLESTI: return "ESLESTI";
+        case yz::TalepDurumu::TAMAM: return "TAMAM";
+        case yz::TalepDurumu::ONERILDI: return "ONERILDI";
+    }
+    return "?";
+}
+} // namespace
+
 KontrolBirimi::KontrolBirimi(log::SistemGunlugu& gunluk)
     : gunluk_(gunluk),
       l1_(),
       sayaclar_{},
       profiller_(HASH_TABLO_BOYUTU),
-      talepKomutlari_(HASH_TABLO_BOYUTU),
-      talepPaketleri_(HASH_TABLO_BOYUTU),
-      talepBeklemeleri_(HASH_TABLO_BOYUTU),
-      oncelikKuyrugu_(),
-      aktifIlanlar_(),
-      tamamlananlar_(),
+      motor_(),
       nobetSirasi_(),
       beklemeSirasi_(32u),
       kampusAgaci_(),
       kaynakBst_(),
       kaynakAvl_(),
       graf_(),
-      undoYigini_(),
-      sonrakiTalepId_(1u),
       ayrintiModu_(false),
       sonUcIslem_{},
       sonUcIndeks_(0u),
@@ -40,18 +58,11 @@ void KontrolBirimi::BellegiSifirla() {
     l1_.Temizle();
     asm_cekirdek::SayaclariSifirla(sayaclar_);
     profiller_.temizle();
-    talepKomutlari_.temizle();
-    talepPaketleri_.temizle();
-    talepBeklemeleri_.temizle();
-    oncelikKuyrugu_.temizle();
-    aktifIlanlar_.temizle();
-    tamamlananlar_.temizle();
+    motor_.sifirla();
     nobetSirasi_.temizle();
     beklemeSirasi_.temizle();
     kaynakBst_.temizle();
     kaynakAvl_.temizle();
-    undoYigini_.temizle();
-    sonrakiTalepId_ = 1u;
 }
 
 void KontrolBirimi::OrnekVeriYukle() {
@@ -72,6 +83,25 @@ void KontrolBirimi::OrnekVeriYukle() {
     graf_.kenarEkle(42, 45, 110, true, true);   // Muh. B <-> Bilgisayar Lab (engelsiz)
     graf_.kenarEkle(45, 50, 200, true, true);   // Bilgisayar Lab <-> Yemekhane (engelsiz)
     graf_.kenarEkle(40, 50, 350, true, true);   // Kutuphane <-> Yemekhane (engelsiz)
+
+    // Sekil 3.4 binalari (B0..B8) ayni grafta; 8-40 baglantisi iki bolgeyi birlestirir
+    graf_.kenarEkle(0, 3, 90, false, true);
+    graf_.kenarEkle(0, 4, 120, true, true);
+    graf_.kenarEkle(4, 3, 140, true, true);
+    graf_.kenarEkle(0, 1, 100, true, true);
+    graf_.kenarEkle(1, 2, 110, true, true);
+    graf_.kenarEkle(2, 3, 130, true, true);
+    graf_.kenarEkle(4, 5, 150, true, true);
+    graf_.kenarEkle(5, 6, 160, true, true);
+    graf_.kenarEkle(6, 7, 170, true, true);
+    graf_.kenarEkle(7, 8, 180, true, true);
+    graf_.kenarEkle(3, 8, 220, true, true);
+    graf_.kenarEkle(8, 40, 150, true, true);
+    motor_.gunAyarla(BugunGunu());
+    motor_.grafAta(graf_);
+    for (int b = 0; b < 9; ++b) motor_.bolgeAta(b, b / 3);
+    for (int b : {40, 41, 42}) motor_.bolgeAta(b, 3);
+    for (int b : {45, 50}) motor_.bolgeAta(b, 4);
 
     // Ornek ogrenci profilleri (ogrNo -> paket32)
     const std::uint32_t ogr1 = 1001u;
@@ -115,6 +145,19 @@ bool KontrolBirimi::ProfilEkleVeyaGuncelle(std::uint32_t ogrNo, std::uint32_t pa
     } else {
         profiller_.ekle(ogrNo, paket32);
     }
+    // Ayrintili kayit girilmediyse butun saatler bos, yetkinlik profildeki kategori (B aciksa) varsayilir.
+    yz::DestekciKaydi k;
+    std::uint32_t eski = 0u;
+    if (!motor_.destekciGetir(ogrNo, k, eski)) {
+        const PaketVerisi v = asm_cekirdek::Coz_ASM(paket32);
+        k.ogrNo = ogrNo;
+        k.saat[0] = k.saat[1] = 0xFFFFFFFFu;
+        k.saat[2] = 0x0000FFFFu;
+        if ((v.bayrak & BAYRAK_B) != 0u && v.kategori < yz::KATEGORI_SAYISI) {
+            k.yetkinlik = static_cast<std::uint16_t>(1u << v.kategori);
+        }
+    }
+    motor_.destekciKaydet(k, paket32);
     l1_.Yaz(ogrNo, paket32);
     return true;
 }
@@ -137,27 +180,37 @@ bool KontrolBirimi::ProfilBul(std::uint32_t ogrNo, std::uint32_t& paket32, bool&
 bool KontrolBirimi::RotaBul(int baslangic, int hedef, bool sadeceEngelsiz, bool bfsKullan,
                             veri::YolSonucu& sonuc) const {
     if (bfsKullan) {
-        return graf_.bfs(baslangic, hedef, sonuc, sadeceEngelsiz);
+        return graf_.bfs(baslangic, hedef, sonuc, sadeceEngelsiz);   // en az durak
     }
-    if (sadeceEngelsiz) {
-        return graf_.engelsizDijkstra(baslangic, hedef, sonuc);
-    }
-    return graf_.bfs(baslangic, hedef, sonuc, false);
+    return graf_.dijkstra(baslangic, hedef, sonuc, sadeceEngelsiz);  // en kisa yol
 }
 
-bool KontrolBirimi::KayitliTalepVerisi(std::uint32_t talepId, std::uint32_t& komut32,
-                                       std::uint32_t& paket32,
-                                       std::uint32_t& beklemeGunu) const {
-    const std::uint32_t* k = talepKomutlari_.bul(talepId);
-    const std::uint32_t* p = talepPaketleri_.bul(talepId);
-    const std::uint32_t* b = talepBeklemeleri_.bul(talepId);
-    if (k == nullptr || p == nullptr || b == nullptr) {
-        return false;
+void KontrolBirimi::OneriYazdir(const OneriSonucu& r, std::ostream& os) const {
+    if (r.kartSayisi == 0) {
+        os << "[BILGI] " << r.mesaj << '\n';
     }
-    komut32 = *k;
-    paket32 = *p;
-    beklemeGunu = *b;
-    return true;
+    for (int i = 0; i < r.kartSayisi; ++i) {
+        const OneriKarti& k = r.kartlar[i];
+        os << "  " << (i + 1) << ". oneri: Ogrenci #" << k.ogrNo << "  puan=" << k.puan << "/255  mesafe=" << k.mesafe
+           << " m  ortak saat=" << k.ortakSaat << "  aktif gorev=" << k.aktifGorev;
+        if (k.yeniGonullu) os << "  yeni gonullu\n";
+        else os << "  kabul gecmisi=%" << k.kabulYuzde << '\n';
+    }
+    os << "  Elenen: kendisi=" << r.elenen.kendisi << ", reddeden=" << r.elenen.reddetti << ", yol yok=" << r.elenen.yolYok
+       << ", gorev siniri=" << r.elenen.gorevSiniri << ", yetkinlik=" << r.elenen.yetkinlik << ", Boole=" << r.elenen.uygunluk
+       << ", haftalik sinir=" << r.elenen.haftalikSinir << '\n';
+    if (r.kartSayisi > 0) {
+        os << "  KDA-S: " << r.uygunAday << " aday, " << r.olcum.cevrim << " cevrim, " << r.olcum.karo << " karo, doluluk=%"
+           << std::fixed << std::setprecision(1) << r.olcum.doluluk() * 100.0 << '\n';
+    }
+}
+
+void KontrolBirimi::ModelYazdir(std::ostream& os) const {
+    const ModelBilgisi m = motor_.modelBilgisi();
+    os << "\n=== Uyum Agi (sentetik veriyle egitilmistir) ===\n"
+       << "Surum                : " << m.surum << (m.oncekiVar ? " (onceki: " + std::to_string(m.oncekiSurum) + ")" : std::string()) << '\n'
+       << "Etiketli sonuc       : " << m.etiketliSonuc << " (son egitimden beri " << m.yeniSonuc << ")\n"
+       << "Son 32 sonuc         : " << m.son32Tamam << "/" << m.son32Toplam << " tamamlandi\n";
 }
 
 void KontrolBirimi::BoruHattiKaydiEkle(std::uint32_t komut32,
@@ -234,103 +287,94 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
 
     switch (static_cast<UygulamaOpcode>(kanal)) {
         case UygulamaOpcode::TALEP_EKLE: {
-            const std::uint32_t talepId = (alan.kaynakId != 0u) ? alan.kaynakId : sonrakiTalepId_++;
-            if (talepId >= sonrakiTalepId_) {
-                sonrakiTalepId_ = talepId + 1u;
+            std::uint32_t ogrNo = motor_.numaraBul(alan.ogrId);
+            if (ogrNo == 0u) {
+                // Profili olmayan ogrenci icin yalnizca talep acabilen temel profil olusturulur.
+                PaketVerisi p = paket;
+                p.bayrak = 0u;
+                ProfilEkleVeyaGuncelle(alan.ogrId, asm_cekirdek::Paketle_ASM(p));
+                ogrNo = alan.ogrId;
             }
-            const bool refakat = (paket.bayrak & BAYRAK_REFAKAT) != 0u;
-            const std::int32_t puan = asm_cekirdek::OncelikPuani_ASM(
-                static_cast<std::int32_t>(paket.aciliyet),
-                static_cast<std::int32_t>(beklemeGunu),
-                refakat,
-                static_cast<std::int32_t>(paket.bina),
-                40);
-
-            talepKomutlari_.ekle(talepId, alinanKomut);
-            talepPaketleri_.ekle(talepId, paket32);
-            talepBeklemeleri_.ekle(talepId, beklemeGunu);
-            oncelikKuyrugu_.ekle(puan, talepId);
-            aktifIlanlar_.sonaEkle(veri::ListeOgesi{talepId, paket32});
-            beklemeSirasi_.ekle(talepId);
-            l1_.Yaz(talepId, paket32);
-
-            UndoKaydi geri{};
-            geri.tip = UndoTipi::TalepEkle;
-            geri.talepId = talepId;
-            geri.ogrNo = alan.ogrId;
-            geri.komut32 = alinanKomut;
-            geri.paket32 = paket32;
-            geri.beklemeGunu = beklemeGunu;
-            geri.oncelik = puan;
-            undoYigini_.it(geri);
-
+            cikti = motor_.talepAc(ogrNo, paket, alan.kaynakId, static_cast<int>((std::min)(beklemeGunu, 3650u)));
+            basarili = cikti != 0u;
+            if (!basarili) {
+                os << "[HATA] " << motor_.hata() << '\n';
+                ozetAkisi << "Talep eklenemedi";
+                break;
+            }
+            TalepBilgisi b;
+            motor_.talepGetir(cikti, b);
+            beklemeSirasi_.ekle(cikti);
             asm_cekirdek::SayacGuncelle_ASM(sayaclar_, alan.opcode);
-            cikti = talepId;
-            ozetAkisi << "Talep#" << talepId << " Puan=" << puan;
-            gunluk_.bilgi("TALEP_EKLE: id=" + std::to_string(talepId) +
-                          " puan=" + std::to_string(puan));
+            ozetAkisi << "Talep#" << cikti << " Puan=" << b.oncelik;
+            gunluk_.bilgi("TALEP_EKLE: id=" + std::to_string(cikti) + " puan=" + std::to_string(b.oncelik));
             break;
         }
+        case UygulamaOpcode::ONER:
         case UygulamaOpcode::ESLESTIR: {
-            veri::HeapOgesi tepe{};
-            if (!oncelikKuyrugu_.cikarMax(tepe)) {
-                os << "[BILGI] Eslestirilecek aktif talep yok.\n";
-                basarili = false;
-                ozetAkisi << "Kuyruk bos";
+            // KAYNAK_ID 0: en oncelikli talep. ESLESTIR'de OGRENCI_ID 0: birinci oneri, degilse secilen destekci.
+            OneriSonucu r;
+            basarili = motor_.oner(r, alan.kaynakId);
+            cikti = r.talepNo;
+            if (ayrintiGoster || ayrintiModu_ || !basarili) OneriYazdir(r, os);
+            gunluk_.bilgi("ONER: id=" + std::to_string(r.talepNo) + " aday=" + std::to_string(r.uygunAday) +
+                          " model=" + std::to_string(motor_.modelBilgisi().surum));
+            if (!basarili) {
+                ozetAkisi << "Aday yok; talep kuyrukta";      // D-1: talep tamamlananlara gecmez
                 break;
             }
-            std::uint32_t tKomut = 0u, tPaket = 0u, tBekleme = 0u;
-            if (!KayitliTalepVerisi(tepe.id, tKomut, tPaket, tBekleme)) {
-                // Oncelik kuyrugunda geri alinmis eski bir kayit olabilir
-                basarili = false;
-                ozetAkisi << "Gecersiz talep#" << tepe.id;
+            if (alan.opcode == static_cast<std::uint8_t>(UygulamaOpcode::ONER)) {
+                ozetAkisi << "Talep#" << r.talepNo << " icin " << r.kartSayisi << " oneri";
                 break;
             }
-            const PaketVerisi tVeri = asm_cekirdek::Coz_ASM(tPaket);
-            const bool uygun = asm_cekirdek::EslesmeUygunMu_ASM(tVeri.bayrak);
-            aktifIlanlar_.sil(tepe.id);
-            tamamlananlar_.sonaEkle(veri::ListeOgesi{tepe.id, tPaket});
-
-            UndoKaydi geri{};
-            geri.tip = UndoTipi::Eslestir;
-            geri.talepId = tepe.id;
-            geri.komut32 = tKomut;
-            geri.paket32 = tPaket;
-            geri.beklemeGunu = tBekleme;
-            geri.oncelik = tepe.oncelik;
-            undoYigini_.it(geri);
-
+            const std::uint32_t secilen = alan.ogrId == 0u ? r.kartlar[0].ogrNo : motor_.numaraBul(alan.ogrId);
+            basarili = motor_.sec(r.talepNo, secilen);
+            if (!basarili) {
+                os << "[HATA] " << motor_.hata() << '\n';
+                ozetAkisi << "Eslestirilemedi";
+                break;
+            }
             asm_cekirdek::SayacGuncelle_ASM(sayaclar_, alan.opcode);
-            cikti = tepe.id;
-            ozetAkisi << "Eslesti#" << tepe.id << (uygun ? " (Uygun)" : " (Kismi)");
-            gunluk_.bilgi("ESLESTIR: id=" + std::to_string(tepe.id) +
-                          " puan=" + std::to_string(tepe.oncelik));
+            os << "[OK] Talep #" << r.talepNo << " -> destekci #" << secilen << '\n';
+            ozetAkisi << "Talep#" << r.talepNo << " -> #" << secilen;
+            gunluk_.bilgi("ESLESTIR: id=" + std::to_string(r.talepNo) + " destekci=" + std::to_string(secilen));
+            break;
+        }
+        case UygulamaOpcode::GERIBILDIRIM: {
+            cikti = alan.kaynakId;
+            const std::uint8_t d = alan.durum & 3u;
+            basarili = d == 0u ? motor_.reddet(alan.kaynakId, motor_.numaraBul(alan.ogrId))
+                               : (d <= 2u && motor_.sonuclandir(alan.kaynakId, d == 2u));
+            if (basarili && d == 2u) asm_cekirdek::SayacArtir_ASM(sayaclar_.toplamTeslim);
+            if (basarili && d != 0u) asm_cekirdek::SayacAzalt_ASM(sayaclar_.aktifOdunc);
+            if (!basarili) os << "[HATA] " << motor_.hata() << '\n';
+            ozetAkisi << "Talep#" << alan.kaynakId << (d == 0u ? " ret" : d == 1u ? " yarida" : " tamam") << (basarili ? "" : " KAYDEDILEMEDI");
+            gunluk_.bilgi("GERIBILDIRIM: " + ozetAkisi.str());
+            break;
+        }
+        case UygulamaOpcode::EGIT: {
+            const EgitimSonucu e = motor_.yenidenEgit(alan.durum == 1u);
+            basarili = e.calisti;
+            os << e.mesaj << '\n';
+            ozetAkisi << (e.kabulEdildi ? "Yeni model" : "Model degismedi");
+            gunluk_.bilgi("EGIT: eski hata=" + std::to_string(e.eskiHata) + " yeni hata=" + std::to_string(e.yeniHata) + " " + e.mesaj);
+            break;
+        }
+        case UygulamaOpcode::MODEL_GERI: {
+            basarili = motor_.modelGeri();
+            if (!basarili) os << "[BILGI] " << motor_.hata() << '\n';
+            ozetAkisi << (basarili ? "Onceki model" : "Onceki model yok");
             break;
         }
         case UygulamaOpcode::GERI_AL: {
-            UndoKaydi son{};
-            if (!undoYigini_.cikar(son)) {
-                os << "[BILGI] Geri alinacak islem yok.\n";
-                basarili = false;
-                ozetAkisi << "Undo bos";
-                break;
+            std::string ozet;
+            basarili = motor_.geriAl(ozet);
+            os << (basarili ? "[OK] " : "[BILGI] ") << ozet << '\n';
+            ozetAkisi << ozet;
+            if (basarili) {
+                asm_cekirdek::SayacArtir_ASM(sayaclar_.geriAlSayisi);
+                gunluk_.bilgi("GERI_AL: " + ozet);
             }
-            if (son.tip == UndoTipi::TalepEkle) {
-                aktifIlanlar_.sil(son.talepId);
-                talepKomutlari_.sil(son.talepId);
-                talepPaketleri_.sil(son.talepId);
-                talepBeklemeleri_.sil(son.talepId);
-                l1_.GecersizKil(son.talepId);
-                ozetAkisi << "GeriAl Talep#" << son.talepId;
-            } else {
-                tamamlananlar_.sil(son.talepId);
-                aktifIlanlar_.sonaEkle(veri::ListeOgesi{son.talepId, son.paket32});
-                oncelikKuyrugu_.ekle(son.oncelik, son.talepId);
-                ozetAkisi << "GeriAl Eslesme#" << son.talepId;
-            }
-            asm_cekirdek::SayacGuncelle_ASM(sayaclar_, alan.opcode);
-            cikti = son.talepId;
-            gunluk_.bilgi("GERI_AL: id=" + std::to_string(son.talepId));
             break;
         }
         case UygulamaOpcode::ARA: {
@@ -366,9 +410,9 @@ bool KontrolBirimi::KomutCalistir(std::uint32_t komut32,
 
     if (ayrintiGoster || ayrintiModu_) {
         os << "[EX] " << ozetAkisi.str() << '\n';
-        os << "[MM] AktifIlan=" << aktifIlanlar_.boyut()
-           << ", Tamamlanan=" << tamamlananlar_.boyut()
-           << ", Undo=" << undoYigini_.boyut() << '\n';
+        os << "[MM] Destekci=" << motor_.destekciSayisi()
+           << ", GeriBildirim=" << motor_.modelBilgisi().etiketliSonuc
+           << ", Undo=" << motor_.geriAlDerinligi() << '\n';
         os << "[WB] ToplamTalep=" << sayaclar_.toplamTalep
            << ", AktifOdunc=" << sayaclar_.aktifOdunc
            << ", L1Hit=" << l1_.HitSayisi()
@@ -403,12 +447,17 @@ void KontrolBirimi::IstatistikYazdir(std::ostream& os) const {
     os << "Profiller (Hash)     : " << profiller_.boyut()
        << " (kova=" << profiller_.kovaSayisi()
        << ", yuk=" << std::fixed << std::setprecision(2) << profiller_.yukFaktoru() << ")\n";
-    os << "Aktif Ilanlar (List) : " << aktifIlanlar_.boyut() << '\n';
-    os << "Tamamlananlar (DLL)  : " << tamamlananlar_.boyut() << '\n';
+    std::vector<TalepBilgisi> l(4095u);
+    const int acik = motor_.acikTalepler(l.data(), static_cast<int>(l.size()));
+    os << "Acik Talepler (Heap) : " << acik << '\n';
+    for (int i = 0; i < acik && i < 10; ++i) {
+        const TalepBilgisi& b = l[static_cast<std::size_t>(i)];
+        os << "   #" << b.no << " ogrenci=" << b.ogrNo << " puan=" << b.oncelik << ' ' << DurumMetni(b.durum) << '\n';
+    }
+    os << "Tamamlananlar (DLL)  : " << motor_.gecmis(l.data(), static_cast<int>(l.size())) << '\n';
     os << "Nobet Sirasi (CLL)   : " << nobetSirasi_.boyut() << '\n';
     os << "Bekleme Sirasi (FIFO): " << beklemeSirasi_.boyut() << '\n';
-    os << "Oncelik Kuyrugu(Heap): " << oncelikKuyrugu_.boyut() << '\n';
-    os << "Geri Al (Stack)      : " << undoYigini_.boyut() << '\n';
+    os << "Geri Al (Stack)      : " << motor_.geriAlDerinligi() << '\n';
     os << "Hiyerarsik Agac      : " << kampusAgaci_.dugumSayisi()
        << " dugum, yukseklik=" << kampusAgaci_.yukseklik() << '\n';
     os << "Flip-Flop Sayaclar   : Talep=" << sayaclar_.toplamTalep
@@ -421,39 +470,11 @@ void KontrolBirimi::IstatistikYazdir(std::ostream& os) const {
 }
 
 kalicilik::KalicilikSonuc KontrolBirimi::Kaydet(const std::string& yol) {
-    kalicilik::BellekAnlikGoruntu anlik;
-
-    // Aktif ilanlari sabit boyutlu tampona kopyala
-    const std::size_t n = aktifIlanlar_.boyut();
-    if (n > 0u) {
-        veri::ListeOgesi* dizi = new veri::ListeOgesi[n];
-        const std::size_t kopyalanan = aktifIlanlar_.diziyeKopyala(dizi, n);
-        for (std::size_t i = 0u; i < kopyalanan; ++i) {
-            std::uint32_t k = 0u, p = 0u, b = 0u;
-            if (KayitliTalepVerisi(dizi[i].id, k, p, b)) {
-                anlik.talepler.push_back(kalicilik::TalepKaydi{k, p, b});
-            }
-        }
-        delete[] dizi;
-    }
-
-    // Bilinen nobet profillerini kaydet
-    const std::size_t m = nobetSirasi_.boyut();
-    if (m > 0u) {
-        veri::ListeOgesi* profDizi = new veri::ListeOgesi[m];
-        const std::size_t kopyalanan = nobetSirasi_.diziyeKopyala(profDizi, m);
-        for (std::size_t i = 0u; i < kopyalanan; ++i) {
-            const std::uint32_t* p = profiller_.bul(profDizi[i].id);
-            if (p != nullptr) {
-                anlik.profiller.push_back(kalicilik::ProfilKaydi{profDizi[i].id, *p});
-            }
-        }
-        delete[] profDizi;
-    }
-
-    const kalicilik::KalicilikSonuc sonuc = kalicilik::kalicilikKaydet(anlik, yol);
+    kalicilik::Anlik2 anlik;
+    motor_.anlikAl(anlik);
+    const kalicilik::KalicilikSonuc sonuc = kalicilik::kaydet2(anlik, yol);
     if (sonuc.basarili()) {
-        gunluk_.bilgi("Bellek anlik goruntusu kaydedildi: " + yol);
+        gunluk_.bilgi("Bellek anlik goruntusu (surum 2) kaydedildi: " + yol);
     } else {
         gunluk_.hata("Kaydetme hatasi: " + sonuc.mesaj);
     }
@@ -461,44 +482,32 @@ kalicilik::KalicilikSonuc KontrolBirimi::Kaydet(const std::string& yol) {
 }
 
 kalicilik::KalicilikSonuc KontrolBirimi::Yukle(const std::string& yol) {
-    kalicilik::BellekAnlikGoruntu anlik;
-    kalicilik::AlanDogrulamaSinirlari sinirlar;
-    sinirlar.maksOgrNo = 999999u;
-    sinirlar.maksBeklemeGunu = 3650u;
-
-    const kalicilik::KalicilikSonuc sonuc = kalicilik::kalicilikYukle(anlik, yol, sinirlar);
+    kalicilik::Anlik2 anlik;
+    kalicilik::KalicilikSonuc sonuc = kalicilik::yukle2(anlik, yol);
+    std::string uyari;
+    if (sonuc.basarili() && !motor_.anlikYukle(anlik, uyari)) {
+        sonuc.durum = kalicilik::KalicilikDurum::AlanHatasi;
+        sonuc.mesaj = motor_.hata();
+    }
     if (!sonuc.basarili()) {
-        gunluk_.uyari("Yukleme basarisiz (" + yol + "): " + sonuc.mesaj);
+        gunluk_.uyari("Yukleme basarisiz (" + yol + "): " + sonuc.mesaj);   // bellekteki veri degismez
         return sonuc;
     }
-
-    BellegiSifirla();
-    for (const kalicilik::ProfilKaydi& pr : anlik.profiller) {
-        ProfilEkleVeyaGuncelle(pr.ogrNo, pr.paket32);
-        nobetSirasi_.sonaEkle(veri::ListeOgesi{pr.ogrNo, asm_cekirdek::Coz_ASM(pr.paket32).bina});
+    // Motor yuklendi; profil tablosu, L1 ve siralar ondan yeniden kurulur.
+    l1_.Temizle();
+    asm_cekirdek::SayaclariSifirla(sayaclar_);
+    profiller_.temizle();
+    nobetSirasi_.temizle();
+    beklemeSirasi_.temizle();
+    for (const kalicilik::ProfilKaydi& p : anlik.profiller) {
+        profiller_.ekle(p.ogrNo, p.paket32);
+        l1_.Yaz(p.ogrNo, p.paket32);
+        nobetSirasi_.sonaEkle(veri::ListeOgesi{p.ogrNo, asm_cekirdek::Coz_ASM(p.paket32).bina});
     }
-    for (const kalicilik::TalepKaydi& tr : anlik.talepler) {
-        const UygulamaKomutAlanlari alan = asm_cekirdek::KomutCoz_ASM(tr.komut32);
-        const std::uint32_t tid = (alan.kaynakId != 0u) ? alan.kaynakId : sonrakiTalepId_++;
-        if (tid >= sonrakiTalepId_) {
-            sonrakiTalepId_ = tid + 1u;
-        }
-        const PaketVerisi pv = asm_cekirdek::Coz_ASM(tr.paket32);
-        const std::int32_t puan = asm_cekirdek::OncelikPuani_ASM(
-            static_cast<std::int32_t>(pv.aciliyet),
-            static_cast<std::int32_t>(tr.beklemeGunu),
-            (pv.bayrak & BAYRAK_REFAKAT) != 0u,
-            static_cast<std::int32_t>(pv.bina),
-            40);
-        talepKomutlari_.ekle(tid, tr.komut32);
-        talepPaketleri_.ekle(tid, tr.paket32);
-        talepBeklemeleri_.ekle(tid, tr.beklemeGunu);
-        oncelikKuyrugu_.ekle(puan, tid);
-        aktifIlanlar_.sonaEkle(veri::ListeOgesi{tid, tr.paket32});
-        beklemeSirasi_.ekle(tid);
-        l1_.Yaz(tid, tr.paket32);
+    if (!uyari.empty()) {
+        sonuc.mesaj += (sonuc.mesaj.empty() ? "" : " ") + uyari;
+        gunluk_.uyari(uyari);
     }
-
     gunluk_.bilgi("Bellek anlik goruntusu yuklendi: " + yol);
     return sonuc;
 }

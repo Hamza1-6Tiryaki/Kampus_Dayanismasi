@@ -74,7 +74,9 @@ public:
     bool destekciGetir(std::uint32_t ogrNo, yz::DestekciKaydi& kayit, std::uint32_t& paket32) const;
 
     // istenenNo 0 ise yeni numara verilir. Basarisizsa 0 doner ve hata() aciklar.
-    std::uint32_t talepAc(std::uint32_t ogrNo, const PaketVerisi& paket, std::uint32_t istenenNo = 0u);
+    std::uint32_t talepAc(std::uint32_t ogrNo, const PaketVerisi& paket, std::uint32_t istenenNo = 0u, int beklemeGunu = 0);
+    // Komut kelimesindeki 12 bitlik kimlikten tam numara; yoksa veya birden fazlaysa 0.
+    std::uint32_t numaraBul(std::uint32_t kimlik12) const;
     // talepNo 0 ise heap tepesindeki ACIK talep. Kalici kayit degismez; yalnizca durum ONERILDI olur.
     bool oner(OneriSonucu& sonuc, std::uint32_t talepNo = 0u);
     bool sec(std::uint32_t talepNo, std::uint32_t destekciNo);     // ONERILDI -> ESLESTI

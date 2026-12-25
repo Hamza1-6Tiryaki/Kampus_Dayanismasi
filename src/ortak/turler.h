@@ -54,13 +54,18 @@ enum class UygulamaOpcode : std::uint8_t {
     ARA        = 3,
     KAYDET     = 4,
     YUKLE      = 5,
-    ISTATISTIK = 6
+    ISTATISTIK = 6,
+    ONER         = 7,   // adaylari puanla, en iyi ucu listele
+    GERIBILDIRIM = 8,   // DURUM: 0 ret, 1 yarida kaldi, 2 tamamlandi
+    EGIT         = 9,
+    MODEL_GERI   = 10
 };
 
 enum class KaynakDurumu : std::uint8_t {
     MUSAIT        = 0, // 00
     ODUNC_VERILDI = 1, // 01
-    TESLIM_EDILDI = 2  // 10
+    TESLIM_EDILDI = 2, // 10
+    ONERILDI      = 3  // 11
 };
 
 // Ortak mimari sabitleri

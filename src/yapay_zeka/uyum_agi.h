@@ -45,6 +45,9 @@ double GradyanDenetimi(std::uint32_t tohum);
 // Tam sayi agirliklari ve olcekleri hesaplar. Gizli katman olcegi 'olcek' orneklerinden bulunur.
 bool Int8Donustur(UyumModeli& m, const std::vector<Ornek>& olcek);
 
+// Aday model ayrilmis veride mevcuttan DAHA IYIYSE ve tam sayi donusumu gecerliyse true.
+bool ModelKabul(const UyumModeli& mevcut, const UyumModeli& aday, const std::vector<Ornek>& ayrilmis, double& eski, double& yeni);
+
 // n adayi KDA-S'de puanlar. oz: n x 16. z: siralama degeri (int32), puan: 0..255. n 1..255.
 bool AgPuanla(const UyumModeli& m, const std::int8_t* oz, int n, std::int32_t* z, std::uint8_t* puan,
               kda_s::SistolikDizi& dizi, kda_s::Olcum* olcum = nullptr);

@@ -88,7 +88,7 @@ void HazirDemoVerisiYukle(KontrolBirimi& kontrol, std::ostream& os) {
         const std::uint32_t pkt = asm_cekirdek::Paketle_ASM(
             static_cast<std::uint8_t>((i % 4u) + 1u),
             static_cast<std::uint8_t>(10u + (i % 5u)),
-            static_cast<std::uint8_t>(40u + i * 2u),
+            static_cast<std::uint8_t>(i),   // B0..B5
             static_cast<std::uint8_t>(i + 2u),
             static_cast<std::uint8_t>(BAYRAK_A | BAYRAK_B | (i == 2u ? BAYRAK_REFAKAT : BAYRAK_C)));
         const std::uint32_t komut = asm_cekirdek::KomutPaketle_ASM(
@@ -135,12 +135,12 @@ void BesAdimliCanliSunum(KontrolBirimi& kontrol, std::ostream& os) {
 
     const veri::KampusGrafi g34 = Sekil34GrafiOlustur();
     veri::YolSonucu normalYol{}, engelsizYol{};
-    g34.bfs(0, 3, normalYol, false);
-    g34.engelsizDijkstra(0, 3, engelsizYol);
+    g34.dijkstra(0, 3, normalYol, false);
+    g34.dijkstra(0, 3, engelsizYol, true);
     os << "  Boole 16/16 ASM==CPP==Ham: " << (boole16 ? "GECTI" : "HATA") << '\n';
     os << "  Oncelik(12,3,ref=0,45,40)=" << puan118 << ", ref=1 -> " << puanRef
        << " (+30) | Max-Heap Tepe: Talep#" << tepe.id << " (" << tepe.oncelik << ")\n";
-    os << "  Sekil 3.4 B0->B3 Normal (BFS): " << normalYol.toplamMesafe << "m | Engelsiz (Dijkstra): "
+    os << "  Sekil 3.4 B0->B3 Normal (Dijkstra): " << normalYol.toplamMesafe << "m | Engelsiz (Dijkstra): "
        << engelsizYol.toplamMesafe << "m (B0->B4->B3)\n";
 
     // ADIM 3: BST vs AVL + L1 Cakisma + Stack Undo

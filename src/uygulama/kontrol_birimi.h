@@ -6,6 +6,7 @@
 #include <string>
 
 #include "../ortak/turler.h"
+#include "dayanisma_motoru.h"
 #include "../asm_cekirdek/mux_sayac_asm.h"
 #include "../asm_cekirdek/onbellek_l1.h"
 #include "../veri_yapilari/agaclar.h"
@@ -18,21 +19,6 @@
 #include "../log/sistem_gunlugu.h"
 
 namespace kampus::uygulama {
-
-enum class UndoTipi : std::uint8_t {
-    TalepEkle = 0,
-    Eslestir  = 1
-};
-
-struct UndoKaydi {
-    UndoTipi tip = UndoTipi::TalepEkle;
-    std::uint32_t talepId = 0u;
-    std::uint32_t ogrNo = 0u;
-    std::uint32_t komut32 = 0u;
-    std::uint32_t paket32 = 0u;
-    std::uint32_t beklemeGunu = 0u;
-    std::int32_t oncelik = 0;
-};
 
 struct BoruHattiKaydi {
     bool dolu = false;
@@ -75,14 +61,18 @@ public:
     void AyrintiModuAyarla(bool acik) { ayrintiModu_ = acik; }
     bool AyrintiModu() const { return ayrintiModu_; }
 
-    std::uint32_t SonrakiTalepId() const { return sonrakiTalepId_; }
     const asm_cekirdek::IslemSayaclari& Sayaclar() const { return sayaclar_; }
+    // Talep, oneri, geri bildirim ve model islemlerinin tek kaynagi
+    DayanismaMotoru& Motor() { return motor_; }
+    const DayanismaMotoru& Motor() const { return motor_; }
+    const veri::KampusGrafi& Graf() const { return graf_; }
+    void ModelYazdir(std::ostream& os) const;
+
     const asm_cekirdek::L1OnBellek& OnBellek() const { return l1_; }
-    std::size_t UndoDerinligi() const { return undoYigini_.boyut(); }
+    std::size_t UndoDerinligi() const { return motor_.geriAlDerinligi(); }
 
 private:
-    bool KayitliTalepVerisi(std::uint32_t talepId, std::uint32_t& komut32,
-                            std::uint32_t& paket32, std::uint32_t& beklemeGunu) const;
+    void OneriYazdir(const OneriSonucu& r, std::ostream& os) const;
     void BoruHattiKaydiEkle(std::uint32_t komut32, const UygulamaKomutAlanlari& alanlar,
                             const std::string& ozet);
     void BellegiSifirla();
@@ -93,22 +83,13 @@ private:
 
     // MYM203 bellek ici veri yapilari (sifir STL kapsayicisi)
     veri::HashTablosu<std::uint32_t, std::uint32_t> profiller_;
-    veri::HashTablosu<std::uint32_t, std::uint32_t> talepKomutlari_;
-    veri::HashTablosu<std::uint32_t, std::uint32_t> talepPaketleri_;
-    veri::HashTablosu<std::uint32_t, std::uint32_t> talepBeklemeleri_;
-
-    veri::MaxHeap oncelikKuyrugu_;
-    veri::TekYonluListe aktifIlanlar_;
-    veri::CiftYonluListe tamamlananlar_;
+    DayanismaMotoru motor_;
     veri::DaireselListe nobetSirasi_;
     veri::DaireselQueue<std::uint32_t> beklemeSirasi_;
     veri::HiyerarsikAgac kampusAgaci_;
     veri::BSTAgaci kaynakBst_;
     veri::AVLAgaci kaynakAvl_;
     veri::KampusGrafi graf_;
-    veri::Yigin<UndoKaydi> undoYigini_;
-
-    std::uint32_t sonrakiTalepId_;
     bool ayrintiModu_;
     BoruHattiKaydi sonUcIslem_[3];
     std::size_t sonUcIndeks_;

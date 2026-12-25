@@ -244,6 +244,12 @@ bool Int8Donustur(UyumModeli& m, const std::vector<Ornek>& olcek) {
     return Olcekle(sx * s1 / sh, m.carpan[0], m.kaydirma[0]) && Olcekle(sh * s2 * 16.0, m.carpan[1], m.kaydirma[1]);
 }
 
+bool ModelKabul(const UyumModeli& mevcut, const UyumModeli& aday, const std::vector<Ornek>& v, double& eski, double& yeni) {
+    eski = AgKayip(mevcut, v);
+    yeni = AgKayip(aday, v);
+    return !v.empty() && std::isfinite(yeni) && yeni < eski && aday.carpan[0] > 0 && aday.carpan[1] > 0;
+}
+
 bool AgPuanla(const UyumModeli& m, const std::int8_t* oz, int n, std::int32_t* z, std::uint8_t* puan,
               kda_s::SistolikDizi& dizi, kda_s::Olcum* olcum) {
     if (n < 1 || n > MAKS_ADAY) return false;

@@ -32,7 +32,7 @@ void Demux4_ASM(std::uint32_t giris, std::uint8_t sec, std::uint32_t cikis[4]);
 void Demux4_CPP(std::uint32_t giris, std::uint8_t sec, std::uint32_t cikis[4]);
 
 // Opcode -> islem kodu/kanal eslemesi (MUX/DEMUX yonlendirme).
-// Gecersiz opcode (7..15) icin -1 doner.
+// Gecersiz opcode (11..15) icin -1 doner.
 std::int32_t OpcodeYonlendir_ASM(std::uint8_t opcode);
 std::int32_t OpcodeYonlendir_CPP(std::uint8_t opcode);
 

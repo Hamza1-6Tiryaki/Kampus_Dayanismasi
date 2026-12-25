@@ -196,6 +196,14 @@ std::int32_t OpcodeYonlendir_ASM(std::uint8_t opcode) {
         je  op5
         cmp eax, 6
         je  op6
+        cmp eax, 7
+        je  op7
+        cmp eax, 8
+        je  op8
+        cmp eax, 9
+        je  op9
+        cmp eax, 10
+        je  op10
         mov kanal, -1
         jmp bitir
 
@@ -212,6 +220,14 @@ std::int32_t OpcodeYonlendir_ASM(std::uint8_t opcode) {
     op5: mov kanal, 5
          jmp bitir
     op6: mov kanal, 6
+         jmp bitir
+    op7: mov kanal, 7
+         jmp bitir
+    op8: mov kanal, 8
+         jmp bitir
+    op9: mov kanal, 9
+         jmp bitir
+    op10: mov kanal, 10
     bitir:
     }
 
@@ -219,7 +235,7 @@ std::int32_t OpcodeYonlendir_ASM(std::uint8_t opcode) {
 }
 
 std::int32_t OpcodeYonlendir_CPP(std::uint8_t opcode) {
-    if (opcode <= static_cast<std::uint8_t>(UygulamaOpcode::ISTATISTIK)) {
+    if (opcode <= static_cast<std::uint8_t>(UygulamaOpcode::MODEL_GERI)) {
         return static_cast<std::int32_t>(opcode);
     }
     return -1;
@@ -243,6 +259,10 @@ const char* OpcodeAdi(std::uint8_t opcode) {
         case UygulamaOpcode::KAYDET:     return "KAYDET";
         case UygulamaOpcode::YUKLE:      return "YUKLE";
         case UygulamaOpcode::ISTATISTIK: return "ISTATISTIK";
+        case UygulamaOpcode::ONER:         return "ONER";
+        case UygulamaOpcode::GERIBILDIRIM: return "GERIBILDIRIM";
+        case UygulamaOpcode::EGIT:         return "EGIT";
+        case UygulamaOpcode::MODEL_GERI:   return "MODEL_GERI";
         default:                         return "GECERSIZ";
     }
 }
