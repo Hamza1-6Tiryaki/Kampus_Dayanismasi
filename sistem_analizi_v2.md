@@ -2679,7 +2679,7 @@ NG-04 sağlanmıştır: 256 bina, 200 destekçi ve 50 açık talep varken en ön
 
 #### 4.0.6. GELİŞTİRME SIRASINDA BULUNAN HATALAR
 
-Tasarım bölümleri son olarak kodla satır satır karşılaştırılmıştır. Karşılaştırmada arayüzdeki öneri, ret ve eğitim olaylarının günlük dosyasına yazılmadığı görülmüş ve düzeltilmiştir. Koddan farklı kalan işlev adları, paketleme adımları, geri alma akışı ve bakım kuralları raporda güncellenmiştir.
+Tasarım bölümlerindeki denetlenebilir ifadeler son olarak kodla karşılaştırılmıştır. Karşılaştırmada arayüzdeki öneri, ret ve eğitim olaylarının günlük dosyasına yazılmadığı görülmüş ve düzeltilmiştir. Koddan farklı kalan işlev adları, paketleme adımları, geri alma akışı ve bakım kuralları raporda güncellenmiştir.
 
 **Bulunan önemli hatalar ve sonuçları**
 
