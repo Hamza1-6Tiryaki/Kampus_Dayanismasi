@@ -32,6 +32,9 @@ constexpr int HIT_EKRAN6_BASE       = 6000;
 constexpr int HIT_OGR_AKIS_BASE     = 7000;
 constexpr int HIT_OGR_FORM_BASE     = 8000;
 constexpr int HIT_OGR_TOPLULUK_BASE = 9000;
+constexpr int HIT_ONERI_BASE        = 10000;
+constexpr int HIT_KDAS_BASE         = 11000;
+constexpr int HIT_MODEL_BASE        = 12000;
 
 inline D2D1_COLOR_F Renk(std::uint32_t rgb, float alfa = 1.0f) {
     return D2D1::ColorF(

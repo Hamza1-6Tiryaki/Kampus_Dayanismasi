@@ -9,11 +9,28 @@
 #include "gui_tema.h"
 #include "../kda32/boru_hatti.h"
 #include "../kda32/hazard_opt.h"
+#include "../kda_s/sistolik.h"
 #include "../log/sistem_gunlugu.h"
+#include "../uygulama/dayanisma_motoru.h"
 #include "../uygulama/kontrol_birimi.h"
 #include "../veri_yapilari/kampus_grafi.h"
+#include "../yapay_zeka/yz_turler.h"
 
 namespace gui {
+
+// Ekran indeksleri (Ogrenci 0..4, Sunum 5..10)
+constexpr int EKRAN_TALEPLER = 0;
+constexpr int EKRAN_FORM     = 1;
+constexpr int EKRAN_ROTA     = 2;
+constexpr int EKRAN_TOPLULUK = 3;
+constexpr int EKRAN_ONERI    = 4;
+constexpr int EKRAN_PAKET    = 5;
+constexpr int EKRAN_L1       = 6;
+constexpr int EKRAN_KDA32    = 7;
+constexpr int EKRAN_KDAS     = 8;
+constexpr int EKRAN_MODEL    = 9;
+constexpr int EKRAN_TEST     = 10;
+constexpr int EKRAN_SAYISI   = 11;
 
 // Ortak metin kutusu odak ID'leri (KlavyeKarakterIsle + ogrenci ekranlari paylasir)
 constexpr int HIT_INPUT_ARAMA_OGR  = HIT_OGR_AKIS_BASE + 1;     // 7001
@@ -39,17 +56,36 @@ struct BenchmarkSonucu {
 };
 
 struct AktifTalepKart {
-    std::uint32_t ogrNo    = 0u;
-    std::uint32_t kaynakId = 0u;
-    std::uint32_t paket32  = 0u;
-    std::uint32_t komut32  = 0u;
-    int           bekleme  = 0;
-    int           oncelik  = 0;
-    std::uint32_t kat      = 0u;
-    std::uint32_t acil     = 0u;
-    std::uint32_t bina     = 0u;
-    std::uint32_t donem    = 0u;
-    std::uint32_t bayrak   = 0u;
+    std::uint32_t ogrNo      = 0u;
+    std::uint32_t kaynakId   = 0u;
+    std::uint32_t paket32    = 0u;
+    std::uint32_t komut32    = 0u;
+    std::uint32_t acilisGun  = 0u;
+    std::uint32_t destekciNo = 0u;
+    kampus::yz::TalepDurumu durum = kampus::yz::TalepDurumu::ACIK;
+    int           bekleme    = 0;
+    int           oncelik    = 0;
+    std::uint32_t kat        = 0u;
+    std::uint32_t acil       = 0u;
+    std::uint32_t bina       = 0u;
+    std::uint32_t donem      = 0u;
+    std::uint32_t bayrak     = 0u;
+};
+
+struct KdasDurum {
+    kampus::kda_s::SistolikDizi dizi;
+    int yigin = 4;
+    bool oneridenGeldi = false;
+    std::uint32_t etiketOgrNo[4] = {};
+    std::int8_t girdi[4 * kampus::yz::OZNITELIK_SAYISI] = {};
+    std::int8_t agirlik[kampus::yz::OZNITELIK_SAYISI * kampus::yz::GIZLI_SAYISI] = {};
+    std::int32_t bias[kampus::yz::GIZLI_SAYISI] = {};
+    std::int32_t ciktiKdas[4 * kampus::yz::GIZLI_SAYISI] = {};
+    std::int32_t ciktiCpp[4 * kampus::yz::GIZLI_SAYISI] = {};
+    std::uint32_t isTanimlayici = 0u;
+    int seciliSatir = 0;
+    int seciliSutun = 0;
+    bool hazir = false;
 };
 
 struct GuiDurum {
@@ -58,10 +94,10 @@ struct GuiDurum {
     kampus::veri::KampusGrafi kampusGrafi;
 
     bool koyuTema = true;
-    bool sunumModu = false; // VARSAYILAN FALSE: Acilista saf ogrenci uygulamasi (0..3)
-    // Ogrenci (0..3): 0=Aktif Talepler, 1=Profil & Yeni Talep, 2=Kampus Rotasi, 3=Sira/Nobet/Gecmis
-    // Sunum   (4..7): 4=EAX & Karnaugh, 5=L1 & Veri Yapilari, 6=KDA-32 Boru Hatti, 7=Test & Demo
-    int aktifEkran = 0;
+    bool sunumModu = false; // VARSAYILAN FALSE: Acilista saf ogrenci uygulamasi (0..4)
+    // Ogrenci (0..4): 0=Aktif Talepler, 1=Profil & Yeni Talep, 2=Kampus Rotasi, 3=Sira/Nobet/Gecmis, 4=Oneriler
+    // Sunum   (5..10): 5=32-Bit & Karnaugh, 6=L1 & Veri Yapilari, 7=KDA-32, 8=KDA-S, 9=Model, 10=Test & Demo
+    int aktifEkran = EKRAN_TALEPLER;
     int hoverHitId = -1;
     int odakliGirdiId = -1;
     bool otomatikOynat = false;
@@ -73,13 +109,31 @@ struct GuiDurum {
     int kategoriFiltre = -1; // -1=Tumu, 0..5 kategori
     std::string sonEslesmeOzeti;
 
-    std::string formOgrNo = "2026101";
+    std::string formOgrNo = "1001";
     std::uint32_t formKat = 0u;
     std::uint32_t formAcil = 10u;
     std::uint32_t formBina = 0u;
     std::uint32_t formDonem = 4u;
     std::uint32_t formBayrak = 0x07u; // A+B+C acik
     std::string formBeklemeStr = "1";
+    std::string formHataMesaji;
+
+    // Oneriler ekrani durumu
+    std::uint32_t seciliTalepNo = 0u;
+    kampus::uygulama::TalepBilgisi seciliTalep{};
+    bool seciliTalepVar = false;
+    kampus::uygulama::OneriSonucu sonOneri{};
+    bool sonOneriVar = false;
+    std::string oneriDurumMesaji;
+
+    // KDA-S ekrani durumu (sabit adresli tamponlar)
+    KdasDurum kdas;
+
+    // Model ekrani durumu
+    kampus::uygulama::EgitimSonucu sonEgitim{};
+    bool sonEgitimVar = false;
+    bool modelGeriOnayBekliyor = false;
+    std::string modelDurumMesaji;
 
     std::string kuyrukOgrNoStr = "2026105";
     std::string nobetOgrNoStr = "2026110";
@@ -189,6 +243,22 @@ bool EkranGrafVeriTikla(GuiDurum& d, int hitId, bool sagTik);
 void EkranKda32Ciz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
                    D2D1_RECT_F alan, HitListesi& hitler);
 bool EkranKda32Tikla(GuiDurum& d, int hitId, bool sagTik);
+
+// Yeni ekranlar: Oneriler, KDA-S ve Model
+void OneriEkraniAc(GuiDurum& d, std::uint32_t talepNo = 0u);
+void OneriEkraniGuncelle(GuiDurum& d);
+void EkranOneriCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
+                   D2D1_RECT_F alan, HitListesi& hitler);
+bool EkranOneriTikla(GuiDurum& d, int hitId, bool sagTik);
+
+void KdasBasaDon(GuiDurum& d);
+void EkranKdasCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
+                  D2D1_RECT_F alan, HitListesi& hitler);
+bool EkranKdasTikla(GuiDurum& d, int hitId, bool sagTik);
+
+void EkranModelCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
+                   D2D1_RECT_F alan, HitListesi& hitler);
+bool EkranModelTikla(GuiDurum& d, int hitId, bool sagTik);
 
 } // namespace gui
 

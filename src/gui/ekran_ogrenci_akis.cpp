@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "../asm_cekirdek/mux_sayac_asm.h"
+#include "ekran_oneri.h"
 #include "../asm_cekirdek/paket_asm.h"
 
 namespace gui {
@@ -95,7 +95,7 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
 
     const float eylemY = rozetY + 42.0f;
     c.TintButon(Rect(sol, eylemY, sol + 190.0f, eylemY + 34.0f),
-                L"En Acil Talebi Eşleştir", tema.yesil, false,
+                L"Destekçi Bul (En Acil)", tema.yesil, true,
                 hitler.HoverMi(HIT_OGR_AKIS_BASE + 10), hitler, HIT_OGR_AKIS_BASE + 10);
     c.TintButon(Rect(sol + 198.0f, eylemY, sol + 326.0f, eylemY + 34.0f),
                 L"Yeni Talep +", tema.mavi, false,
@@ -127,6 +127,9 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
 
     std::size_t gosterilen = 0u;
     float kartY = liste.top + 38.0f;
+    const float kartAlanH = (liste.bottom - 10.0f) - kartY;
+    const float kartAdim = (std::min)(74.0f, kartAlanH / 6.0f);
+    const float kartYuk = (std::max)(58.0f, kartAdim - 6.0f);
     for (const AktifTalepKart& t : d.canliTalepler) {
         if (d.kategoriFiltre != -1 &&
             t.kat != static_cast<std::uint32_t>(d.kategoriFiltre)) {
@@ -135,23 +138,48 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
         if (gosterilen >= 6u) {
             break;
         }
-        const D2D1_RECT_F kart = Rect(liste.left + 10.0f, kartY, liste.right - 10.0f, kartY + 74.0f);
-        c.Kutu(kart, 9.0f, tema.yuzey2, tema.kenarlik, 1.0f);
-        const std::wstring satir1 = std::wstring(KategoriAdi(t.kat)) + L"  •  " +
+        const D2D1_RECT_F kart = Rect(liste.left + 10.0f, kartY, liste.right - 10.0f, kartY + kartYuk);
+        const bool eslesti = (t.durum == kampus::yz::TalepDurumu::ESLESTI);
+        c.Kutu(kart, 9.0f, tema.yuzey2, eslesti ? AlfaIle(tema.yesil, 0.55f) : tema.kenarlik, 1.0f);
+
+        const std::wstring satir1 = L"#" + std::to_wstring(t.kaynakId) + L"  " +
+            std::wstring(KategoriAdi(t.kat)) + L"  •  " +
             BinaAdi(t.bina) + L"  •  " + OgrenciMetni(t.ogrNo);
-        const std::wstring satir2 = L"Aciliyet " + std::to_wstring(t.acil) +
+        const wchar_t* durumEtiket = (t.durum == kampus::yz::TalepDurumu::ESLESTI) ? L"EŞLEŞTİ"
+            : ((t.durum == kampus::yz::TalepDurumu::ONERILDI) ? L"ÖNERİLDİ" : L"AÇIK");
+        std::wstring satir2 = L"Aciliyet " + std::to_wstring(t.acil) +
             L"/15  •  Bekleme " + std::to_wstring(t.bekleme) +
-            L" gün  •  Öncelik " + std::to_wstring(t.oncelik);
-        c.Yazi(satir1, Rect(kart.left + 10.0f, kart.top + 7.0f, kart.right - 10.0f, kart.top + 32.0f),
-               c.govde12Kalin, tema.yaziAna);
-        c.Yazi(satir2, Rect(kart.left + 10.0f, kart.top + 37.0f, kart.right - 10.0f, kart.bottom - 4.0f),
-               c.mono11, tema.yaziIkincil);
-        if ((t.bayrak & kampus::BAYRAK_REFAKAT) != 0u) {
-            RozetCiz(c, tema, Rect(kart.right - 126.0f, kart.top + 5.0f,
-                                   kart.right - 8.0f, kart.top + 28.0f),
-                     L"Engelsiz Refakat", tema.yesil);
+            L" gün  •  Öncelik " + std::to_wstring(t.oncelik) +
+            L"  •  " + durumEtiket;
+        if (eslesti && t.destekciNo != 0u) {
+            satir2 += L" (#" + std::to_wstring(t.destekciNo) + L")";
         }
-        kartY += 80.0f;
+
+        const float sagButonW = 122.0f;
+        c.Yazi(satir1, Rect(kart.left + 10.0f, kart.top + 6.0f, kart.right - sagButonW - 16.0f, kart.top + 28.0f),
+               c.govde12Kalin, tema.yaziAna);
+        c.Yazi(satir2, Rect(kart.left + 10.0f, kart.top + 32.0f, kart.right - sagButonW - 16.0f, kart.bottom - 4.0f),
+               c.mono11, tema.yaziIkincil);
+
+        const int kartBtnId = HIT_OGR_AKIS_BASE + 40 + static_cast<int>(gosterilen);
+        if ((t.bayrak & kampus::BAYRAK_REFAKAT) != 0u) {
+            RozetCiz(c, tema, Rect(kart.right - sagButonW - 10.0f, kart.top + 5.0f,
+                                   kart.right - 8.0f, kart.top + 24.0f),
+                     L"Engelsiz", tema.yesil);
+            c.TintButon(Rect(kart.right - sagButonW - 10.0f, kart.top + 28.0f,
+                             kart.right - 8.0f, kart.bottom - 5.0f),
+                        eslesti ? L"Eşleşmeyi Gör" : L"Destekçi Bul",
+                        eslesti ? tema.turkuaz : tema.mavi, false,
+                        hitler.HoverMi(kartBtnId), hitler, kartBtnId);
+        } else {
+            c.TintButon(Rect(kart.right - sagButonW - 10.0f, kart.top + 14.0f,
+                             kart.right - 8.0f, kart.bottom - 14.0f),
+                        eslesti ? L"Eşleşmeyi Gör" : L"Destekçi Bul",
+                        eslesti ? tema.turkuaz : tema.mavi, false,
+                        hitler.HoverMi(kartBtnId), hitler, kartBtnId);
+        }
+
+        kartY += kartAdim;
         ++gosterilen;
     }
     if (gosterilen == 0u) {
@@ -222,47 +250,44 @@ bool EkranOgrenciAkisTikla(GuiDurum& d, int hitId, bool sagTik) {
         return true;
     }
     if (hitId == HIT_OGR_AKIS_BASE + 10) {
-        if (d.canliTalepler.empty()) {
-            d.sonBildirim = "Eşleştirilecek aktif talep yok.";
-            return true;
-        }
-        const AktifTalepKart t = d.canliTalepler.front();
-        d.canliTalepler.erase(d.canliTalepler.begin());
-        std::ostringstream sessiz;
-        const std::uint32_t komut = kampus::asm_cekirdek::KomutPaketle_ASM(
-            static_cast<std::uint8_t>(kampus::UygulamaOpcode::ESLESTIR),
-            static_cast<std::uint16_t>(t.ogrNo & 0x0FFFu),
-            static_cast<std::uint16_t>(t.kaynakId & 0x0FFFu), 0u);
-        d.sistem.KomutCalistir(komut, t.paket32, static_cast<std::uint32_t>(t.bekleme),
-                               false, sessiz);
-        const bool refakat = (t.bayrak & kampus::BAYRAK_REFAKAT) != 0u;
-        d.baslangicBina = static_cast<int>(t.bina % 9u);
-        d.hedefBina = (d.baslangicBina == 3) ? 4 : 3;
-        d.sadeceEngelsiz = refakat;
-        d.sonEslesmeOzeti = "Öğrenci #" + std::to_string(t.ogrNo) +
-            " için " + std::string(KategoriAdi(t.kat) == nullptr ? "" : "talep eşleştirildi.");
-        d.canliGecmis.insert(d.canliGecmis.begin(), d.sonEslesmeOzeti);
-        CanliOzetYenile(d);
-        GunlukEkle(d, d.sonEslesmeOzeti);
+        OneriEkraniAc(d, 0u);
         return true;
     }
+    if (hitId >= HIT_OGR_AKIS_BASE + 40 && hitId < HIT_OGR_AKIS_BASE + 46) {
+        const std::size_t hedefSira = static_cast<std::size_t>(hitId - (HIT_OGR_AKIS_BASE + 40));
+        std::size_t gorulen = 0u;
+        for (const AktifTalepKart& t : d.canliTalepler) {
+            if (d.kategoriFiltre != -1 &&
+                t.kat != static_cast<std::uint32_t>(d.kategoriFiltre)) {
+                continue;
+            }
+            if (gorulen == hedefSira) {
+                OneriEkraniAc(d, t.kaynakId);
+                return true;
+            }
+            ++gorulen;
+        }
+        return false;
+    }
     if (hitId == HIT_OGR_AKIS_BASE + 11) {
-        d.aktifEkran = 1;
+        d.aktifEkran = EKRAN_FORM;
         d.odakliGirdiId = -1;
         return true;
     }
     if (hitId == HIT_OGR_AKIS_BASE + 12) {
-        std::ostringstream sessiz;
-        const std::uint32_t komut = kampus::asm_cekirdek::KomutPaketle_ASM(
-            static_cast<std::uint8_t>(kampus::UygulamaOpcode::GERI_AL), 0u, 0u, 0u);
-        d.sistem.KomutCalistir(komut, 0u, 0u, false, sessiz);
-        d.sonBildirim = "Son işlem geri alındı.";
-        GunlukEkle(d, d.sonBildirim);
-        CanliOzetYenile(d);
+        std::string ozet;
+        if (d.sistem.Motor().geriAl(ozet)) {
+            CanliOzetYenile(d);
+            OneriEkraniGuncelle(d);
+            GunlukEkle(d, "Geri alındı: " + ozet);
+        } else {
+            const std::string& h = d.sistem.Motor().hata();
+            GunlukEkle(d, h.empty() ? "Geri alınacak işlem yok." : ("Geri alma: " + h));
+        }
         return true;
     }
     if (hitId == HIT_OGR_AKIS_BASE + 13) {
-        d.aktifEkran = 2;
+        d.aktifEkran = EKRAN_ROTA;
         d.odakliGirdiId = -1;
         return true;
     }
@@ -355,6 +380,10 @@ void EkranOgrenciToplulukCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDuru
         c.Yazi(GecmisMetni(d.canliGecmis[secili]),
                Rect(kartlar[2].left + 18.0f, ust + 88.0f, kartlar[2].right - 18.0f, ust + 152.0f),
                c.govde13, tema.yaziAna, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
+    } else {
+        c.Yazi(L"Henüz tamamlanan paylaşım kaydı yok.",
+               Rect(kartlar[2].left + 16.0f, ust + 92.0f, kartlar[2].right - 16.0f, ust + 136.0f),
+               c.govde13, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
     }
     for (std::size_t i = 0u; i < d.canliGecmis.size() && i < 12u; ++i) {
         const float y = ust + 168.0f + static_cast<float>(i) * 31.0f;

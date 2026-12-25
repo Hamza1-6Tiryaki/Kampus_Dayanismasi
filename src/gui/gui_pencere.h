@@ -10,8 +10,8 @@ namespace gui {
 // Direct2D + DirectWrite + DWM Dark Title Bar ana penceresini calistirir.
 int PencereCalistir(HINSTANCE hInstance, int nCmdShow);
 
-// WIC + Direct2D offscreen 1360x840 ile 6 ekran x 2 tema (12 kare) cizer.
-// ciktiKlasoru bos degilse 12 PNG dosyasini o klasore kaydeder (--screenshot).
+// WIC + Direct2D offscreen 1280x800 ile tum ekranlari cizer.
+// ciktiKlasoru bos degilse tum PNG dosyalarini o klasore kaydeder (--ekran-goruntusu / --screenshot).
 int OffscreenRenderTest(const std::wstring& ciktiKlasoru);
 
 // Ekran 1 (Genel Bakis & 5 Adimli Stepper) ve Ekran 6 (T-01..T-16 & Benchmark)

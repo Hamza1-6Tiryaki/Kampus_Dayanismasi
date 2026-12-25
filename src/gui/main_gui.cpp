@@ -11,37 +11,43 @@
 
 namespace {
 
-std::wstring ScreenshotKlasoruCoz(const std::string& cmd) {
-    const std::string anahtar = "--screenshot";
-    const std::size_t pos = cmd.find(anahtar);
-    if (pos == std::string::npos) {
+std::wstring ScreenshotKlasoruCoz(const std::wstring& cmd) {
+    const std::wstring anahtar1 = L"--ekran-goruntusu";
+    const std::wstring anahtar2 = L"--screenshot";
+    std::size_t pos = cmd.find(anahtar1);
+    std::size_t anahtarUz = anahtar1.size();
+    if (pos == std::wstring::npos) {
+        pos = cmd.find(anahtar2);
+        anahtarUz = anahtar2.size();
+    }
+    if (pos == std::wstring::npos) {
         return L"";
     }
-    std::size_t i = pos + anahtar.size();
-    while (i < cmd.size() && (cmd[i] == ' ' || cmd[i] == '\t')) {
+    std::size_t i = pos + anahtarUz;
+    while (i < cmd.size() && (cmd[i] == L' ' || cmd[i] == L'\t')) {
         ++i;
     }
     if (i >= cmd.size()) {
         return L"build\\screenshots";
     }
-    std::string yol;
-    if (cmd[i] == '"') {
+    std::wstring yol;
+    if (cmd[i] == L'"') {
         ++i;
-        while (i < cmd.size() && cmd[i] != '"') {
+        while (i < cmd.size() && cmd[i] != L'"') {
             yol.push_back(cmd[i++]);
         }
     } else {
-        while (i < cmd.size() && cmd[i] != ' ' && cmd[i] != '\t') {
+        while (i < cmd.size() && cmd[i] != L' ' && cmd[i] != L'\t') {
             yol.push_back(cmd[i++]);
         }
     }
-    return yol.empty() ? L"build\\screenshots" : gui::Utf8ToWide(yol);
+    return yol.empty() ? L"build\\screenshots" : yol;
 }
 
 } // namespace
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/,
-                   LPSTR lpCmdLine, int nCmdShow) {
+                   LPSTR /*lpCmdLine*/, int nCmdShow) {
 #if defined(_DEBUG)
     _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif
@@ -58,11 +64,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/,
         kampus::kalicilik::VARSAYILAN_BELLEK_YOLU, &tmpTemizlendi);
 
     int cikisKodu = 0;
-    const std::string komutSatiri = (lpCmdLine != nullptr) ? std::string(lpCmdLine) : std::string();
+    const wchar_t* hamCmd = GetCommandLineW();
+    const std::wstring komutSatiri = (hamCmd != nullptr) ? std::wstring(hamCmd) : std::wstring();
     const std::wstring ssKlasor = ScreenshotKlasoruCoz(komutSatiri);
     if (!ssKlasor.empty()) {
         cikisKodu = gui::OffscreenRenderTest(ssKlasor);
-    } else if (komutSatiri.find("--smoke") != std::string::npos) {
+    } else if (komutSatiri.find(L"--smoke") != std::wstring::npos) {
         cikisKodu = gui::OffscreenRenderTest(L"");
     } else {
         cikisKodu = gui::PencereCalistir(hInstance, nCmdShow);

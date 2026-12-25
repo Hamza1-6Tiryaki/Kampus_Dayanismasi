@@ -6,7 +6,6 @@
 #include <string>
 
 #include "../asm_cekirdek/boole_asm.h"
-#include "../asm_cekirdek/mux_sayac_asm.h"
 #include "../asm_cekirdek/oncelik_asm.h"
 #include "../asm_cekirdek/paket_asm.h"
 #include "../ortak/turler.h"
@@ -40,6 +39,19 @@ std::uint32_t GuvenliSayiCevir(const std::string& s, std::uint32_t varsayilan,
     if (val < alt) return alt;
     if (val > ust) return ust;
     return static_cast<std::uint32_t>(val);
+}
+
+bool TamSayiOku(const std::string& s, std::uint32_t& cikti) {
+    if (s.empty()) {
+        return false;
+    }
+    char* bitis = nullptr;
+    const unsigned long val = std::strtoul(s.c_str(), &bitis, 10);
+    if (bitis == s.c_str() || *bitis != '\0') {
+        return false;
+    }
+    cikti = static_cast<std::uint32_t>(val);
+    return true;
 }
 
 D2D1_COLOR_F KategoriRengi(std::uint32_t kat, const TemaPaleti& tema) {
@@ -252,7 +264,16 @@ void EkranOgrenciFormCiz(D2dCizici& c,
     const bool eslesmeUygun = kampus::asm_cekirdek::EslesmeUygunMu_ASM(
         static_cast<std::uint8_t>(d.formBayrak & 0xFFu));
 
+    // Hata mesaji varsa (motor.hata()) gorunur kirmizi uyari kutusu
     const float onizY = icY + icH - 148.0f;
+    if (!d.formHataMesaji.empty()) {
+        const D2D1_RECT_F hataKutu = D2D1::RectF(rx, onizY - 40.0f, rx + rw, onizY - 8.0f);
+        c.Kutu(hataKutu, 7.0f, AlfaIle(tema.kirmizi, 0.16f), AlfaIle(tema.kirmizi, 0.75f), 1.1f);
+        c.Yazi(L"Hata: " + Utf8ToWide(d.formHataMesaji),
+               D2D1::RectF(hataKutu.left + 10.0f, hataKutu.top, hataKutu.right - 10.0f, hataKutu.bottom),
+               c.govde12Kalin, tema.kirmizi);
+    }
+
     const D2D1_RECT_F onizKutu = D2D1::RectF(rx, onizY, rx + rw, onizY + 74.0f);
     c.Kutu(onizKutu, 9.0f, AlfaIle(tema.mavi, 0.10f), AlfaIle(tema.mavi, 0.45f), 1.1f);
 
@@ -322,7 +343,12 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
             return true;
 
         case HIT_FORM_PROFIL_KAYIT: {
-            const std::uint32_t ogrNo = GuvenliSayiCevir(d.formOgrNo, 2026101u, 1u, 999999999u);
+            std::uint32_t ogrNo = 0u;
+            if (!TamSayiOku(d.formOgrNo, ogrNo) || ogrNo == 0u) {
+                d.formHataMesaji = "Geçerli bir öğrenci numarası girin.";
+                GunlukEkle(d, d.formHataMesaji);
+                return true;
+            }
             const std::uint32_t paket32 = kampus::asm_cekirdek::Paketle_ASM(
                 static_cast<std::uint8_t>(d.formKat & 0x0Fu),
                 static_cast<std::uint8_t>(d.formAcil & 0x0Fu),
@@ -330,6 +356,25 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
                 static_cast<std::uint8_t>(d.formDonem & 0xFFu),
                 static_cast<std::uint8_t>(d.formBayrak & 0xFFu));
             d.sistem.ProfilEkleVeyaGuncelle(ogrNo, paket32);
+
+            kampus::yz::DestekciKaydi dk{};
+            std::uint32_t eskiPkt = 0u;
+            if (!d.sistem.Motor().destekciGetir(ogrNo, dk, eskiPkt)) {
+                dk.ogrNo = ogrNo;
+                dk.saat[0] = 0x0F0F0F0Fu;
+                dk.saat[1] = 0x0F0F0F0Fu;
+                dk.saat[2] = 0x00FFu;
+            }
+            if ((d.formBayrak & kampus::BAYRAK_B) != 0u && d.formKat < 6u) {
+                dk.yetkinlik = static_cast<std::uint16_t>(dk.yetkinlik | (1u << d.formKat));
+            }
+            if ((d.formBayrak & kampus::BAYRAK_D) != 0u) {
+                const unsigned gunBit = static_cast<unsigned>(d.sistem.Motor().bugun() % 7u);
+                dk.sinavGun = static_cast<std::uint8_t>(dk.sinavGun | (1u << gunBit));
+            }
+            d.sistem.Motor().destekciKaydet(dk, paket32);
+
+            d.formHataMesaji.clear();
             d.sonArananOgr = ogrNo;
             CanliOzetYenile(d);
             GunlukEkle(d, "Öğrenci profili #" + std::to_string(ogrNo) + " kaydedildi.");
@@ -337,51 +382,28 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
         }
 
         case HIT_FORM_TALEP_YAYIN: {
-            const std::uint32_t ogrNo = GuvenliSayiCevir(d.formOgrNo, 2026101u, 1u, 999999999u);
-            const std::uint32_t bekleme = GuvenliSayiCevir(d.formBeklemeStr, 1u, 0u, 30u);
-            const std::uint32_t paket32 = kampus::asm_cekirdek::Paketle_ASM(
-                static_cast<std::uint8_t>(d.formKat & 0x0Fu),
-                static_cast<std::uint8_t>(d.formAcil & 0x0Fu),
-                static_cast<std::uint8_t>(d.formBina & 0xFFu),
-                static_cast<std::uint8_t>(d.formDonem & 0xFFu),
-                static_cast<std::uint8_t>(d.formBayrak & 0xFFu));
-            const std::uint32_t komut32 = kampus::asm_cekirdek::KomutPaketle_ASM(
-                static_cast<std::uint8_t>(kampus::UygulamaOpcode::TALEP_EKLE),
-                static_cast<std::uint16_t>(ogrNo & 0x0FFFu),
-                0u,
-                static_cast<std::uint8_t>(kampus::KaynakDurumu::MUSAIT));
+            std::uint32_t ogrNo = 0u;
+            if (!TamSayiOku(d.formOgrNo, ogrNo)) {
+                ogrNo = 0u;
+            }
+            kampus::PaketVerisi pv{};
+            pv.kategori = static_cast<std::uint8_t>(d.formKat & 0x0Fu);
+            pv.aciliyet = static_cast<std::uint8_t>(d.formAcil & 0x0Fu);
+            pv.bina     = static_cast<std::uint8_t>(d.formBina & 0xFFu);
+            pv.donem    = static_cast<std::uint8_t>(d.formDonem & 0xFFu);
+            pv.bayrak   = static_cast<std::uint8_t>(d.formBayrak & 0xFFu);
 
-            std::uint32_t yeniId = 0u;
-            std::ostringstream sessiz;
-            const bool ok = d.sistem.KomutCalistir(komut32, paket32, bekleme, false, sessiz, &yeniId);
-            if (ok) {
-                d.sistem.ProfilEkleVeyaGuncelle(ogrNo, paket32);
-                const int puan = kampus::asm_cekirdek::OncelikPuani_ASM(
-                    static_cast<std::int32_t>(d.formAcil),
-                    static_cast<std::int32_t>(bekleme),
-                    (d.formBayrak & kampus::BAYRAK_REFAKAT) != 0u,
-                    static_cast<std::int32_t>(d.formBina),
-                    0);
-                d.canliTalepler.push_back(AktifTalepKart{
-                    ogrNo,
-                    yeniId,
-                    paket32,
-                    komut32,
-                    static_cast<int>(bekleme),
-                    puan,
-                    d.formKat,
-                    d.formAcil,
-                    d.formBina,
-                    d.formDonem,
-                    d.formBayrak
-                });
+            const std::uint32_t yeniId = d.sistem.Motor().talepAc(ogrNo, pv, 0u);
+            if (yeniId != 0u) {
+                d.formHataMesaji.clear();
                 CanliOzetYenile(d);
-                d.aktifEkran = 0; // Yayinlaninca dogrudan Aktif Talepler akisina don
+                d.aktifEkran = EKRAN_TALEPLER;
                 GunlukEkle(d, "Yeni talep #" + std::to_string(yeniId) +
-                              " yayınlandı (Ögr #" + std::to_string(ogrNo) +
-                              ", Puan=" + std::to_string(puan) + ").");
+                              " açıldı (Ögr #" + std::to_string(ogrNo) + ").");
             } else {
-                GunlukEkle(d, "Talep yayınlanamadı.");
+                const std::string& h = d.sistem.Motor().hata();
+                d.formHataMesaji = h.empty() ? "Talep açılamadı." : h;
+                GunlukEkle(d, "Talep açılamadı: " + d.formHataMesaji);
             }
             return true;
         }

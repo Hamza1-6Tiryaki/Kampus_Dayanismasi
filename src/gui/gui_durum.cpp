@@ -4,6 +4,8 @@
 #include <chrono>
 #include <sstream>
 
+#include "ekran_kdas.h"
+#include "ekran_oneri.h"
 #include "../asm_cekirdek/boole_asm.h"
 #include "../asm_cekirdek/mux_sayac_asm.h"
 #include "../asm_cekirdek/onbellek_l1.h"
@@ -92,16 +94,29 @@ std::string* OdakliMetinAl(GuiDurum& d, std::size_t& maksUzunluk) {
     }
 }
 
+std::string WideToUtf8(const wchar_t* ws) {
+    if (ws == nullptr || *ws == L'\0') {
+        return std::string();
+    }
+    const int gerekli = WideCharToMultiByte(CP_UTF8, 0, ws, -1, nullptr, 0, nullptr, nullptr);
+    if (gerekli <= 1) {
+        return std::string();
+    }
+    std::string out(static_cast<std::size_t>(gerekli - 1), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, ws, -1, &out[0], gerekli - 1, nullptr, nullptr);
+    return out;
+}
+
 } // namespace
 
 const wchar_t* KategoriAdi(std::uint32_t kat) {
     switch (kat % 6u) {
         case 0u: return L"Ders Kitabı";
         case 1u: return L"Lab Malzemesi";
-        case 2u: return L"Akran Ders";
-        case 3u: return L"Askıda Yemek";
-        case 4u: return L"Engelsiz Refakat";
-        default: return L"Ders Notu";
+        case 2u: return L"Ders Notu";
+        case 3u: return L"Akran Mentorluk";
+        case 4u: return L"Askıda Yemek";
+        default: return L"Engelsiz Refakat";
     }
 }
 
@@ -135,27 +150,20 @@ void GunlukEkle(GuiDurum& d, const std::string& mesaj) {
 }
 
 void CanliVeriMetrikleriniGuncelle(GuiDurum& d) {
-    d.canliProfilSayisi = 0u;
-    kampus::veri::MaxHeap mh;
+    std::size_t profilSayisi = 0u;
     for (std::uint32_t ogr = 1001u; ogr <= 1020u; ++ogr) {
         std::uint32_t pkt = 0u;
         bool hit = false;
         if (d.sistem.ProfilBul(ogr, pkt, hit)) {
-            ++d.canliProfilSayisi;
-            const kampus::PaketVerisi pv = kampus::asm_cekirdek::Coz_ASM(pkt);
-            const std::int32_t puan = kampus::asm_cekirdek::OncelikPuani_ASM(
-                static_cast<std::int32_t>(pv.aciliyet),
-                static_cast<std::int32_t>(ogr % 5u),
-                (pv.bayrak & kampus::BAYRAK_REFAKAT) != 0u,
-                static_cast<std::int32_t>(pv.bina),
-                d.destekciBina);
-            mh.ekle(puan, ogr);
+            ++profilSayisi;
         }
     }
+    const std::size_t destekciSayi = static_cast<std::size_t>((std::max)(0, d.sistem.Motor().destekciSayisi()));
+    d.canliProfilSayisi = (std::max)(profilSayisi, destekciSayi);
+
     d.canliHeapOgeleri.clear();
-    kampus::veri::HeapOgesi o{};
-    while (d.canliHeapOgeleri.size() < 6u && mh.cikarMax(o)) {
-        d.canliHeapOgeleri.push_back({o.oncelik, o.id});
+    for (std::size_t i = 0u; i < d.canliTalepler.size() && i < 6u; ++i) {
+        d.canliHeapOgeleri.push_back({d.canliTalepler[i].oncelik, d.canliTalepler[i].kaynakId});
     }
     d.canliTalepSayisi = d.canliTalepler.size();
     d.canliHashKova = kampus::HASH_TABLO_BOYUTU;
@@ -164,11 +172,62 @@ void CanliVeriMetrikleriniGuncelle(GuiDurum& d) {
 }
 
 void CanliOzetYenile(GuiDurum& d) {
-    std::sort(d.canliTalepler.begin(), d.canliTalepler.end(),
-              [](const AktifTalepKart& a, const AktifTalepKart& b) {
-                  if (a.oncelik != b.oncelik) return a.oncelik > b.oncelik;
-                  return a.kaynakId < b.kaynakId;
-              });
+    const auto& motor = d.sistem.Motor();
+    const std::uint32_t bugun = motor.bugun();
+
+    // Gercegin tek kaynagi: Motor().acikTalepler
+    kampus::uygulama::TalepBilgisi aciklar[64]{};
+    const int acikAdet = motor.acikTalepler(aciklar, 64);
+    d.canliTalepler.clear();
+    for (int i = 0; i < acikAdet; ++i) {
+        const auto& tb = aciklar[i];
+        const kampus::PaketVerisi pv = kampus::asm_cekirdek::Coz_ASM(tb.paket32);
+        const int bekleme = (bugun >= tb.acilisGun) ? static_cast<int>(bugun - tb.acilisGun) : 0;
+        const std::uint32_t kmt = kampus::asm_cekirdek::KomutPaketle_ASM(
+            static_cast<std::uint8_t>(kampus::UygulamaOpcode::TALEP_EKLE),
+            static_cast<std::uint16_t>(tb.ogrNo & 0x0FFFu),
+            static_cast<std::uint16_t>(tb.no & 0x0FFFu),
+            static_cast<std::uint8_t>(tb.durum));
+        d.canliTalepler.push_back(AktifTalepKart{
+            tb.ogrNo,
+            tb.no,
+            tb.paket32,
+            kmt,
+            tb.acilisGun,
+            tb.destekciNo,
+            tb.durum,
+            bekleme,
+            tb.oncelik,
+            pv.kategori,
+            pv.aciliyet,
+            pv.bina,
+            pv.donem,
+            pv.bayrak
+        });
+    }
+
+    // Gercegin tek kaynagi: Motor().gecmis
+    kampus::uygulama::TalepBilgisi gecmisDizi[64]{};
+    const int gecmisAdet = motor.gecmis(gecmisDizi, 64);
+    d.canliGecmis.clear();
+    for (int i = 0; i < gecmisAdet; ++i) {
+        const auto& g = gecmisDizi[i];
+        const kampus::PaketVerisi pv = kampus::asm_cekirdek::Coz_ASM(g.paket32);
+        std::ostringstream oss;
+        oss << "Talep #" << g.no << " • Ögr #" << g.ogrNo;
+        if (g.destekciNo != 0u) {
+            oss << " -> Destekçi #" << g.destekciNo;
+        }
+        oss << " • " << WideToUtf8(KategoriAdi(pv.kategori))
+            << " (" << WideToUtf8(BinaAdi(pv.bina)) << ")";
+        d.canliGecmis.push_back(oss.str());
+    }
+    if (d.canliGecmis.empty()) {
+        d.gecmisSeciliIndeks = 0;
+    } else if (d.gecmisSeciliIndeks >= static_cast<int>(d.canliGecmis.size())) {
+        d.gecmisSeciliIndeks = static_cast<int>(d.canliGecmis.size()) - 1;
+    }
+
     CanliVeriMetrikleriniGuncelle(d);
 }
 
@@ -219,42 +278,139 @@ void DemoBaslat(GuiDurum& d) {
     kampus::uygulama::HazirDemoVerisiYukle(d.sistem, sessiz);
     Sekil34GrafiYukle(d.kampusGrafi);
 
-    // Ogrenci akisi icin gercek 6 baslangic talebi
-    d.canliTalepler.clear();
-    struct OrnekTalep { std::uint32_t ogr; std::uint8_t kat, acil, bina, donem, bayrak; int bekleme; };
-    const OrnekTalep ornekler[6] = {
-        { 1001u, 4u, 14u, 0u, 4u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_REFAKAT), 2 },
-        { 1002u, 0u, 12u, 1u, 3u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C), 3 },
-        { 1003u, 1u, 11u, 3u, 5u, static_cast<std::uint8_t>(kampus::BAYRAK_B | kampus::BAYRAK_C | kampus::BAYRAK_LAB_YETKI), 1 },
-        { 1004u, 2u, 10u, 2u, 2u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B), 4 },
-        { 1005u, 3u, 13u, 4u, 1u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C), 0 },
-        { 1006u, 5u,  8u, 7u, 6u, static_cast<std::uint8_t>(kampus::BAYRAK_B | kampus::BAYRAK_C), 2 }
+    auto& motor = d.sistem.Motor();
+    motor.sifirla();
+    motor.grafAta(d.kampusGrafi);
+
+    // 3 kampus bolgesi: [0..2]=0, [3..5]=1, [6..8]=2
+    motor.bolgeAta(0, 0);
+    motor.bolgeAta(1, 0);
+    motor.bolgeAta(2, 0);
+    motor.bolgeAta(3, 1);
+    motor.bolgeAta(4, 1);
+    motor.bolgeAta(5, 1);
+    motor.bolgeAta(6, 2);
+    motor.bolgeAta(7, 2);
+    motor.bolgeAta(8, 2);
+
+    // 14 cesitli destekci (yetkinlik, saat, sinav gunu, gecmis; 1012 ve 1014 hic onerilmemis)
+    struct DemoDestekci {
+        std::uint32_t ogrNo;
+        std::uint8_t  bina;
+        std::uint8_t  donem;
+        std::uint8_t  bayrak;
+        std::uint16_t yetkinlik;
+        std::uint32_t s0, s1, s2;
+        std::uint8_t  sinavGun;
+        std::uint8_t  aktifGorev;
+        std::uint16_t kGun0, kGun1;
+        std::uint32_t oneri, kabul, tamam;
+        std::uint8_t  deneyim;
     };
-    for (std::uint32_t i = 0u; i < 6u; ++i) {
-        const auto& o = ornekler[i];
-        const std::uint32_t pkt = kampus::asm_cekirdek::Paketle_ASM(o.kat, o.acil, o.bina, o.donem, o.bayrak);
-        const std::uint32_t kmt = kampus::asm_cekirdek::KomutPaketle_ASM(
-            static_cast<std::uint8_t>(kampus::UygulamaOpcode::TALEP_EKLE),
-            static_cast<std::uint16_t>(o.ogr & 0x0FFFu),
-            static_cast<std::uint16_t>(101u + i),
-            static_cast<std::uint8_t>(kampus::KaynakDurumu::MUSAIT));
-        const int puan = kampus::asm_cekirdek::OncelikPuani_ASM(
-            o.acil, o.bekleme, (o.bayrak & kampus::BAYRAK_REFAKAT) != 0u, o.bina, 0);
-        d.canliTalepler.push_back(AktifTalepKart{
-            o.ogr, 101u + i, pkt, kmt, o.bekleme, puan, o.kat, o.acil, o.bina, o.donem, o.bayrak
-        });
+
+    constexpr std::uint16_t GY = kampus::yz::GUN_YOK;
+    constexpr std::uint8_t B_ABC = static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C);
+    constexpr std::uint8_t B_BC  = static_cast<std::uint8_t>(kampus::BAYRAK_B | kampus::BAYRAK_C);
+    constexpr std::uint8_t B_ABCU = static_cast<std::uint8_t>(B_ABC | kampus::BAYRAK_UST_DONEM);
+    constexpr std::uint8_t B_ABCUL = static_cast<std::uint8_t>(B_ABCU | kampus::BAYRAK_LAB_YETKI);
+    constexpr std::uint8_t B_BCU = static_cast<std::uint8_t>(B_BC | kampus::BAYRAK_UST_DONEM);
+    constexpr std::uint8_t B_BCUL = static_cast<std::uint8_t>(B_BCU | kampus::BAYRAK_LAB_YETKI);
+
+    const DemoDestekci destekciler[14] = {
+        { 1001u, 0u, 4u, B_ABC,   0x2Du, 0x0F0F0F0Fu, 0x00FF00FFu, 0x00FFu, 0x01u, 1u, GY, GY,  6u,  5u,  4u, 2u },
+        { 1002u, 1u, 3u, B_ABC,   0x15u, 0x00FF0FF0u, 0x0F0F0F0Fu, 0x0F0Fu, 0x02u, 1u, GY, 2u,  8u,  6u,  5u, 3u },
+        { 1003u, 3u, 5u, B_BCUL,  0x2Bu, 0x0F0F0F0Fu, 0x00F0F0F0u, 0x00F0u, 0x08u, 2u, GY, 4u, 10u,  3u,  2u, 1u },
+        { 1004u, 2u, 6u, B_ABCU,  0x3Du, 0x33333333u, 0x0F0F0F0Fu, 0x00FFu, 0x04u, 0u, GY, 1u,  9u,  8u,  7u, 4u },
+        { 1005u, 4u, 5u, B_ABCU,  0x3Fu, 0x0F0F0F0Fu, 0x33333333u, 0x0F0Fu, 0x10u, 1u, GY, 2u, 11u,  9u,  8u, 4u },
+        { 1006u, 7u, 6u, B_BCU,   0x1Fu, 0x00FF00FFu, 0x00FF00FFu, 0x00FFu, 0x20u, 2u, GY, 3u,  7u,  5u,  4u, 2u },
+        { 1007u, 4u, 7u, B_ABCUL, 0x3Fu, 0x0F0F0FFFu, 0x0F0F0FFFu, 0x0FFFu, 0x08u, 0u, GY, 1u, 14u, 13u, 12u, 6u },
+        { 1008u, 1u, 6u, B_ABCUL, 0x37u, 0x0FF00FF0u, 0x0FF00FF0u, 0x0FF0u, 0x01u, 0u, GY, GY, 12u, 11u, 10u, 5u },
+        { 1009u, 3u, 8u, B_BCUL,  0x3Fu, 0x0F0F0F0Fu, 0x0F0F0F0Fu, 0x0F0Fu, 0x00u, 2u, 8u, 9u, 15u, 14u, 13u, 7u }, // haftalik sinirda
+        { 1010u, 5u, 2u, B_BC,    0x1Cu, 0x000F000Fu, 0x000F000Fu, 0x000Fu, 0x08u, 1u, GY, GY,  9u,  3u,  2u, 1u },
+        { 1011u, 6u, 7u, B_BCU,   0x3Fu, 0x0F0F0F0Fu, 0x0F0F0F0Fu, 0x0F0Fu, 0x02u, 5u, GY, 5u, 16u, 12u, 10u, 5u }, // aktif gorev sinirinda (5)
+        { 1012u, 4u, 5u, B_ABCUL, 0x3Fu, 0x0F0F0F0Fu, 0x0F0F0F0Fu, 0x0FFFu, 0x00u, 0u, GY, GY,  0u,  0u,  0u, 0u }, // hic onerilmemis (Yeni gonullu)
+        { 1013u, 8u, 7u, B_BCUL,  0x3Fu, 0x0FF00FF0u, 0x0F0F0F0Fu, 0x0F0Fu, 0x04u, 1u, GY, 2u, 13u, 11u, 10u, 5u },
+        { 1014u, 2u, 4u, B_ABC,   0x35u, 0x0F0F0FF0u, 0x00FF00FFu, 0x00FFu, 0x00u, 0u, GY, GY,  0u,  0u,  0u, 0u }  // hic onerilmemis (Yeni gonullu)
+    };
+
+    for (const auto& ds : destekciler) {
+        kampus::yz::DestekciKaydi dk{};
+        dk.ogrNo = ds.ogrNo;
+        dk.saat[0] = ds.s0;
+        dk.saat[1] = ds.s1;
+        dk.saat[2] = ds.s2;
+        dk.yetkinlik = ds.yetkinlik;
+        dk.sinavGun = ds.sinavGun;
+        dk.aktifGorev = ds.aktifGorev;
+        dk.kabulGun[0] = ds.kGun0;
+        dk.kabulGun[1] = ds.kGun1;
+        dk.oneri = ds.oneri;
+        dk.kabul = ds.kabul;
+        dk.tamam = ds.tamam;
+        for (int k = 0; k < kampus::yz::KATEGORI_SAYISI; ++k) {
+            if ((ds.yetkinlik & (1u << static_cast<unsigned>(k))) != 0u) {
+                dk.deneyim[k] = ds.deneyim;
+            }
+        }
+        const std::uint32_t pkt = kampus::asm_cekirdek::Paketle_ASM(
+            0u, 8u, ds.bina, ds.donem, ds.bayrak);
+        motor.destekciKaydet(dk, pkt);
+        d.sistem.ProfilEkleVeyaGuncelle(ds.ogrNo, pkt);
     }
 
-    // Bekleme sirasi, gonullu nobet ve ornek gecmis
-    d.canliKuyruk = { 2026101u, 2026104u, 2026108u };
-    d.canliNobetListesi = { 1001u, 1002u, 1003u, 1004u };
-    d.aktifNobetci = 1001u;
-    d.canliGecmis = {
-        "Ogr #1002 • MYM203 Veri Yapıları Kitabı teslim edildi (B1 Kütüphane)",
-        "Ogr #1001 • Engelsiz refakat eşleşmesi tamamlandı (B0 -> B4 -> B3, 260m)",
-        "Ogr #1005 • Askıda yemek desteği paylaşıldı (B4 Yemekhane)"
+    // 1 tamamlanmis gecmis kaydi (gun 6)
+    motor.gunAyarla(6u);
+    {
+        kampus::PaketVerisi pvGecmis{ 0u, 9u, 1u, 4u, B_ABC };
+        const std::uint32_t gecmisId = motor.talepAc(1006u, pvGecmis, 0u);
+        if (gecmisId != 0u) {
+            kampus::uygulama::OneriSonucu on{};
+            if (motor.oner(on, gecmisId) && on.kartSayisi > 0) {
+                if (motor.sec(gecmisId, on.kartlar[0].ogrNo)) {
+                    motor.sonuclandir(gecmisId, true);
+                }
+            }
+        }
+    }
+
+    // 6 aktif talep (gun 7..10 -> farkli bekleme gunleri, kategoriler ve binalar)
+    struct OrnekTalep { std::uint32_t gun; std::uint32_t ogr; std::uint8_t kat, acil, bina, donem, bayrak; };
+    const OrnekTalep ornekler[6] = {
+        {  7u, 1001u, 5u, 14u, 0u, 4u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C | kampus::BAYRAK_REFAKAT) },
+        {  8u, 1002u, 0u, 12u, 1u, 3u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C) },
+        {  8u, 1003u, 1u, 11u, 3u, 5u, static_cast<std::uint8_t>(kampus::BAYRAK_B | kampus::BAYRAK_C | kampus::BAYRAK_LAB_YETKI) },
+        {  9u, 1004u, 3u, 10u, 2u, 2u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C) },
+        {  9u, 1005u, 4u, 13u, 4u, 1u, static_cast<std::uint8_t>(kampus::BAYRAK_A | kampus::BAYRAK_B | kampus::BAYRAK_C) },
+        { 10u, 1006u, 2u,  8u, 7u, 6u, static_cast<std::uint8_t>(kampus::BAYRAK_B | kampus::BAYRAK_C) }
     };
+    for (const auto& o : ornekler) {
+        motor.gunAyarla(o.gun);
+        kampus::PaketVerisi pv{ o.kat, o.acil, o.bina, o.donem, o.bayrak };
+        motor.talepAc(o.ogr, pv, 0u);
+    }
+    motor.gunAyarla(10u);
+
+    // Bekleme sirasi ve gonullu nobet
+    d.canliKuyruk = { 1001u, 1004u, 1008u };
+    d.canliNobetListesi = { 1001u, 1002u, 1004u, 1005u };
+    d.aktifNobetci = 1001u;
     d.gecmisSeciliIndeks = 0;
+
+    // Yeni ekran durumlarini temizle
+    d.seciliTalepNo = 0u;
+    d.seciliTalepVar = false;
+    d.sonOneriVar = false;
+    d.oneriDurumMesaji.clear();
+    d.formHataMesaji.clear();
+    d.sonEgitimVar = false;
+    d.modelGeriOnayBekliyor = false;
+    d.modelDurumMesaji.clear();
+
+    // B0 -> B3 normal (90m) vs engelsiz (260m) farki gorunur kalsin
+    d.baslangicBina = 0;
+    d.hedefBina = 3;
+    d.sadeceEngelsiz = false;
+    d.bfsModu = false;
 
     kampus::veri::BSTAgaci bst;
     kampus::veri::AVLAgaci avl;
@@ -266,6 +422,10 @@ void DemoBaslat(GuiDurum& d) {
     d.avlYukseklik = avl.yukseklik();
 
     CanliOzetYenile(d);
+    KdasBasaDon(d);
+    for (int step = 0; step < 10; ++step) {
+        d.kdas.dizi.cevrimIlerle();
+    }
 
     std::uint32_t pkt = 0u;
     bool hit = false;
@@ -276,7 +436,7 @@ void DemoBaslat(GuiDurum& d) {
 
     Kda32YenidenHesapla(d);
     GunlukEkle(d, "Kampüs Dayanışma Ağı hazır: " + std::to_string(d.canliTalepler.size()) +
-                  " aktif talep, " + std::to_string(d.canliProfilSayisi) + " öğrenci profili.");
+                  " aktif talep, " + std::to_string(motor.destekciSayisi()) + " destekçi.");
 }
 
 void Kda32YenidenHesapla(GuiDurum& d) {

@@ -1,7 +1,6 @@
 #include "ekran_graf_veri.h"
 
 #include <cstdio>
-#include <limits>
 #include <sstream>
 #include <string>
 
@@ -70,51 +69,6 @@ static const HaritaKenar KENARLAR[11] = {
     {7, 8, 180, true,   20.0f,  6.0f},
     {3, 8, 220, true,   24.0f, -6.0f}
 };
-
-bool TumKenarDijkstra(int bas, int hedef, kampus::veri::YolSonucu& sonuc) {
-    sonuc.bulundu = false;
-    sonuc.yolUzunlugu = 0;
-    sonuc.toplamMesafe = 0;
-    if (bas < 0 || bas >= 9 || hedef < 0 || hedef >= 9) return false;
-
-    int dist[9];
-    int onceki[9];
-    bool ziyaret[9];
-    constexpr int INF = (std::numeric_limits<int>::max)() / 4;
-    for (int i = 0; i < 9; ++i) {
-        dist[i] = INF; onceki[i] = -1; ziyaret[i] = false;
-    }
-    dist[bas] = 0;
-
-    for (int step = 0; step < 9; ++step) {
-        int u = -1;
-        int enKucuk = INF;
-        for (int i = 0; i < 9; ++i) {
-            if (!ziyaret[i] && dist[i] < enKucuk) { enKucuk = dist[i]; u = i; }
-        }
-        if (u == -1) break;
-        ziyaret[u] = true;
-        if (u == hedef) break;
-
-        for (const HaritaKenar& k : KENARLAR) {
-            int komsu = (k.u == u) ? k.v : ((k.v == u) ? k.u : -1);
-            if (komsu != -1 && !ziyaret[komsu] && dist[u] + k.mesafe < dist[komsu]) {
-                dist[komsu] = dist[u] + k.mesafe;
-                onceki[komsu] = u;
-            }
-        }
-    }
-    if (dist[hedef] >= INF) return false;
-
-    int ters[9];
-    int len = 0;
-    for (int cur = hedef; cur != -1 && len < 9; cur = onceki[cur]) ters[len++] = cur;
-    for (int i = 0; i < len; ++i) sonuc.yol[i] = ters[len - 1 - i];
-    sonuc.yolUzunlugu = len;
-    sonuc.toplamMesafe = dist[hedef];
-    sonuc.bulundu = true;
-    return true;
-}
 
 bool KenarRotadaMi(const kampus::veri::YolSonucu& yol, int u, int v) {
     if (!yol.bulundu || yol.yolUzunlugu < 2) return false;
@@ -190,29 +144,27 @@ void EkranHaritaCiz(D2dCizici& c,
     c.TintButon(D2D1::RectF(cx, by, cx + 186.0f, by + bh),
                 d.sadeceEngelsiz ? L"Sadece Engelsiz: AÇIK" : L"Sadece Engelsiz: KAPALI",
                 tema.yesil, d.sadeceEngelsiz, hitler.HoverMi(HIT_ENGELSIZ_TOGGLE), hitler, HIT_ENGELSIZ_TOGGLE);
-    cx += 194.0f;
+    cx += 192.0f;
 
-    c.TintButon(D2D1::RectF(cx, by, cx + 150.0f, by + bh),
-                d.bfsModu ? L"Algoritma: BFS" : L"Algoritma: Dijkstra",
+    c.TintButon(D2D1::RectF(cx, by, cx + 182.0f, by + bh),
+                d.bfsModu ? L"BFS (En Az Durak)" : L"Dijkstra (En Kısa)",
                 tema.mavi, true, hitler.HoverMi(HIT_ALGO_TOGGLE), hitler, HIT_ALGO_TOGGLE);
-    cx += 158.0f;
+    cx += 188.0f;
 
-    c.TintButon(D2D1::RectF(cx, by, cx + 148.0f, by + bh),
+    c.TintButon(D2D1::RectF(cx, by, (std::min)(x0 + w0 - 10.0f, cx + 132.0f), by + bh),
                 L"B0 → B3 Demo", tema.mor, false, hitler.HoverMi(HIT_DEMO_B0_B3), hitler, HIT_DEMO_B0_B3);
 
-    // Aktif rota + kiyaslama rotalari
+    // Aktif rota + kiyaslama rotalari (KampusGrafi::dijkstra + BFS en az durak)
     kampus::veri::YolSonucu aktifYol{};
     kampus::veri::YolSonucu normalYol{};
     kampus::veri::YolSonucu engelsizYol{};
-    TumKenarDijkstra(d.baslangicBina, d.hedefBina, normalYol);
-    d.kampusGrafi.engelsizDijkstra(d.baslangicBina, d.hedefBina, engelsizYol);
+    d.kampusGrafi.dijkstra(d.baslangicBina, d.hedefBina, normalYol, false);
+    d.kampusGrafi.dijkstra(d.baslangicBina, d.hedefBina, engelsizYol, true);
 
     if (d.bfsModu) {
         d.kampusGrafi.bfs(d.baslangicBina, d.hedefBina, aktifYol, d.sadeceEngelsiz);
-    } else if (d.sadeceEngelsiz) {
-        aktifYol = engelsizYol;
     } else {
-        aktifYol = normalYol;
+        d.kampusGrafi.dijkstra(d.baslangicBina, d.hedefBina, aktifYol, d.sadeceEngelsiz);
     }
 
     const float icY = barY + barH + 16.0f;
@@ -342,8 +294,8 @@ void EkranHaritaCiz(D2dCizici& c,
 
     // Aktif mod etiketi + durak listesi
     const std::wstring modBaslik = std::wstring(L"Aktif: ") +
-        (d.bfsModu ? L"BFS" : L"Dijkstra") +
-        (d.sadeceEngelsiz ? L" (Engelsiz)" : L" (Tüm Yollar)") +
+        (d.bfsModu ? L"BFS (En Az Durak)" : L"Dijkstra (En Kısa)") +
+        (d.sadeceEngelsiz ? L" • Engelsiz" : L" • Tüm Yollar") +
         (aktifYol.bulundu ? (L" • " + std::to_wstring(aktifYol.toplamMesafe) + L" m") : L" • Yok");
     c.Yazi(modBaslik,
            D2D1::RectF(sagX + 16.0f, kiyasY + kiyasH + 16.0f, sagX + sagW - 16.0f, kiyasY + kiyasH + 38.0f),
@@ -363,8 +315,11 @@ void EkranHaritaCiz(D2dCizici& c,
             dy += 34.0f;
         }
     } else {
-        c.Yazi(L"Seçilen kriterlerle ulaşılabilir rota yok.",
-               D2D1::RectF(sagX + 16.0f, dy, sagX + sagW - 16.0f, dy + 36.0f),
+        const std::wstring yokMesaj = d.sadeceEngelsiz
+            ? L"Bu binaya engelsiz yol bulunamadı. Başka bir buluşma yeri seçebilirsin."
+            : L"Seçilen kriterlerle ulaşılabilir rota yok.";
+        c.Yazi(yokMesaj,
+               D2D1::RectF(sagX + 16.0f, dy, sagX + sagW - 16.0f, dy + 48.0f),
                c.govde13, tema.kirmizi, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
     }
 }
@@ -565,7 +520,7 @@ void EkranVeriL1Ciz(D2dCizici& c,
     std::wostringstream ozet;
     ozet << L"Talep: " << d.canliTalepSayisi
          << L"  |  Eşleşen: " << say.toplamEslesme
-         << L"  |  Undo: " << d.sistem.UndoDerinligi();
+         << L"  |  Undo: " << d.sistem.Motor().geriAlDerinligi();
     c.Yazi(ozet.str(),
            D2D1::RectF(sagX + 16.0f, altY + 38.0f, sagX + sagW - 16.0f, altY + 58.0f),
            c.mono12, tema.mavi);
@@ -658,7 +613,7 @@ bool EkranGrafVeriTikla(GuiDurum& d, int hitId, bool sagTik) {
             return true;
         case HIT_ALGO_TOGGLE:
             d.bfsModu = !d.bfsModu;
-            GunlukEkle(d, d.bfsModu ? "Algoritma: BFS" : "Algoritma: Dijkstra");
+            GunlukEkle(d, d.bfsModu ? "Algoritma: BFS (En Az Durak)" : "Algoritma: Dijkstra (En Kısa)");
             return true;
         case HIT_DEMO_B0_B3:
             d.baslangicBina = 0;

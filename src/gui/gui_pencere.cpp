@@ -7,7 +7,9 @@
 #include <sstream>
 #include <string>
 
-#include "../asm_cekirdek/mux_sayac_asm.h"
+#include "ekran_kdas.h"
+#include "ekran_model.h"
+#include "ekran_oneri.h"
 #include "../uygulama/demo_sunum.h"
 
 namespace gui {
@@ -21,7 +23,7 @@ constexpr UINT_PTR OYNAT_TIMER_ID   = 101u;
 
 // Sidebar Hit ID'leri
 constexpr int HIT_NAV_0       = HIT_SIDEBAR_BASE + 0;
-constexpr int HIT_NAV_7       = HIT_SIDEBAR_BASE + 7;
+constexpr int HIT_NAV_SON     = HIT_SIDEBAR_BASE + EKRAN_SAYISI - 1;
 constexpr int HIT_TEMA        = HIT_SIDEBAR_BASE + 20;
 constexpr int HIT_DEMO_YUKLE  = HIT_SIDEBAR_BASE + 21;
 constexpr int HIT_BIN_KAYDET  = HIT_SIDEBAR_BASE + 22;
@@ -62,32 +64,33 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
     c.Cizgi(YAN_MENU_GENISLIK, 0.0f, YAN_MENU_GENISLIK, h, tema.kenarlik, 1.0f);
 
     // Logo / Uygulama kimligi
-    const D2D1_RECT_F logo = D2D1::RectF(16.0f, 14.0f, YAN_MENU_GENISLIK - 16.0f, 76.0f);
+    const D2D1_RECT_F logo = D2D1::RectF(16.0f, 12.0f, YAN_MENU_GENISLIK - 16.0f, 68.0f);
     c.Kutu(logo, 10.0f, tema.yuzey2, tema.kenarlik, 1.0f);
-    c.Kutu(D2D1::RectF(logo.left + 12.0f, logo.top + 12.0f, logo.left + 16.0f, logo.bottom - 12.0f),
+    c.Kutu(D2D1::RectF(logo.left + 12.0f, logo.top + 10.0f, logo.left + 16.0f, logo.bottom - 10.0f),
            2.0f, d.sunumModu ? tema.mor : tema.mavi, AlfaIle(tema.mavi, 0.0f), 0.0f);
     c.Yazi(L"Kampüs Dayanışma",
-           D2D1::RectF(logo.left + 26.0f, logo.top + 8.0f, logo.right - 10.0f, logo.top + 32.0f),
+           D2D1::RectF(logo.left + 24.0f, logo.top + 6.0f, logo.right - 8.0f, logo.top + 28.0f),
            c.altBaslik15, tema.yaziAna);
     c.Yazi(d.sunumModu ? L"Sunum / Donanım Modu" : L"Öğrenci Dayanışma Ağı",
-           D2D1::RectF(logo.left + 26.0f, logo.top + 32.0f, logo.right - 10.0f, logo.bottom - 6.0f),
+           D2D1::RectF(logo.left + 24.0f, logo.top + 28.0f, logo.right - 8.0f, logo.bottom - 6.0f),
            c.mono11, d.sunumModu ? tema.mor : tema.yesil);
 
-    // Ogrenci Modu: her zaman gorunen 4 sade sekme (0..3)
-    const wchar_t* ogrenciAdlari[4] = {
+    // Ogrenci Modu: her zaman gorunen 5 sekme (0..4)
+    const wchar_t* ogrenciAdlari[5] = {
         L"Aktif Talepler",
         L"Profil & Yeni Talep",
         L"Kampüs Rotası",
-        L"Sıra, Nöbet & Geçmiş"
+        L"Sıra, Nöbet & Geçmiş",
+        L"Öneriler (YZ)"
     };
 
-    float y = 92.0f;
-    c.Yazi(L"ÖĞRENCİ UYGULAMASI", D2D1::RectF(18.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 18.0f),
+    float y = 78.0f;
+    c.Yazi(L"ÖĞRENCİ UYGULAMASI", D2D1::RectF(18.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 16.0f),
            c.mono11, tema.yaziSoluk);
-    y += 22.0f;
+    y += 18.0f;
 
-    for (int i = 0; i < 4; ++i) {
-        const D2D1_RECT_F r = D2D1::RectF(14.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 38.0f);
+    for (int i = 0; i < 5; ++i) {
+        const D2D1_RECT_F r = D2D1::RectF(14.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 31.0f);
         const bool secili = (d.aktifEkran == i);
         const bool hover = hitler.HoverMi(HIT_NAV_0 + i);
         const D2D1_COLOR_F dolgu = secili ? AlfaIle(tema.mavi, 0.16f)
@@ -96,7 +99,7 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
                                           : (hover ? tema.kenarlik : AlfaIle(tema.kenarlik, 0.0f));
         c.Kutu(r, 8.0f, dolgu, kenar, 1.0f);
         if (secili) {
-            c.Kutu(D2D1::RectF(r.left + 4.0f, r.top + 9.0f, r.left + 7.0f, r.bottom - 9.0f),
+            c.Kutu(D2D1::RectF(r.left + 4.0f, r.top + 7.0f, r.left + 7.0f, r.bottom - 7.0f),
                    1.5f, tema.mavi, AlfaIle(tema.mavi, 0.0f), 0.0f);
         }
         c.Yazi(ogrenciAdlari[i],
@@ -104,27 +107,29 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
                secili ? c.govde12Kalin : c.govde13,
                secili ? tema.mavi : tema.yaziAna);
         hitler.Ekle(r, HIT_NAV_0 + i);
-        y += 42.0f;
+        y += 34.0f;
     }
 
-    // Sunum / Donanim Modu aciksa ek 4 sekme (4..7)
+    // Sunum / Donanim Modu aciksa ek 6 sekme (5..10)
     if (d.sunumModu) {
-        y += 6.0f;
+        y += 4.0f;
         c.Cizgi(16.0f, y, YAN_MENU_GENISLIK - 16.0f, y, tema.kenarlik, 1.0f);
-        y += 10.0f;
-        c.Yazi(L"DONANIM & SUNUM (F9)", D2D1::RectF(18.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 18.0f),
+        y += 6.0f;
+        c.Yazi(L"DONANIM & SUNUM (F9)", D2D1::RectF(18.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 16.0f),
                c.mono11, tema.mor);
-        y += 22.0f;
+        y += 18.0f;
 
-        const wchar_t* sunumAdlari[4] = {
+        const wchar_t* sunumAdlari[6] = {
             L"32-Bit & Karnaugh",
             L"L1 & Veri Yapıları",
             L"KDA-32 Boru Hattı",
+            L"KDA-S Sistolik Dizi",
+            L"Uyum Modeli (YZ)",
             L"Test & Demo"
         };
-        for (int i = 0; i < 4; ++i) {
-            const int ekranNo = 4 + i;
-            const D2D1_RECT_F r = D2D1::RectF(14.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 36.0f);
+        for (int i = 0; i < 6; ++i) {
+            const int ekranNo = EKRAN_PAKET + i;
+            const D2D1_RECT_F r = D2D1::RectF(14.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 29.0f);
             const bool secili = (d.aktifEkran == ekranNo);
             const bool hover = hitler.HoverMi(HIT_NAV_0 + ekranNo);
             const D2D1_COLOR_F dolgu = secili ? AlfaIle(tema.mor, 0.16f)
@@ -133,7 +138,7 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
                                               : (hover ? tema.kenarlik : AlfaIle(tema.kenarlik, 0.0f));
             c.Kutu(r, 8.0f, dolgu, kenar, 1.0f);
             if (secili) {
-                c.Kutu(D2D1::RectF(r.left + 4.0f, r.top + 8.0f, r.left + 7.0f, r.bottom - 8.0f),
+                c.Kutu(D2D1::RectF(r.left + 4.0f, r.top + 6.0f, r.left + 7.0f, r.bottom - 6.0f),
                        1.5f, tema.mor, AlfaIle(tema.mor, 0.0f), 0.0f);
             }
             c.Yazi(sunumAdlari[i],
@@ -141,13 +146,13 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
                    secili ? c.govde12Kalin : c.govde13,
                    secili ? tema.mor : tema.yaziAna);
             hitler.Ekle(r, HIT_NAV_0 + ekranNo);
-            y += 40.0f;
+            y += 32.0f;
         }
     }
 
     // Alt hizli islemler (Tema, .bin Kaydet/Yukle, Geri Al + Sunum modunda Demo Yukle)
-    const float altYukseklik = d.sunumModu ? 206.0f : 168.0f;
-    const float altBas = (std::max)(y + 12.0f, h - altYukseklik);
+    const float altYukseklik = d.sunumModu ? 174.0f : 140.0f;
+    const float altBas = (std::max)(y + 10.0f, h - altYukseklik);
     struct AltBtn { int id; const wchar_t* yazi; D2D1_COLOR_F renk; };
     const AltBtn butonlar[5] = {
         { HIT_TEMA,       d.koyuTema ? L"Aydınlık Tema (T)" : L"Koyu Tema (T)", tema.mor },
@@ -161,9 +166,9 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
     float by = altBas;
     for (int i = 0; i < adet; ++i) {
         const auto& b = butonlar[i];
-        const D2D1_RECT_F r = D2D1::RectF(14.0f, by, YAN_MENU_GENISLIK - 14.0f, by + 32.0f);
+        const D2D1_RECT_F r = D2D1::RectF(14.0f, by, YAN_MENU_GENISLIK - 14.0f, by + 29.0f);
         c.TintButon(r, b.yazi, b.renk, false, hitler.HoverMi(b.id), hitler, b.id, false);
-        by += 38.0f;
+        by += 33.0f;
     }
 }
 
@@ -193,9 +198,9 @@ void AltDurumCubuguCiz(D2dCizici& c, float w, float h, const GuiDurum& d, const 
     c.Yazi(Utf8ToWide(d.sonBildirim),
            D2D1::RectF(YAN_MENU_GENISLIK + 18.0f, y, w - 290.0f, h),
            c.govde13, tema.yaziIkincil);
-    c.Yazi(d.sunumModu ? L"Direct2D • Win32 x86 • __asm + KDA-32"
+    c.Yazi(d.sunumModu ? L"Direct2D • Win32 x86 • __asm + KDA-32 + KDA-S"
                        : L"Çevrimdışı Bellek İçi • .bin Kalıcılık",
-           D2D1::RectF(w - 285.0f, y, w - 16.0f, h),
+           D2D1::RectF(w - 310.0f, y, w - 16.0f, h),
            c.mono11, d.sunumModu ? tema.turkuaz : tema.yesil, DWRITE_TEXT_ALIGNMENT_TRAILING);
 }
 
@@ -218,22 +223,18 @@ void TumSahneyiCiz(D2dCizici& c, float w, float h, GuiDurum& d, HitListesi& hitl
         h - ALT_CUBUK_YUKSEKLIK - 14.0f);
 
     switch (d.aktifEkran) {
-        case 0: EkranOgrenciAkisCiz(c, tema, d, icerik, hitler); break;
-        case 1: EkranOgrenciFormCiz(c, tema, d, icerik, hitler); break;
-        case 2: EkranGrafVeriCiz(c, tema, d, icerik, hitler); break;
-        case 3: EkranOgrenciToplulukCiz(c, tema, d, icerik, hitler); break;
-        case 4: EkranPaketBooleCiz(c, tema, d, icerik, hitler); break;
-        case 5: {
-            // ekran_graf_veri.cpp icinde L1 ekrani aktifEkran==3 ile tetikleniyor; gecici esle
-            const int gercek = d.aktifEkran;
-            d.aktifEkran = 3;
-            EkranGrafVeriCiz(c, tema, d, icerik, hitler);
-            d.aktifEkran = gercek;
-            break;
-        }
-        case 6: EkranKda32Ciz(c, tema, d, icerik, hitler); break;
-        case 7: EkranTestBenchmarkCiz(c, tema, d, icerik, hitler); break;
-        default: EkranOgrenciAkisCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_TALEPLER: EkranOgrenciAkisCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_FORM:     EkranOgrenciFormCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_ROTA:     EkranGrafVeriCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_TOPLULUK: EkranOgrenciToplulukCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_ONERI:    EkranOneriCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_PAKET:    EkranPaketBooleCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_L1:       EkranGrafVeriCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_KDA32:    EkranKda32Ciz(c, tema, d, icerik, hitler); break;
+        case EKRAN_KDAS:     EkranKdasCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_MODEL:    EkranModelCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_TEST:     EkranTestBenchmarkCiz(c, tema, d, icerik, hitler); break;
+        default:             EkranOgrenciAkisCiz(c, tema, d, icerik, hitler); break;
     }
 
     AltDurumCubuguCiz(c, w, h, d, tema);
@@ -243,11 +244,31 @@ void TumSahneyiCiz(D2dCizici& c, float w, float h, GuiDurum& d, HitListesi& hitl
 void SunumModuDegistir(GuiDurum& d) {
     d.sunumModu = !d.sunumModu;
     d.odakliGirdiId = -1;
-    if (!d.sunumModu && d.aktifEkran > 3) {
-        d.aktifEkran = 0;
+    d.modelGeriOnayBekliyor = false;
+    if (!d.sunumModu && d.aktifEkran > EKRAN_ONERI) {
+        d.aktifEkran = EKRAN_TALEPLER;
     }
-    GunlukEkle(d, d.sunumModu ? "Sunum / Donanım Modu açıldı (ek 4 teknik sekme aktif)."
-                              : "Öğrenci Moduna dönüldü (4 sade öğrenci sekmesi).");
+    GunlukEkle(d, d.sunumModu ? "Sunum / Donanım Modu açıldı (ek 6 teknik sekme aktif)."
+                              : "Öğrenci Moduna dönüldü (5 öğrenci sekmesi).");
+}
+
+void EkranSec(GuiDurum& d, int hedef) {
+    if (hedef < 0 || hedef >= EKRAN_SAYISI) {
+        return;
+    }
+    if (hedef > EKRAN_ONERI && !d.sunumModu) {
+        return;
+    }
+    d.aktifEkran = hedef;
+    d.odakliGirdiId = -1;
+    d.modelGeriOnayBekliyor = false;
+    if (hedef == EKRAN_ONERI && !d.seciliTalepVar) {
+        OneriEkraniAc(d, 0u);
+    } else if (hedef == EKRAN_KDAS && !d.kdas.hazir) {
+        KdasBasaDon(d);
+    } else if (hedef == EKRAN_TEST && d.testSonuclari.empty()) {
+        TestVeBenchmarkCalistir(d);
+    }
 }
 
 bool YanMenuTikla(HWND hwnd, int hitId, GuiDurum& d) {
@@ -255,14 +276,10 @@ bool YanMenuTikla(HWND hwnd, int hitId, GuiDurum& d) {
         SunumModuDegistir(d);
         return true;
     }
-    if (hitId >= HIT_NAV_0 && hitId <= HIT_NAV_7) {
+    if (hitId >= HIT_NAV_0 && hitId <= HIT_NAV_SON) {
         const int hedef = hitId - HIT_NAV_0;
-        if (hedef <= 3 || d.sunumModu) {
-            d.aktifEkran = hedef;
-            d.odakliGirdiId = -1;
-            if (d.aktifEkran == 7 && d.testSonuclari.empty()) {
-                TestVeBenchmarkCalistir(d);
-            }
+        if (hedef <= EKRAN_ONERI || d.sunumModu) {
+            EkranSec(d, hedef);
             return true;
         }
     }
@@ -286,16 +303,21 @@ bool YanMenuTikla(HWND hwnd, int hitId, GuiDurum& d) {
     if (hitId == HIT_BIN_YUKLE) {
         const auto s = d.sistem.Yukle();
         CanliOzetYenile(d);
+        OneriEkraniGuncelle(d);
+        KdasBasaDon(d);
         GunlukEkle(d, s.basarili() ? "Veriler .bin dosyasından yüklendi." : ("Yükleme hatası: " + s.mesaj));
         return true;
     }
     if (hitId == HIT_GERI_AL) {
-        const std::uint32_t k = kampus::asm_cekirdek::KomutPaketle_ASM(
-            static_cast<std::uint8_t>(kampus::UygulamaOpcode::GERI_AL), 0u, 0u, 0u);
-        std::ostringstream oss;
-        const bool ok = d.sistem.KomutCalistir(k, 0u, 0u, false, oss);
-        CanliOzetYenile(d);
-        GunlukEkle(d, ok ? "Son işlem geri alındı (Undo)." : "Geri alınacak işlem yok.");
+        std::string ozet;
+        if (d.sistem.Motor().geriAl(ozet)) {
+            CanliOzetYenile(d);
+            OneriEkraniGuncelle(d);
+            GunlukEkle(d, "Geri alındı: " + ozet);
+        } else {
+            const std::string& h = d.sistem.Motor().hata();
+            GunlukEkle(d, h.empty() ? "Geri alınacak işlem yok." : ("Geri alma: " + h));
+        }
         return true;
     }
     return false;
@@ -441,20 +463,17 @@ LRESULT CALLBACK PencereYordami(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     bool degisti = (!sagTik) && YanMenuTikla(hwnd, hitId, b->durum);
                     if (!degisti) {
                         switch (b->durum.aktifEkran) {
-                            case 0: degisti = EkranOgrenciAkisTikla(b->durum, hitId, sagTik); break;
-                            case 1: degisti = EkranOgrenciFormTikla(b->durum, hitId, sagTik); break;
-                            case 2: degisti = EkranGrafVeriTikla(b->durum, hitId, sagTik); break;
-                            case 3: degisti = EkranOgrenciToplulukTikla(b->durum, hitId, sagTik); break;
-                            case 4: degisti = EkranPaketBooleTikla(b->durum, hitId, sagTik); break;
-                            case 5: {
-                                const int gercek = b->durum.aktifEkran;
-                                b->durum.aktifEkran = 3;
-                                degisti = EkranGrafVeriTikla(b->durum, hitId, sagTik);
-                                b->durum.aktifEkran = gercek;
-                                break;
-                            }
-                            case 6: degisti = EkranKda32Tikla(b->durum, hitId, sagTik); break;
-                            case 7: degisti = EkranTestBenchmarkTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_TALEPLER: degisti = EkranOgrenciAkisTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_FORM:     degisti = EkranOgrenciFormTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_ROTA:     degisti = EkranGrafVeriTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_TOPLULUK: degisti = EkranOgrenciToplulukTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_ONERI:    degisti = EkranOneriTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_PAKET:    degisti = EkranPaketBooleTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_L1:       degisti = EkranGrafVeriTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_KDA32:    degisti = EkranKda32Tikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_KDAS:     degisti = EkranKdasTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_MODEL:    degisti = EkranModelTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_TEST:     degisti = EkranTestBenchmarkTikla(b->durum, hitId, sagTik); break;
                             default: break;
                         }
                     }
@@ -490,21 +509,25 @@ LRESULT CALLBACK PencereYordami(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 } else if (wp == VK_F5) {
                     Kda32YenidenHesapla(b->durum);
                     CanliOzetYenile(b->durum);
+                    OneriEkraniGuncelle(b->durum);
                     degisti = true;
                 } else if (b->durum.odakliGirdiId == -1) {
                     // Metin kutusuna odakli degilken kisayollar aktif
-                    if (wp >= '1' && wp <= '8') {
+                    if (wp >= '1' && wp <= '9') {
                         const int hedef = static_cast<int>(wp - '1');
-                        if (hedef <= 3 || b->durum.sunumModu) {
-                            b->durum.aktifEkran = hedef;
-                            if (b->durum.aktifEkran == 7 && b->durum.testSonuclari.empty()) {
-                                TestVeBenchmarkCalistir(b->durum);
-                            }
+                        if (hedef <= EKRAN_ONERI || b->durum.sunumModu) {
+                            EkranSec(b->durum, hedef);
                             degisti = true;
                         }
+                    } else if (wp == '0' && b->durum.sunumModu) {
+                        EkranSec(b->durum, EKRAN_MODEL);
+                        degisti = true;
+                    } else if (wp == VK_OEM_MINUS && b->durum.sunumModu) {
+                        EkranSec(b->durum, EKRAN_TEST);
+                        degisti = true;
                     } else if (wp == 'T' || wp == 't') {
                         degisti = YanMenuTikla(hwnd, HIT_TEMA, b->durum);
-                    } else if (wp == VK_SPACE && b->durum.aktifEkran == 6) {
+                    } else if (wp == VK_SPACE && b->durum.aktifEkran == EKRAN_KDA32) {
                         b->durum.otomatikOynat = !b->durum.otomatikOynat;
                         if (b->durum.otomatikOynat) {
                             if (b->durum.gosterilenCevrim < 0) b->durum.gosterilenCevrim = 0;
@@ -512,6 +535,10 @@ LRESULT CALLBACK PencereYordami(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                         } else {
                             KillTimer(hwnd, OYNAT_TIMER_ID);
                         }
+                        degisti = true;
+                    } else if (wp == VK_SPACE && b->durum.aktifEkran == EKRAN_KDAS) {
+                        if (!b->durum.kdas.hazir) KdasBasaDon(b->durum);
+                        b->durum.kdas.dizi.cevrimIlerle();
                         degisti = true;
                     }
                 }
@@ -684,6 +711,9 @@ bool EkranTestBenchmarkTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
 }
 
 int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
+    constexpr UINT GEN = 1280u;
+    constexpr UINT YUK = 800u;
+
     ID2D1Factory* fabrika = nullptr;
     IDWriteFactory* dwFabrika = nullptr;
     IWICImagingFactory* wic = nullptr;
@@ -697,7 +727,7 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
                                    reinterpret_cast<IUnknown**>(&dwFabrika))) ||
         FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
                                 IID_PPV_ARGS(&wic))) ||
-        FAILED(wic->CreateBitmap(1360u, 840u, GUID_WICPixelFormat32bppPBGRA,
+        FAILED(wic->CreateBitmap(GEN, YUK, GUID_WICPixelFormat32bppPBGRA,
                                  WICBitmapCacheOnLoad, &bitmap)) ||
         FAILED(fabrika->CreateWicBitmapRenderTarget(bitmap, D2D1::RenderTargetProperties(), &wicRt)) ||
         !cizici.Baslat(fabrika, wicRt, dwFabrika)) {
@@ -710,31 +740,65 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
 
         GuiDurum durum;
         TestVeBenchmarkCalistir(durum);
+        OneriEkraniAc(durum, 0u);
+        KdasBasaDon(durum);
+        for (int s = 0; s < 12; ++s) {
+            durum.kdas.dizi.cevrimIlerle();
+        }
+        durum.sonEgitim = durum.sistem.Motor().yenidenEgit();
+        durum.sonEgitimVar = true;
+
         HitListesi hitler;
+        const wchar_t* ekranAdlari[EKRAN_SAYISI] = {
+            L"01_aktif_talepler",
+            L"02_profil_talep",
+            L"03_kampus_rotasi",
+            L"04_sira_nobet_gecmis",
+            L"05_oneriler",
+            L"06_paket_boole",
+            L"07_l1_veri",
+            L"08_kda32",
+            L"09_kdas",
+            L"10_model",
+            L"11_test_demo"
+        };
+
+        auto kareCizVeKaydet = [&](int ekranNo, bool sunum, const std::wstring& dosyaAdi) {
+            durum.sunumModu = sunum;
+            durum.aktifEkran = ekranNo;
+            TumSahneyiCiz(cizici, static_cast<float>(GEN), static_cast<float>(YUK), durum, hitler);
+
+            const bool nav0Var = (hitler.HitTest(100.0f, 110.0f) == HIT_NAV_0);
+            const bool sunumBtnVar = (hitler.HitTest(static_cast<float>(GEN) - 100.0f, 22.0f) == HIT_SUNUM_MODU);
+            if (!nav0Var || !sunumBtnVar) {
+                sonucKodu = 30 + ekranNo;
+            }
+            if (!ciktiKlasoru.empty()) {
+                const std::filesystem::path yol = std::filesystem::path(ciktiKlasoru) / dosyaAdi;
+                if (!WicBitmapPngKaydet(wic, bitmap, yol.wstring())) {
+                    sonucKodu = 50 + ekranNo;
+                }
+            }
+        };
 
         const wchar_t* temaAdlari[2] = {L"koyu", L"aydinlik"};
         for (int t = 0; t < 2; ++t) {
             durum.koyuTema = (t == 0);
-            for (int e = 0; e < 8; ++e) {
-                durum.sunumModu = (e >= 4);
-                durum.aktifEkran = e;
-                TumSahneyiCiz(cizici, 1360.0f, 840.0f, durum, hitler);
-
-                // Her ekranda sol menu nav + ust Sunum Modu anahtari hit-test korumasi
-                const bool nav0Var = (hitler.HitTest(100.0f, 130.0f) == HIT_NAV_0);
-                const bool sunumBtnVar = (hitler.HitTest(1260.0f, 22.0f) == HIT_SUNUM_MODU);
-                if (!nav0Var || !sunumBtnVar) {
-                    sonucKodu = 30 + e;
-                }
-                if (!ciktiKlasoru.empty()) {
-                    const std::wstring onEk = (e < 4) ? L"\\ogrenci" : L"\\sunum";
-                    const std::wstring yol = ciktiKlasoru + onEk +
-                        std::to_wstring(e + 1) + L"_" + temaAdlari[t] + L".png";
-                    if (!WicBitmapPngKaydet(wic, bitmap, yol)) {
-                        sonucKodu = 50 + e;
-                    }
-                }
+            // KDA-S'yi her tema turu basinda AKIT fazina al
+            KdasBasaDon(durum);
+            for (int s = 0; s < 12; ++s) {
+                durum.kdas.dizi.cevrimIlerle();
             }
+
+            for (int e = 0; e < EKRAN_SAYISI; ++e) {
+                const bool sunum = (e >= EKRAN_PAKET);
+                kareCizVeKaydet(e, sunum, std::wstring(ekranAdlari[e]) + L"_" + temaAdlari[t] + L".png");
+            }
+            // Ek dogrulama kareleri: Oneriler sunum modu (puan gorunur) ve KDA-S BITTI (C++ karsilastirma)
+            kareCizVeKaydet(EKRAN_ONERI, true, std::wstring(L"05b_oneriler_sunum_") + temaAdlari[t] + L".png");
+            for (int s = 0; s < 4096 && durum.kdas.dizi.cevrimIlerle(); ++s) {
+            }
+            kareCizVeKaydet(EKRAN_KDAS, true, std::wstring(L"09b_kdas_bitti_") + temaAdlari[t] + L".png");
         }
     }
 
