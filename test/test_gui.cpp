@@ -39,13 +39,13 @@ static void DosyadanYukleme() {
     // Ornek dosyalar, ters sirada secilse de
     s = DosyadanYukle(d, {tal, ogr}, true);
     std::printf("  %s\n", s.ozet.c_str());
-    K(s.basarili && m.destekciSayisi() == 500 && d.canliTalepler.size() == 300u && s.ozet.find("atlandı") == std::string::npos, "ornek dosyalar eksiksiz yuklenir");
+    K(s.basarili && m.destekciSayisi() == 10000 && d.canliTalepler.size() == 4000u && s.ozet.find("atlandı") == std::string::npos, "ornek dosyalar eksiksiz yuklenir");
     yz::DestekciKaydi k; K(!m.destekciGetir(1001u, k, pk) && d.canliNobetListesi.empty() && d.aktifNobetci == 0u, "temizle secilince demo ogrencileri kalmaz");
     int bekleyen = 0; for (const auto& t : d.canliTalepler) bekleyen += t.bekleme > 0; K(bekleyen > 100, "bekleme gunleri okunur");
-    // Sayfalama: 300 talep = 50 sayfa; ikinci sayfanin ilk karti 7. taleptir
+    // Sayfalama: 4.000 talep = 667 sayfa; ikinci sayfanin ilk karti 7. taleptir
     EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 15, false); const std::uint32_t yedinci = d.canliTalepler[6].kaynakId;
     EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 40, false); K(d.talepSayfa == 1 && d.seciliTalepNo == yedinci, "ikinci sayfadaki kart dogru talebi acar");
-    for (int i = 0; i < 80; ++i) EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 15, false); K(d.talepSayfa == 49, "son sayfada durur");
+    for (int i = 0; i < 700; ++i) EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 15, false); K(d.talepSayfa == 666, "son sayfada durur");
     // .bin olarak kaydet, baska oturumda (demo takvimi) ac: bekleme gunleri korunur
     K(d.sistem.Kaydet("veri/buyuk.bin").basarili(), "kaydedilir"); once = Goruntu(d);
     static GuiDurum d2; DemoBaslat(d2); s = DosyadanYukle(d2, {std::filesystem::absolute(L"veri/buyuk.bin").wstring()}, false);

@@ -1,6 +1,6 @@
 """Sentetik ornek dosyalari uretir. Kullanim: python uret.py [ogrenci sayisi] [talep sayisi]"""
 import csv,pathlib,random,sys
-D,T=(int(sys.argv[1]) if len(sys.argv)>1 else 500),(int(sys.argv[2]) if len(sys.argv)>2 else 300)
+D,T=(int(sys.argv[1]) if len(sys.argv)>1 else 10000),(int(sys.argv[2]) if len(sys.argv)>2 else 4000)
 K=pathlib.Path(__file__).parent; r=random.Random(2026); KAT=["kitap","lab","not","mentorluk","yemek","refakat"]; GUN=["Pzt","Sal","Çar","Per","Cum"]
 def yaz(ad,b,s):
     with open(K/ad,"w",encoding="utf-8-sig",newline="") as f: w=csv.writer(f,delimiter=";"); w.writerow(b); w.writerows(s)

@@ -36,4 +36,4 @@ Aynı talep dosyası iki kez eklenirse talepler de iki kez açılır.
 - Ayırıcı noktalı virgül, virgül veya sekme olabilir. Sütun sırası önemli değildir.
 - Hatalı satır atlanır; sonuç penceresi satır numarasını ve nedenini gösterir.
 - En fazla 4.095 talep tutulabilir (12 bitlik talep numarası).
-- Daha büyük örnek üretmek için: `python uret.py 5000 4000`
+- Örnekler 10.000 öğrenci ve 4.000 talep içerir. Başka sayıda üretmek için (mevcut örneklerin üzerine yazar): `python -X utf8 uret.py 500 300`
