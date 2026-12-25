@@ -15,7 +15,7 @@
 
 namespace kampus::uygulama {
 
-struct ElenmeSayilari { int kendisi = 0, reddetti = 0, yolYok = 0, gorevSiniri = 0, yetkinlik = 0, uygunluk = 0, haftalikSinir = 0; };
+struct ElenmeSayilari { int kendisi = 0, reddetti = 0, yolYok = 0, gorevSiniri = 0, yetkinlik = 0, uygunluk = 0, haftalikSinir = 0, teklifBekliyor = 0; };
 
 struct OneriKarti {
     std::uint32_t ogrNo = 0u;
@@ -45,6 +45,7 @@ struct TalepBilgisi {
     std::uint32_t no = 0u, ogrNo = 0u, paket32 = 0u, acilisGun = 0u, destekciNo = 0u;
     yz::TalepDurumu durum = yz::TalepDurumu::ACIK;
     int oncelik = 0;             // OncelikPuani_ASM
+    std::uint32_t teklifNo = 0u; // yapay zekanin teklif gonderdigi, cevabi beklenen destekci
 };
 
 struct ModelBilgisi {
@@ -94,6 +95,14 @@ public:
     bool sec(std::uint32_t talepNo, std::uint32_t destekciNo);     // ONERILDI -> ESLESTI
     bool reddet(std::uint32_t talepNo, std::uint32_t destekciNo);  // ret kaydi; talep ACIK olur
     bool sonuclandir(std::uint32_t talepNo, bool tamamlandi);      // ESLESTI -> TAMAM veya ACIK
+    // Yapay zekanin kendi eslestirmesi: kisiyi Uyum Agi secer, insan yalnizca kendisine gelen teklifi cevaplar.
+    // talepNo 0: teklifi olmayan en oncelikli talep. Cevap bekleyen kisiye ikinci teklif gitmez.
+    bool teklifGonder(OneriSonucu& sonuc, std::uint32_t talepNo = 0u);
+    // Kabul: eslesir. Ret: kaydedilir ve teklif kendiliginden siradaki adaya gider (sonuc.kartSayisi 0: aday kalmadi).
+    bool teklifCevap(std::uint32_t talepNo, bool kabul, OneriSonucu& sonuc);
+    int topluTeklif(int enCok);                      // oncelik sirasinda; gonderilen teklif sayisi
+    void yzAyarla(bool acik) { yzAcik_ = acik; }     // kapaliyken destekci secilemez (sunum icin)
+    bool yzAcik() const { return yzAcik_; }
     bool geriAl(std::string& ozet);                                // talepAc / sec / reddet / sonuclandir
     bool rota(std::uint32_t talepNo, std::uint32_t destekciNo, veri::YolSonucu& yol) const;
 
@@ -121,6 +130,7 @@ private:
     struct Ic;               // gerceklemesi dayanisma_motoru.cpp icinde
     Ic* ic_;
     std::uint32_t gun_ = 0u;
+    bool yzAcik_ = true;
     std::string hata_;
 public:
     ~DayanismaMotoru();

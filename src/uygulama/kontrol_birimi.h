@@ -7,6 +7,7 @@
 
 #include "../ortak/turler.h"
 #include "dayanisma_motoru.h"
+#include "../yapay_zeka/anlam_agi.h"
 #include "../asm_cekirdek/mux_sayac_asm.h"
 #include "../asm_cekirdek/onbellek_l1.h"
 #include "../veri_yapilari/agaclar.h"
@@ -59,6 +60,8 @@ public:
 
     // Goruntuyu motora yukler; profil tablosu, L1 ve siralari ondan yeniden kurar. Hata varsa bellek degismez.
     bool AnlikUygula(const kalicilik::Anlik2& anlik, std::string& uyari);
+    // Anlam Agi (KDA-S): serbest cumleden kategori, aciliyet ve bina. Yapay zeka kapaliysa veya metin cok kisaysa false.
+    bool MetinAnla(const std::string& utf8, yz::Anlam& sonuc);
     void VeriyiTemizle();                    // ogrenci, talep ve siralar; model ve kampus grafi kalir
     void SiralariYenile() { BeklemeSirasiKur(); }
     static std::uint32_t Bugun();            // gercek takvim gunu (gun % 7 == 0: pazartesi)
@@ -86,6 +89,7 @@ private:
     void BellegiSifirla();
 
     log::SistemGunlugu& gunluk_;
+    kda_s::SistolikDizi anlamDizisi_;
     asm_cekirdek::L1OnBellek l1_;
     asm_cekirdek::IslemSayaclari sayaclar_{};
 

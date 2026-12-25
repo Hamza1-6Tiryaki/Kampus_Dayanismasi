@@ -30,6 +30,7 @@ struct Talep {
     std::uint32_t no = 0u, ogrNo = 0u, paket = 0u, acilis = 0u, destekci = 0u, gbId = YOK;
     TalepDurumu durum = TalepDurumu::ACIK;
     veri::TekYonluListe denenen;       // reddeden veya yarida birakanlar
+    std::uint32_t teklif = 0u;         // cevabi beklenen destekci; dosyaya yazilmaz
     int kartSayisi = 0;
     Kart kart[3];
 };
@@ -213,9 +214,13 @@ struct DayanismaMotoru::Ic {
         no.clear();
         const yz::TalepGirdisi g = girdi(t, gun);
         const int* m = uzakliklar(g.paket.bina, (g.paket.bayrak & BAYRAK_REFAKAT) != 0u);
+        std::vector<std::uint32_t> mesgul;           // baska talepten teklif almis, cevap vermemis kisiler
+        for (std::uint32_t tn : kimlikler(acik)) if (const Talep* x = talepler.bul(tn)) if (x->teklif != 0u && x->no != t.no) mesgul.push_back(x->teklif);
+        std::sort(mesgul.begin(), mesgul.end());
         for (std::uint32_t id : kimlikler(destekciSirasi)) {
             const Destekci* d = destekciler.bul(id);
             if (d == nullptr) continue;
+            if (std::binary_search(mesgul.begin(), mesgul.end(), id)) { ++e.teklifBekliyor; continue; }
             if (id == t.ogrNo) { ++e.kendisi; continue; }
             if (t.denenen.bul(id) != nullptr) { ++e.reddetti; continue; }
             const PaketVerisi p = asm_cekirdek::Coz_ASM(d->paket);
@@ -237,7 +242,7 @@ struct DayanismaMotoru::Ic {
     }
     void bilgi(const Talep& t, std::uint32_t gun, TalepBilgisi& b) {
         b.no = t.no; b.ogrNo = t.ogrNo; b.paket32 = t.paket; b.acilisGun = t.acilis;
-        b.destekciNo = t.destekci; b.durum = t.durum; b.oncelik = oncelik(t, gun);
+        b.destekciNo = t.destekci; b.durum = t.durum; b.oncelik = oncelik(t, gun); b.teklifNo = t.teklif;
     }
     void undoYaz(Is tur, const Talep& t, std::uint32_t destekci) {
         Undo u;
@@ -370,6 +375,7 @@ std::size_t DayanismaMotoru::geriAlDerinligi() const { return ic_->undo.boyut();
 bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
     Ic& s = *ic_;
     r = OneriSonucu{};
+    if (!yzAcik_) { hata_ = r.mesaj = "Yapay zeka kapalı: destekçi seçilemiyor."; return false; }
     if (talepNo == 0u) {
         // Oncelik sirasinda, uygun adayi olan ilk bekleyen talep (onerisi acik kalmis olan dahil). Adayi olmayan talep kuyrukta kalir.
         std::vector<TalepBilgisi> l(s.acik.boyut());
@@ -396,6 +402,7 @@ bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
     a.resize(static_cast<std::size_t>(n));
     r.uygunAday = n;
     t->kartSayisi = 0;
+    t->teklif = 0u;
     t->durum = TalepDurumu::ACIK;
     if (n == 0) {
         r.mesaj = (r.elenen.yolYok > 0 && (asm_cekirdek::Coz_ASM(t->paket).bayrak & BAYRAK_REFAKAT) != 0u)
@@ -484,6 +491,7 @@ bool DayanismaMotoru::sec(std::uint32_t talepNo, std::uint32_t destekciNo) {
     t->durum = TalepDurumu::ESLESTI;
     t->destekci = destekciNo;
     t->gbId = id;
+    t->teklif = 0u;
     t->kartSayisi = 0;
     hata_.clear();
     return true;
@@ -510,6 +518,7 @@ bool DayanismaMotoru::reddet(std::uint32_t talepNo, std::uint32_t destekciNo) {
     ++d->k.oneri; ++s.katOneri[g.kategori];
     s.gecmiseYaz(destekciNo, g.oz[yz::OZ_MESAFE], false);
     t->denenen.sonaEkle(veri::ListeOgesi{destekciNo, 0u});
+    t->teklif = 0u;
     t->durum = TalepDurumu::ACIK;
     t->kartSayisi = 0;
     hata_.clear();
@@ -547,6 +556,58 @@ bool DayanismaMotoru::sonuclandir(std::uint32_t talepNo, bool tamam) {
     return true;
 }
 
+bool DayanismaMotoru::teklifGonder(OneriSonucu& r, std::uint32_t talepNo) {
+    Ic& s = *ic_;
+    if (talepNo == 0u) {
+        std::vector<TalepBilgisi> l(s.acik.boyut());
+        const int n = l.empty() ? 0 : acikTalepler(l.data(), static_cast<int>(l.size()));
+        OneriSonucu ilk;
+        bool ilkVar = false;
+        for (int i = 0; i < n; ++i) {
+            const TalepBilgisi& b = l[static_cast<std::size_t>(i)];
+            if (b.durum == TalepDurumu::ESLESTI || b.teklifNo != 0u) continue;
+            if (teklifGonder(r, b.no)) return true;
+            if (!ilkVar) { ilk = r; ilkVar = true; }
+        }
+        r = ilk;
+        if (!ilkVar) { r = OneriSonucu{}; hata_ = r.mesaj = yzAcik_ ? "Eşleştirilecek açık talep yok." : "Yapay zeka kapalı: destekçi seçilemiyor."; }
+        return false;
+    }
+    const Talep* eski = s.talepler.bul(talepNo);
+    const std::uint32_t bekleyen = eski != nullptr ? eski->teklif : 0u;
+    if (!oner(r, talepNo)) return false;
+    // Gonderilmis teklif, kisi hala ilk uc adaydaysa yer degistirmez: ekrani yeniden acmak teklifi baskasina kaydirmasin.
+    for (int i = 1; bekleyen != 0u && i < r.kartSayisi; ++i) if (r.kartlar[i].ogrNo == bekleyen) std::rotate(r.kartlar, r.kartlar + i, r.kartlar + i + 1);
+    s.talepler.bul(talepNo)->teklif = r.kartlar[0].ogrNo;
+    return true;
+}
+
+bool DayanismaMotoru::teklifCevap(std::uint32_t talepNo, bool kabul, OneriSonucu& r) {
+    r = OneriSonucu{};
+    const Talep* t = ic_->talepler.bul(talepNo);
+    if (t == nullptr || t->teklif == 0u) { hata_ = "Bu talep için cevap bekleyen teklif yok."; return false; }
+    const std::uint32_t kisi = t->teklif;
+    if (kabul) return sec(talepNo, kisi);
+    if (!reddet(talepNo, kisi)) return false;
+    teklifGonder(r, talepNo);                        // aday kalmadiysa talep acik kalir; ret yine kaydedilmistir
+    hata_.clear();
+    return true;
+}
+
+int DayanismaMotoru::topluTeklif(int enCok) {
+    std::vector<TalepBilgisi> l(ic_->acik.boyut());
+    const int n = l.empty() ? 0 : acikTalepler(l.data(), static_cast<int>(l.size()));
+    int gonderilen = 0, bakilan = 0;
+    for (int i = 0; i < n && bakilan < enCok; ++i) {
+        const TalepBilgisi& b = l[static_cast<std::size_t>(i)];
+        if (b.durum == TalepDurumu::ESLESTI || b.teklifNo != 0u) continue;
+        ++bakilan;
+        OneriSonucu r;
+        gonderilen += teklifGonder(r, b.no);
+    }
+    return gonderilen;
+}
+
 bool DayanismaMotoru::geriAl(std::string& ozet) {
     Ic& s = *ic_;
     Undo u;
@@ -566,6 +627,8 @@ bool DayanismaMotoru::geriAl(std::string& ozet) {
         s.acik.sonaEkle(veri::ListeOgesi{u.talepNo, u.talep.paket});
     }
     *t = u.talep;
+    // Eski teklif geri gelmez: o kisi bu arada baska bir teklif almis olabilir.
+    if (t->teklif != 0u) { t->teklif = 0u; t->durum = TalepDurumu::ACIK; }
     // Bu arada guncellenmis profil bilgileri (saat, yetkinlik) korunur; yalnizca sayaclar geri yuklenir.
     d->k.aktifGorev = u.kayit.aktifGorev;
     d->k.oneri = u.kayit.oneri; d->k.kabul = u.kayit.kabul; d->k.tamam = u.kayit.tamam;

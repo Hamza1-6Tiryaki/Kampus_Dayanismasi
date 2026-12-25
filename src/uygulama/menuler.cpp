@@ -416,12 +416,64 @@ bool Komut(KontrolBirimi& kontrol, UygulamaOpcode op, std::int32_t ogr, std::int
                                  static_cast<std::uint16_t>(talep), static_cast<std::uint8_t>(durum)), 0u, 0u, true, std::cout);
 }
 
+std::string SatirOku(const char* istem) {              // Turkce harfler icin konsoldan UTF-16 okunur
+    std::cout << istem << std::flush;
+    const HANDLE h = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD kip = 0, n = 0;
+    std::string s;
+    if (GetConsoleMode(h, &kip) == 0) { std::getline(std::cin, s); return s; }
+    wchar_t b[512];
+    if (ReadConsoleW(h, b, 511, &n, nullptr) == 0) return s;
+    while (n > 0u && (b[n - 1u] == L'\n' || b[n - 1u] == L'\r')) --n;
+    s.resize(n * 3u);
+    s.resize(static_cast<std::size_t>(WideCharToMultiByte(CP_UTF8, 0, b, static_cast<int>(n), s.data(), static_cast<int>(s.size()), nullptr, nullptr)));
+    return s;
+}
+void TeklifYazdir(const OneriSonucu& r) {
+    if (r.kartSayisi == 0) { std::cout << "[BILGI] " << r.mesaj << '\n'; return; }
+    std::cout << "[YZ] " << r.uygunAday << " aday puanlandi. Teklif #" << r.kartlar[0].ogrNo << " numarali destekciye gonderildi (puan " << r.kartlar[0].puan << "/255, " << r.kartlar[0].mesafe << " m).\n";
+}
+void CumleyleTalep(KontrolBirimi& kontrol) {
+    static const char* const KAT[7] = {"ders kitabi", "lab malzemesi", "ders notu", "akran mentorluk", "askida yemek/kirtasiye", "engelsiz refakat", "yardim istegi degil"};
+    std::int32_t ogr = 0;
+    if (!TamsayiOku("Ogrenci numarasi: ", ogr, 1, 99999999)) return;
+    yz::DestekciKaydi k;
+    std::uint32_t paket = 0u;
+    if (!kontrol.Motor().destekciGetir(static_cast<std::uint32_t>(ogr), k, paket)) { std::cout << "[HATA] Once ogrenci profili kaydedilmeli.\n"; return; }
+    yz::Anlam a;
+    if (!kontrol.MetinAnla(SatirOku("Ne lazim? "), a)) { std::cout << (kontrol.Motor().yzAcik() ? "[BILGI] Cumle cok kisa.\n" : "[BILGI] Yapay zeka kapali: cumle anlasilamaz.\n"); return; }
+    const PaketVerisi profil = asm_cekirdek::Coz_ASM(paket);
+    const int bina = a.bina < 9 ? a.bina : profil.bina;
+    std::cout << "[YZ] Kategori: " << KAT[a.kategori] << " (%" << a.guven[0] << "), aciliyet: " << yz::AciliyetPuani(a.aciliyet) << "/15 (%" << a.guven[1] << "), bina: B" << bina << (a.bina < 9 ? "" : " (profilden)") << ", KDA-S " << a.olcum.cevrim << " cevrim\n";
+    if (a.kategori >= yz::KATEGORI_SAYISI) { std::cout << "[BILGI] Yardim istegi anlasilmadi; daha acik yazin.\n"; return; }
+    std::int32_t onay = 0;
+    if (!TamsayiOku("Dogru mu? (1 = evet, talebi ac  0 = vazgec): ", onay, 0, 1) || onay == 0) return;
+    PaketVerisi p{};
+    p.kategori = static_cast<std::uint8_t>(a.kategori); p.aciliyet = static_cast<std::uint8_t>(yz::AciliyetPuani(a.aciliyet));
+    p.bina = static_cast<std::uint8_t>(bina); p.donem = profil.donem;
+    const std::uint32_t no = kontrol.Motor().talepAc(static_cast<std::uint32_t>(ogr), p);
+    if (no == 0u) { std::cout << "[HATA] " << kontrol.Motor().hata() << '\n'; return; }
+    std::cout << "[OK] Talep #" << no << " acildi.\n";
+    OneriSonucu r;
+    kontrol.Motor().teklifGonder(r, no);
+    TeklifYazdir(r);
+}
+void TeklifCevapla(KontrolBirimi& kontrol) {
+    std::int32_t talep = 0, kabul = 0;
+    if (!TamsayiOku("Talep no: ", talep, 1, 4095) || !TamsayiOku("Destekcinin cevabi (1 = kabul, 0 = ret): ", kabul, 0, 1)) return;
+    OneriSonucu r;
+    if (!kontrol.Motor().teklifCevap(static_cast<std::uint32_t>(talep), kabul == 1, r)) std::cout << "[HATA] " << kontrol.Motor().hata() << '\n';
+    else if (kabul == 1) std::cout << "[OK] Eslesti.\n";
+    else TeklifYazdir(r);
+}
+
 void MenuYapayZeka(KontrolBirimi& kontrol) {
     for (;;) {
         std::cout << "\n--- Uyum Agi (KDA-S) ---\n1. Oneri al  2. Destekci sec  3. Reddet  4. Tamamlandi  5. Yarida kaldi\n"
-                     "6. Model bilgisi  7. Yeniden egit  8. Onceki modele don  9. KDA-32 / KDA-S kiyasi  0. Geri\n";
+                     "6. Model bilgisi  7. Yeniden egit  8. Onceki modele don  9. KDA-32 / KDA-S kiyasi\n"
+                     "10. Cumleyle talep ac  11. Teklife cevap ver  12. Yapay zekayi ac/kapat  0. Geri\n";
         std::int32_t s = 0, talep = 0, ogr = 0;
-        if (!TamsayiOku("Seciminiz: ", s, 0, 9)) {
+        if (!TamsayiOku("Seciminiz: ", s, 0, 12)) {
             if (std::cin.eof()) return;
             continue;
         }
@@ -438,6 +490,9 @@ void MenuYapayZeka(KontrolBirimi& kontrol) {
             case 7: Komut(kontrol, UygulamaOpcode::EGIT, 0, 0, 0); break;
             case 8: Komut(kontrol, UygulamaOpcode::MODEL_GERI, 0, 0, 0); break;
             case 9: MimariKiyasYazdir(std::cout); break;
+            case 10: CumleyleTalep(kontrol); break;
+            case 11: TeklifCevapla(kontrol); break;
+            case 12: kontrol.Motor().yzAyarla(!kontrol.Motor().yzAcik()); std::cout << (kontrol.Motor().yzAcik() ? "[BILGI] Yapay zeka acik.\n" : "[BILGI] Yapay zeka kapali: cumle anlasilmaz, destekci secilemez.\n"); break;
             default: break;
         }
     }

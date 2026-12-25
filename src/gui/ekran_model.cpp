@@ -12,7 +12,8 @@ namespace {
 enum EkranModelHit : int {
     HIT_MODEL_YENIDEN_EGIT = HIT_MODEL_BASE + 1,
     HIT_MODEL_GERI_DON     = HIT_MODEL_BASE + 2,
-    HIT_MODEL_GERI_IPTAL   = HIT_MODEL_BASE + 3
+    HIT_MODEL_GERI_IPTAL   = HIT_MODEL_BASE + 3,
+    HIT_MODEL_YZ           = HIT_MODEL_BASE + 4
 };
 
 D2D1_RECT_F ModelRect(float l, float t, float r, float b) {
@@ -50,6 +51,10 @@ void EkranModelCiz(D2dCizici& c,
 
     c.Yazi(L"Uyum Ağı: Öğrenme ve Model (32-32-2)",
            ModelRect(sol, ust, sag, ust + 28.0f), c.baslik20, tema.yaziAna);
+
+    const bool yzAcik = d.sistem.Motor().yzAcik();
+    c.TintButon(ModelRect(sag - 230.0f, ust - 2.0f, sag, ust + 30.0f), yzAcik ? L"Yapay Zekayı Kapat" : L"Yapay Zekayı Aç", yzAcik ? tema.kirmizi : tema.yesil, !yzAcik,
+                hitler.HoverMi(HIT_MODEL_YZ), hitler, HIT_MODEL_YZ);
 
     // Zorunlu uyari bandi: "Sentetik veriyle egitildi"
     const float uyariY = ust + 36.0f;
@@ -234,6 +239,16 @@ bool EkranModelTikla(GuiDurum& d, int hitId, bool sagTik) {
         OlayEkle(d, d.sonEgitim.mesaj.empty() ? "Yeniden eğitim tamamlandı." : d.sonEgitim.mesaj,
                  !d.sonEgitim.calisti ? std::string() : "sonuç sayısı " + std::to_string(d.sistem.Motor().modelBilgisi().etiketliSonuc) +
                  ", eski hata " + std::to_string(d.sonEgitim.eskiHata) + ", yeni hata " + std::to_string(d.sonEgitim.yeniHata));
+        return true;
+    }
+
+    if (hitId == HIT_MODEL_YZ) {
+        const bool acik = !d.sistem.Motor().yzAcik();
+        d.sistem.Motor().yzAyarla(acik);
+        d.yardimVar = false;
+        d.yardimMesaj.clear();
+        d.modelDurumMesaji = acik ? "Yapay zeka açıldı." : "Yapay zeka kapatıldı: cümle anlaşılmaz, hiçbir talep eşleştirilemez.";
+        OlayEkle(d, d.modelDurumMesaji);
         return true;
     }
 

@@ -127,6 +127,8 @@
     <ClCompile Include="src\yapay_zeka\adaylar.cpp" />
     <ClCompile Include="src\yapay_zeka\baslangic_model.cpp" />
     <ClCompile Include="src\yapay_zeka\uyum_agi.cpp" />
+    <ClCompile Include="src\yapay_zeka\anlam_agi.cpp" />
+    <ClCompile Include="src\yapay_zeka\anlam_model.cpp" />
     <ClCompile Include="src\yapay_zeka\yeniden_egitim.cpp" />
     <ClCompile Include="src\simulator\davranis.cpp" />
     <ClCompile Include="src\kalicilik\kalicilik_v2.cpp" />

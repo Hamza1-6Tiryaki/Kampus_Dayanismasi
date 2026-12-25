@@ -11,6 +11,7 @@
 #include "../src/gui/ekran_oneri.h"
 #include "../src/gui/ekran_kdas.h"
 #include "../src/gui/ekran_model.h"
+#include "../src/gui/ekran_yardim.h"
 #include "../src/yapay_zeka/uyum_agi.h"
 using namespace gui; using namespace kampus;
 // Ekran .cpp dosyalarindaki yerel kimliklerle ayni degerler
@@ -71,6 +72,25 @@ static void DosyadanYukleme() {
     std::printf("  20.000 ogrenci + 4.095 talep: yukleme %.0f ms, ekran yenileme %.0f ms, destekci bul %.0f ms\n", y, z, q);
     K(s.basarili && m.destekciSayisi() == 20000 && d.canliTalepler.size() == 4095u && s.ozet.find("105 satır atlandı") != std::string::npos && d.sonOneri.kartSayisi == 3, "20.000 ogrenci ve talep siniri");
 }
+static void YardimIste() {
+    static GuiDurum d; DemoBaslat(d, 0); auto& m = d.sistem.Motor(); uygulama::TalepBilgisi b; const int ANLA = HIT_YARDIM_BASE + 10, AC = HIT_YARDIM_BASE + 11, ALAN = HIT_YARDIM_BASE + 30, YZ = HIT_MODEL_BASE + 4;
+    K(d.aktifEkran == EKRAN_YARDIM, "program Yardim Iste ekraniyla acilir");
+    const auto yaz = [](const wchar_t* s) { for (; *s; ++s) KlavyeKarakterIsle(d, *s); };
+    EkranYardimTikla(d, HIT_INPUT_METIN, false); yaz(L"Yarın sınavım var, kütüphanedeyim, fizik notu lazımx"); KlavyeKarakterIsle(d, L'\b'); KlavyeKarakterIsle(d, L'\r');
+    K(d.yardimMetin == L"Yarın sınavım var, kütüphanedeyim, fizik notu lazım" && d.yardimVar && d.yardimAnlam.kategori == 2 && d.yardimAnlam.aciliyet == 2 && d.yardimAnlam.bina == 1, "Turkce cumle yazilir, Enter ile anlasilir");
+    const std::size_t once = d.canliTalepler.size();
+    K(EkranYardimTikla(d, AC, false) && d.canliTalepler.size() == once + 1u && d.aktifEkran == EKRAN_ONERI && m.talepGetir(d.seciliTalepNo, b) && b.ogrNo == 1001u && b.teklifNo == d.sonOneri.kartlar[0].ogrNo && asm_cekirdek::Coz_ASM(b.paket32).kategori == 2u && asm_cekirdek::Coz_ASM(b.paket32).bina == 1u, "talep acilir ve ag teklifi kendisi gonderir");
+    // Elle duzeltme, kategori bulunamazsa acilmaz, bina yoksa profilden
+    EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); d.yardimAnlam.kategori = 6; const auto g = Goruntu(d); K(!EkranYardimTikla(d, AC, false) && Goruntu(d) == g, "yardim istegi degilse talep acilmaz");
+    EkranYardimTikla(d, ALAN + 1, false); d.yardimAnlam.bina = 9; K(d.yardimAnlam.kategori == 0 && d.yardimElle[0] && EkranYardimTikla(d, AC, false) && m.talepGetir(d.seciliTalepNo, b), "okla duzeltilen kategoriyle acilir");
+    yz::DestekciKaydi k; std::uint32_t pk = 0u; m.destekciGetir(1001u, k, pk); K(asm_cekirdek::Coz_ASM(b.paket32).bina == asm_cekirdek::Coz_ASM(pk).bina, "bina soylenmezse profilden alinir");
+    d.yardimOgrStr = "4000000"; EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); K(!EkranYardimTikla(d, AC, false), "kayitsiz ogrenci talep acamaz"); d.yardimOgrStr = "1001";
+    EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 16, false); int teklif = 0; for (const auto& t : d.canliTalepler) teklif += t.teklifNo != 0u; K(teklif == static_cast<int>(d.canliTalepler.size()), "tek dugmeyle butun talepler teklif alir");
+    // Kapatma testi
+    DemoBaslat(d, 0); EkranModelTikla(d, YZ, false); d.yardimMetin = L"yarına fizik notu lazım"; EkranYardimTikla(d, ANLA, false); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 10, false); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 16, false);
+    teklif = 0; for (const auto& t : d.canliTalepler) teklif += t.durum != yz::TalepDurumu::ACIK; K(!d.yardimVar && teklif == 0 && d.canliTalepler.size() == 6u, "yapay zeka kapaliyken ne anlama ne eslestirme var");
+    EkranModelTikla(d, YZ, false); EkranYardimTikla(d, ANLA, false); K(d.yardimVar && m.yzAcik(), "yeniden acilinca calisir");
+}
 static void AcilisDestekcileri() {
     static GuiDurum d; auto& m = d.sistem.Motor(); int yeni = 0, saatsiz = 0, tutarsiz = 0, sinirda = 0; int kat[6] = {}, bina[9] = {};
     K(m.destekciSayisi() == 500 && d.canliTalepler.size() == 6u, "program 500 destekciyle acilir");
@@ -86,6 +106,7 @@ static void AcilisDestekcileri() {
     const auto a = Goruntu(d); DemoBaslat(d); const auto b = Goruntu(d); DemoBaslat(d); K(b == Goruntu(d) && b.size() == a.size(), "demo her acilista ayni");
 }
 int main() {
+    YardimIste();
     AcilisDestekcileri();
     DosyadanYukleme();
     static GuiDurum d; DemoBaslat(d, 0);
@@ -110,7 +131,7 @@ int main() {
     OneriEkraniAc(d, t); EkranOneriTikla(d, HIT_ONERI_TAMAMLANDI, false);
     K(m.talepGetir(t, b) && b.durum == yz::TalepDurumu::TAMAM && d.canliTalepler.size() == 5u && m.tamamlananSayisi() == 2, "Tamamlandi gecmise tasir");
     // Form: yeni ogrenci (12 bitten buyuk numara), profil + talep
-    d.aktifEkran = 1; EkranOgrenciFormTikla(d, HIT_INPUT_FORM_OGR, false);
+    d.aktifEkran = EKRAN_FORM; EkranOgrenciFormTikla(d, HIT_INPUT_FORM_OGR, false);
     for (int i = 0; i < 12; ++i) KlavyeKarakterIsle(d, L'\b');
     Yaz(d, "2026101");
     EkranOgrenciFormTikla(d, HIT_FORM_KAT_BASE + 2, false); EkranOgrenciFormTikla(d, HIT_FORM_BINA_BASE + 3, false);
@@ -143,16 +164,17 @@ int main() {
             case 2: EkranOgrenciFormTikla(d, h, sag); break;
             case 3: EkranOgrenciToplulukTikla(d, h, sag); break;
             case 4: case 5: EkranOneriTikla(d, h, sag); break;
-            case 6: EkranKdasTikla(d, h, sag); EkranModelTikla(d, h, sag); break;
+            case 6: EkranKdasTikla(d, h, sag); EkranModelTikla(d, h, sag); EkranYardimTikla(d, r.tam(2) ? HIT_YARDIM_BASE + r.tam(40) : h, sag); break;
             case 7: EkranGrafVeriTikla(d, h, sag); EkranPaketBooleTikla(d, h, sag); break;
             default: KlavyeKarakterIsle(d, static_cast<wchar_t>(r.tam(128)));
         }
+        if (i % 50 == 0) m.yzAyarla(true);
         if (i % 500 == 0) { kalicilik::Anlik2 a; m.anlikAl(a); std::vector<std::uint8_t> v; hatali += !kalicilik::serilestir2(a, v).basarili(); hatali += static_cast<int>(d.canliTalepler.size()) != m.acikTalepler(l, 64) && m.acikTalepler(l, 64) < 64; }
     }
     K(hatali == 0, "40000 rastgele tiklamadan sonra durum tutarli");
     {   // Oneri, ret, eslesme ve geri alma gunluk dosyasina yazilir; refakat bilgisi yazilmaz
         d.gunluk.temizle(); std::string g; for (const char* y : {"veri/sistem_gunlugu.log.1", "veri/sistem_gunlugu.log"}) { std::ifstream f(y, std::ios::binary); g.append(std::istreambuf_iterator<char>(f), {}); }
-        K(g.find("destekçi önerildi. [aday ") != std::string::npos && g.find("reddedildi") != std::string::npos && g.find("Geri alındı") != std::string::npos && g.find("eşleşti") != std::string::npos, "olaylar gunluk dosyasinda");
+        K(g.find("yapay zeka teklifi destekçi #") != std::string::npos && g.find("teklifi reddetti") != std::string::npos && g.find("Geri alındı") != std::string::npos && g.find("eşleşti") != std::string::npos, "olaylar gunluk dosyasinda");
         K(g.find("efakat") == std::string::npos, "gunlukte refakat bilgisi yok");
     }
     std::printf("test_gui -> Gecen: %d, Kalan: %d\n", gecen, kalan);

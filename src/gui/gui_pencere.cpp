@@ -11,6 +11,7 @@
 #include "ekran_kdas.h"
 #include "ekran_model.h"
 #include "ekran_oneri.h"
+#include "ekran_yardim.h"
 #include "../asm_cekirdek/paket_asm.h"
 #include "../uygulama/demo_sunum.h"
 
@@ -77,13 +78,14 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
            D2D1::RectF(logo.left + 24.0f, logo.top + 28.0f, logo.right - 8.0f, logo.bottom - 6.0f),
            c.mono11, d.sunumModu ? tema.mor : tema.yesil);
 
-    // Ogrenci Modu: her zaman gorunen 5 sekme (0..4)
-    const wchar_t* ogrenciAdlari[5] = {
+    // Ogrenci Modu: her zaman gorunen 6 sekme
+    const wchar_t* ogrenciAdlari[6] = {
+        L"Yardım İste (YZ)",
         L"Aktif Talepler",
         L"Profil & Yeni Talep",
         L"Kampüs Rotası",
         L"Sıra, Nöbet & Geçmiş",
-        L"Öneriler (YZ)"
+        L"Eşleştirme (YZ)"
     };
 
     float y = 78.0f;
@@ -91,7 +93,7 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
            c.mono11, tema.yaziSoluk);
     y += 18.0f;
 
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 6; ++i) {
         const D2D1_RECT_F r = D2D1::RectF(14.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 31.0f);
         const bool secili = (d.aktifEkran == i);
         const bool hover = hitler.HoverMi(HIT_NAV_0 + i);
@@ -225,6 +227,7 @@ void TumSahneyiCiz(D2dCizici& c, float w, float h, GuiDurum& d, HitListesi& hitl
         h - ALT_CUBUK_YUKSEKLIK - 14.0f);
 
     switch (d.aktifEkran) {
+        case EKRAN_YARDIM:   EkranYardimCiz(c, tema, d, icerik, hitler); break;
         case EKRAN_TALEPLER: EkranOgrenciAkisCiz(c, tema, d, icerik, hitler); break;
         case EKRAN_FORM:     EkranOgrenciFormCiz(c, tema, d, icerik, hitler); break;
         case EKRAN_ROTA:     EkranGrafVeriCiz(c, tema, d, icerik, hitler); break;
@@ -461,6 +464,7 @@ LRESULT CALLBACK PencereYordami(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     bool degisti = (!sagTik) && YanMenuTikla(hwnd, hitId, b->durum);
                     if (!degisti) {
                         switch (b->durum.aktifEkran) {
+                            case EKRAN_YARDIM:   degisti = EkranYardimTikla(b->durum, hitId, sagTik); break;
                             case EKRAN_TALEPLER: degisti = EkranOgrenciAkisTikla(b->durum, hitId, sagTik); break;
                             case EKRAN_FORM:     degisti = EkranOgrenciFormTikla(b->durum, hitId, sagTik); break;
                             case EKRAN_ROTA:     degisti = EkranGrafVeriTikla(b->durum, hitId, sagTik); break;
@@ -789,6 +793,7 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
 
         HitListesi hitler;
         const wchar_t* ekranAdlari[EKRAN_SAYISI] = {
+            L"00_yardim_iste",
             L"01_aktif_talepler",
             L"02_profil_talep",
             L"03_kampus_rotasi",
@@ -840,6 +845,10 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
             kareCizVeKaydet(EKRAN_KDAS, true, std::wstring(L"09b_kdas_bitti_") + temaAdlari[t] + L".png");
         }
 
+        // Cumle anlasildiktan sonraki Yardim Iste ekrani
+        EkranYardimTikla(durum, HIT_YARDIM_BASE + 20, false);
+        kareCizVeKaydet(EKRAN_YARDIM, true, L"00b_yardim_anlasildi_aydinlik.png");
+
         // Ek durum 1: Eslesmis talep (Tamamlandi / Yarida kaldi dugmeleri gorunur)
         if (durum.sonOneriVar && durum.sonOneri.kartSayisi > 0) {
             durum.sistem.Motor().sec(durum.sonOneri.talepNo, durum.sonOneri.kartlar[0].ogrNo);
@@ -851,7 +860,7 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
             }
         }
 
-        // Ek durum 3: Gecmisten ogrenme. Ayni turden taleplerde ilk siradaki kisi, onerildigi surece reddeder; ikincisi kabul edip tamamlar.
+        // Ek durum 3: Gecmisten ogrenme. Ayni turden taleplerde ilk siradaki kisi, kendisine gelen teklifi reddeder; sonrakiler kabul edip tamamlar.
         if (durum.sonOneriVar && durum.sonOneri.kartSayisi > 1) {
             auto& m = durum.sistem.Motor();
             const std::uint32_t gun = m.bugun();
@@ -860,17 +869,20 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
             const kampus::PaketVerisi p = kampus::asm_cekirdek::Coz_ASM(b.paket32);
             m.gunAyarla(gun + 7u);
             OneriEkraniAc(durum, m.talepAc(b.ogrNo, p));
-            const std::uint32_t red = durum.sonOneri.kartlar[0].ogrNo, kabul = durum.sonOneri.kartlar[1].ogrNo;
+            const std::uint32_t red = durum.sonOneri.kartlar[0].ogrNo;
             for (int t = 0; t < 2; ++t) {
                 durum.koyuTema = (t == 0);
                 kareCizVeKaydet(EKRAN_ONERI, true, std::wstring(L"05e_oneriler_once_") + temaAdlari[t] + L".png");
             }
+            // Ag kisiyi secer; ilk sirada olan kisi gelen teklifi reddeder, digerleri kabul edip tamamlar.
+            std::uint32_t talep = durum.sonOneri.talepNo;
+            kampus::uygulama::OneriSonucu o = durum.sonOneri;
             for (std::uint32_t i = 1u; i <= 3u; ++i) {
                 m.gunAyarla(gun + 7u * i);
-                kampus::uygulama::OneriSonucu o;
-                const std::uint32_t t1 = m.talepAc(b.ogrNo, p), t2 = m.talepAc(b.ogrNo, p);
-                if (m.oner(o, t1)) m.reddet(t1, red);          // ilk ucte degilse islem yapilmaz
-                if (m.oner(o, t2) && m.sec(t2, kabul)) m.sonuclandir(t2, true);
+                if (i > 1u) m.teklifGonder(o, talep = m.talepAc(b.ogrNo, p));
+                if (o.kartSayisi > 0 && o.kartlar[0].ogrNo == red) m.teklifCevap(talep, false, o);
+                kampus::uygulama::OneriSonucu bos;
+                if (m.teklifCevap(talep, true, bos)) m.sonuclandir(talep, true);
             }
             m.gunAyarla(gun + 28u);
             OneriEkraniAc(durum, m.talepAc(b.ogrNo, p));

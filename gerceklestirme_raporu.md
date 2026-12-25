@@ -19,9 +19,11 @@ Uygulama tamamlanmıştır. Aşağıdaki sonuçlar çalışan C++ sürümünden 
 | FG-15, FG-16 | Tamam | YZ-1, KDA-S ekranı, bölüm 5 |
 | FG-17 | Tamam | Bekleme sırası ve nöbet ekranı |
 | FG-19 | Tamam | Dosya seçme penceresi, `test_gui` |
+| FG-20 | Tamam; başarısı sınırlı | YZ-11, bölüm 3 |
+| FG-21, FG-22 | Tamam | YZ-12: `test_anlam`, `test_gui` |
 | FG-18 | Yapılmadı | İsteğe bağlıydı; eğitim grafiği arayüze eklenmedi |
 
-Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; sürüm 3, hesap çekirdeği, simülatör ve öneri motoru Claude Code yardımıyla geliştirilmiştir. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
+Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; sürüm 3, hesap çekirdeği, simülatör, Anlam Ağı ve eşleştirme motoru Claude Code yardımıyla geliştirilmiştir. Anlam Ağı'nın sınav cümlelerini, üretici kodu görmeden Antigravity yazmıştır. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
 
 ## 2. TEST SONUÇLARI
 
@@ -37,11 +39,12 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kalicilik_v2` | Sürüm 2 ve 3 dosyaları | 114 | 0 |
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
-| `test_gui` | Düğmeler, dosyadan yükleme, günlük ve 40.000 rastgele tıklama | 39 | 0 |
+| `test_anlam` | Anlam Ağı, teklif, ret, geri alma ve kapatma testi | 23 | 0 |
+| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, günlük ve 40.000 rastgele tıklama | 49 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
-Testlerin gerçekten hata yakaladığını görmek için koda bilerek yedi hata yerleştirilmiştir. Altısı ilk denemede yakalanmıştır. Kaçan hata yedi günlük görev sınırının son günüyle ilgiliydi; bunun için yeni bir sınır testi eklenmiş ve hatayı yakaladığı doğrulanmıştır. Güncel ağ eklendikten sonra geçmiş, dosya ve çıkarım koduna sekiz hata daha yerleştirilmiş, sekizi de yakalanmıştır.
+Testlerin gerçekten hata yakaladığını görmek için koda bilerek yedi hata yerleştirilmiştir. Altısı ilk denemede yakalanmıştır. Kaçan hata yedi günlük görev sınırının son günüyle ilgiliydi; bunun için yeni bir sınır testi eklenmiş ve hatayı yakaladığı doğrulanmıştır. Güncel ağ eklendikten sonra geçmiş, dosya ve çıkarım koduna sekiz hata daha yerleştirilmiş, sekizi de yakalanmıştır. Kendiliğinden eşleştirme kurallarına yerleştirilen üç hata da yakalanmıştır.
 
 Sürüm 2 dosyasının açılması, ağ değişmeden önceki programla üretilen gerçek bir dosyayla sınanmıştır.
 
@@ -95,6 +98,27 @@ YZ-10 sağlanmıştır: %55, %60 sınırının altındadır. Haftada 2 görev s�
 | Eğitim aralığının dışında | %39,6 | %33,9 | %45,5 | %54,9 |
 
 Uyum Ağı on durumun hepsinde iki sabit yöntemi geçmiştir. Son satırda üç varsayım birlikte değiştirilmiştir; yürüme toleransı, görev etkisi ve rastlantı düzeyi eğitimde görülen aralıkların dışındadır. En küçük üstünlük 4,3 puandır: yürüme toleransı üç kat arttığında mesafenin önemi azalır ve geçmiş oranı tek başına güçlü bir gösterge olur.
+
+**YZ-11: Anlam Ağı'nın cümle anlama başarısı**
+
+| Cümle kümesi | Yöntem | Kategori | Aciliyet | Bina | Üçü birden |
+|---|---|---|---|---|---|
+| **Son sınav, 240 cümle** | **Anlam Ağı** | **%88,8** | **%85,4** | **%93,8** | **%74,6** |
+| Son sınav, 240 cümle | Anahtar kelime kuralları | %86,7 | %94,2 | %94,2 | %76,7 |
+| Geliştirme, 240 cümle | Anlam Ağı | %98,3 | %95,4 | %98,3 | %92,9 |
+| Üretilmiş doğrulama, 6.000 cümle | Anlam Ağı | %96,5 | %92,8 | %96,0 | %86,6 |
+
+Geçerli sonuç ilk satırdır. Son sınav cümleleri model dondurulduktan sonra bir kez açılmış, sonuç görüldükten sonra ne model ne de cümleler değiştirilmiştir.
+
+**Ağ, elle yazılmış kurallardan daha iyi değildir.** Kategoride 2,1 puan öndedir; aciliyette 8,8 puan, üç alanın birlikte doğruluğunda 2,1 puan geridedir. 240 cümlede 2 puanlık fark rastlantı olabilir; aciliyetteki fark ise belirgindir. Aciliyet çoğunlukla "haftaya", "acil" gibi birkaç kelimeyle anlatıldığından basit arama burada iyi çalışır. Kategoride ağın en çok zorlandığı mesajlar yardım isteği olmayanlardır: 30 satış, şikâyet ve duyuru mesajının 18'ini doğru ayırmıştır. Kurallar da geliştirme cümleleri görüldükten sonra yazılmıştır.
+
+Geliştirme ile son sınav arasındaki 18 puanlık fark, geliştirme cümlelerine göre yapılan iyileştirmelerin yeni cümlelere ancak kısmen taşındığını gösterir. Bu yüzden geliştirme sonucu başarı olarak sunulmamalıdır. İlk sınavda da 120 cümlelik ayrı bir küme bir kez açılmış, 1.024 girdili ağ orada kategoride %90,0, üçü birden %80,8 almıştır; bu cümleler ağ büyütülürken kullanıldığı için sonradan geliştirme kümesine katılmıştır.
+
+**Uygulamadaki karşılığı.** Kategoride %60 ve üzeri güven verilen 213 cümlede doğruluk %95,3'tür. Güven bu değerin altındaysa alan sarı gösterilir. Kullanıcı her durumda sonucu talep açılmadan görür ve düzeltebilir. Bütün cümleler yapay zeka araçlarıyla hazırlanmıştır; gerçek öğrenci mesajlarındaki başarı bilinmemektedir.
+
+Bir cümle KDA-S'de 23.816 çevrim sürmüş, analizdeki hesapla aynı çıkmıştır. Rastgele 40 girdide KDA-S ve x86 sonuçları aynıdır. Yazılım benzetimi bir cümleyi yaklaşık 3,5 ms'de, x86 yordamı 0,07 ms'de çözer.
+
+**YZ-12: Kendiliğinden eşleştirme.** 40 talebe tek işlemde 40 farklı kişi seçilmiştir. 4.000 rastgele teklif, kabul, ret, sonuç ve geri alma adımının hiçbirinde bir kişide iki bekleyen teklif oluşmamıştır. Yapay zeka kapatıldığında hiçbir cümle çözülmemiş, hiçbir talep eşleşmemiştir.
 
 ## 4. KULLANIRKEN ÖĞRENME
 
@@ -196,6 +220,7 @@ Tasarım bölümlerindeki denetlenebilir ifadeler son olarak kodla karşılaşt�
 | Süren görevler başarısız sayılıyordu | Bağımsız kod incelemesi | Yoğun destekçiler haksız yere düşük puan alıyordu | Oranda yalnızca sonuçlanan işler kullanılıyor |
 | Eski sürüm dosyadaki numarasız talep sonsuz döngü oluşturuyordu | Bağımsız kod incelemesi | Program çöküyordu | Yeni numara veriliyor |
 | Öneri ile seçim arasında uygunluğu kaybeden kişi seçilebiliyordu | Bağımsız kod incelemesi | Sınavı olan veya yetkinliği kalkan kişi eşleşebiliyordu | Kurallar seçim anında yeniden denetleniyor |
+| Geri alma, eski teklifi de geri getiriyordu | Rastgele adımlı eşleştirme testi | Bir kişide iki bekleyen teklif oluşabiliyordu | Geri almada bekleyen teklif siliniyor |
 | Aynı saniyedeki kayıtlarda en yeni yedek siliniyordu | Bağımsız kod incelemesi | Son yedek kaybolabiliyordu | Yedek sırası düzeltildi |
 
 Kod incelemesi, kodu yazandan farklı bir yapay zeka aracına yaptırılmıştır. 25 bulgudan kod hatası olanlar düzeltilmiş, davranışı etkileyenler için test eklenmiştir. Kod ile rapor arasındaki farklar ise raporda düzeltilmiştir. Bilinen bir sınır bırakılmıştır: dosya yeniden açıldığında, daha önce eğitimde kullanılmış sonuçlar da "yeni" sayılır. Bu durum gereksiz bir eğitim denemesine yol açabilir, kabul kuralını etkilemez. Bu düzeltmelerden sonra model yeniden eğitilmiş ve ölçümler yenilenmiştir.
@@ -204,19 +229,23 @@ Kod incelemesi, kodu yazandan farklı bir yapay zeka aracına yaptırılmıştı
 
 Program 500 sentetik destekçi ve 6 açık taleple açılır. Bunların 14'ü elle yazılmış, 486'sı farklı yetkinlik, haftalık program, sınav günü ve geçmişle üretilmiştir; yaklaşık beşte biri hiç görev almamış yeni gönüllüdür. Görüntüler bu veriyle çalışan programdan alınmıştır.
 
+@@RESIM 00b_yardim_anlasildi_aydinlik|Yardım İste ekranı: cümleden talep (sunum modu)
+
+Program bu ekranla açılır. Öğrenci ihtiyacını yazar, Anlam Ağı üç alanı güven yüzdesiyle gösterir. Yanlış alan oklarla düzeltilir. Düğmeye basılınca talep açılır ve teklif, seçilen kişiye kendiliğinden gider.
+
 @@RESIM 02_profil_talep_aydinlik|Profil ve talep ekranı
 
 Profil ekranında yetkinlikler, haftalık boş saatler ve sınav günleri girilir. A, B, C ve D bayrakları bu bilgilerden her aday için ayrı hesaplanır.
 
-@@RESIM 05b_oneriler_sunum_aydinlik|Destekçi önerileri (sunum modu)
+@@RESIM 05b_oneriler_sunum_aydinlik|Yapay zekanın eşleştirmesi (sunum modu)
 
-Görüntüdeki talepte 500 öğrenciden 363'ü elenmiştir: 313'ünde yetkinlik yoktur, 38'i haftalık sınırdadır, 10'u Boole kapısından geçmemiştir, 1'i görev sınırındadır, 1'i talebin sahibidir. Uyum Ağı kalan 137 adayı puanlamıştır. Birinci sıradaki #1353, 480 metre uzaktadır; 100 metredeki #1026 üçüncüdür. #1353'ün 12 ortak saati ve %100 kabul geçmişi, #1026'nın 4 ortak saati ve %85 kabul geçmişi vardır. En yakın aday her zaman en uygun aday değildir.
+Görüntüdeki talepte 500 öğrenciden 363'ü elenmiştir: 313'ünde yetkinlik yoktur, 38'i haftalık sınırdadır, 10'u Boole kapısından geçmemiştir, 1'i görev sınırındadır, 1'i talebin sahibidir. Uyum Ağı kalan 137 adayı puanlamıştır. Teklif #1353'e gönderilmiştir. Bu kişi 480 metre uzaktadır; 100 metredeki #1026 üçüncüdür. #1353'ün 12 ortak saati ve %100 kabul geçmişi, #1026'nın 4 ortak saati ve %85 kabul geçmişi vardır. En yakın aday her zaman en uygun aday değildir.
 
-Öneriler ekranında en fazla üç aday bulunur. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilir. Sayısal puan yalnızca sunum modunda görünür. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
+İlk kart teklif gönderilen kişidir, diğer ikisi sıradaki adaylardır. Arayüzde kullanıcı kişi seçemez; konsoldaki `ESLESTIR` komutu yalnızca deneme için korunmuştur ve yapay zeka kapalıyken o da çalışmaz. Ret gelirse kalan adaylar yeniden puanlanır ve teklif kendiliğinden yeni kişiye gider. Kabul veya ret gerçekte destekçiden gelir; tek bilgisayarlı gösterimde bu ekrandan girilir. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilir. Sayısal puan yalnızca sunum modunda görünür. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
 
 @@RESIM 05f_oneriler_sonra_aydinlik|Geçmişten öğrenme: dört hafta sonra aynı türden talep
 
-Bu görüntüden önce aynı türden taleplerde #1256 birinci, #1349 ikinci sıradaydı. #1256 bir talebi reddetmiş, #1349 üç talebi tamamlamıştır. Sonuçta #1349 birinci olmuş, #1256 ilk üçün dışında kalmıştır. Bu sırada yeniden eğitim yapılmamıştır; puan değişimleri aşağıdaki model ekranında görülmektedir.
+Bu görüntüden önce aynı türden taleplerde #1256 birinci, #1349 ikinci sıradaydı. Teklif önce #1256'ya gitmiş, ret gelince kendiliğinden #1349'a geçmiştir. #1349 bu talebi ve sonraki haftalarda gelen iki talebi tamamlamıştır. Sonuçta #1349 birinci olmuş, #1256 ilk üçün dışında kalmıştır. Bu sırada yeniden eğitim yapılmamıştır; puan değişimleri aşağıdaki model ekranında görülmektedir.
 
 @@RESIM 09_kdas_aydinlik|KDA-S ekranı: çalışan PE'ler koyu gösterilir
 
@@ -224,7 +253,7 @@ KDA-S ekranında kullanıcı çevrimleri tek tek ilerletir. O anda çalışan PE
 
 @@RESIM 10_model_aydinlik|Uyum Ağı model ekranı
 
-Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğini gösterir. Her kişi son önerisiyle aynı koşullarda iki kez puanlanır: sonuçlar hiç olmasaydı ve şimdi. Örnekte #1256'nın puanı bir ret sonrasında 208'den 199'a inmiş, #1349'un puanı üç tamamlanan işle 211'den 218'e çıkmıştır. Yeniden eğitim, ek kazancı ölçülemediği için ekranda ikincil bir bölümdür. "Önceki Sürüme Dön" işlemi onay ister.
+Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğini gösterir. Her kişi son önerisiyle aynı koşullarda iki kez puanlanır: sonuçlar hiç olmasaydı ve şimdi. Örnekte #1256'nın puanı bir ret sonrasında 208'den 199'a inmiş, #1349'un puanı üç tamamlanan işle 211'den 218'e çıkmıştır. Yeniden eğitim, ek kazancı ölçülemediği için ekranda ikincil bir bölümdür. "Önceki Sürüme Dön" işlemi onay ister. Sağ üstteki düğme yapay zekayı kapatır; kapatma testi buradan gösterilir.
 
 ## 8. HEDEFLERE ULAŞMA DURUMU
 
@@ -234,6 +263,8 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 | H-2 | T-03, T-10, T-22 | – | Sağlandı |
 | H-3 | YZ-2, YZ-6 | Sağlandı | Sağlandı: +19,4 puan ilk öneri, +4,4 puan karşılanan talep |
 | H-3 | YZ-10 | %55 (sınır %60) | Sağlandı: %55 |
+| H-3 | YZ-11 | – | Ölçüldü: üç alan birden %74,6; anahtar kelime kuralları %76,7 |
+| H-3 | YZ-12 | – | Sağlandı |
 | H-4 | YZ-7, YZ-8 | Denenmedi | Sağlandı: geçmişten öğrenme +0,4 – +2,2 puan karşılanan talep |
 | H-5 | YZ-1 | Ön modelde sağlandı | Sağlandı |
 | H-6 | 3.6.5 ve T-01 – T-16 | – | Sağlandı |
@@ -241,6 +272,10 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 H-4 karşılanmıştır: sistem her sonuçtan sonra kişi ve kampüs geçmişini güncellemekte, önerileri buna göre değişmektedir. Ağırlıkları değiştiren yeniden eğitim ise güvenlidir, fakat ek kazanç göstermemiştir (bölüm 4).
 
 ## 9. SONUÇLARLA İLGİLİ SORULAR
+
+**Sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. Cümleyi Anlam Ağı çözer, kişiyi Uyum Ağı seçer, teklifi ve ret sonrasındaki yeni teklifi sistem gönderir. Yapay zeka kapatıldığında hiçbir talep eşleşmez. Talep sırası ve güvenlik sınırları bilerek formül ve kurallarda, kabul kararı destekçide bırakılmıştır.
+
+**Anahtar kelime kuralları cümlede daha iyiyse ağ neden var?** Ölçüm, ağın bu işte kurallardan üstün olmadığını göstermiştir ve bu açıkça yazılmıştır. Ağın farkı, kuralların elle yazılmaması, her alan için güven yüzdesi vermesi ve ikinci bir ağın aynı KDA-S üzerinde çalıştığını göstermesidir. Asıl kazanç kişi seçimindedir: Uyum Ağı ilk seçimde en yakın yöntemden 19,4 puan daha başarılıdır.
 
 **Neden yalnızca en yakın kişi seçilmiyor?** Yakın kişinin saati, isteği veya geçmişi uygun olmayabilir. C++ ölçümünde en yakın yöntem %48,9, Uyum Ağı %68,3 ilk öneri başarısına ulaşmıştır.
 

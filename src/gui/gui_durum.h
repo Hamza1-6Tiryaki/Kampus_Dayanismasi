@@ -19,18 +19,19 @@
 namespace gui {
 
 // Ekran indeksleri (Ogrenci 0..4, Sunum 5..10)
-constexpr int EKRAN_TALEPLER = 0;
-constexpr int EKRAN_FORM     = 1;
-constexpr int EKRAN_ROTA     = 2;
-constexpr int EKRAN_TOPLULUK = 3;
-constexpr int EKRAN_ONERI    = 4;
-constexpr int EKRAN_PAKET    = 5;
-constexpr int EKRAN_L1       = 6;
-constexpr int EKRAN_KDA32    = 7;
-constexpr int EKRAN_KDAS     = 8;
-constexpr int EKRAN_MODEL    = 9;
-constexpr int EKRAN_TEST     = 10;
-constexpr int EKRAN_SAYISI   = 11;
+constexpr int EKRAN_YARDIM   = 0;
+constexpr int EKRAN_TALEPLER = 1;
+constexpr int EKRAN_FORM     = 2;
+constexpr int EKRAN_ROTA     = 3;
+constexpr int EKRAN_TOPLULUK = 4;
+constexpr int EKRAN_ONERI    = 5;
+constexpr int EKRAN_PAKET    = 6;
+constexpr int EKRAN_L1       = 7;
+constexpr int EKRAN_KDA32    = 8;
+constexpr int EKRAN_KDAS     = 9;
+constexpr int EKRAN_MODEL    = 10;
+constexpr int EKRAN_TEST     = 11;
+constexpr int EKRAN_SAYISI   = 12;
 
 // Ortak metin kutusu odak ID'leri (KlavyeKarakterIsle + ogrenci ekranlari paylasir)
 constexpr int HIT_INPUT_ARAMA_OGR  = HIT_OGR_AKIS_BASE + 1;     // 7001
@@ -38,6 +39,8 @@ constexpr int HIT_INPUT_FORM_OGR   = HIT_OGR_FORM_BASE + 1;     // 8001
 constexpr int HIT_INPUT_FORM_BEK   = HIT_OGR_FORM_BASE + 2;     // 8002
 constexpr int HIT_INPUT_KUYRUK_OGR = HIT_OGR_TOPLULUK_BASE + 1; // 9001
 constexpr int HIT_INPUT_NOBET_OGR  = HIT_OGR_TOPLULUK_BASE + 2; // 9002
+constexpr int HIT_INPUT_METIN      = HIT_YARDIM_BASE + 1;       // serbest cumle
+constexpr int HIT_INPUT_YARDIM_OGR = HIT_YARDIM_BASE + 2;
 
 struct TestMaddeSonucu {
     std::string kod;
@@ -71,6 +74,7 @@ struct AktifTalepKart {
     std::uint32_t bina       = 0u;
     std::uint32_t donem      = 0u;
     std::uint32_t bayrak     = 0u;
+    std::uint32_t teklifNo   = 0u;                 // cevabi beklenen destekci
 };
 
 constexpr int KDAS_NORON = kampus::kda_s::BOYUT;   // bir iste hesaplanan noron sayisi
@@ -98,13 +102,21 @@ struct GuiDurum {
 
     bool koyuTema = true;
     bool sunumModu = false; // VARSAYILAN FALSE: Acilista saf ogrenci uygulamasi (0..4)
-    // Ogrenci (0..4): 0=Aktif Talepler, 1=Profil & Yeni Talep, 2=Kampus Rotasi, 3=Sira/Nobet/Gecmis, 4=Oneriler
-    // Sunum   (5..10): 5=32-Bit & Karnaugh, 6=L1 & Veri Yapilari, 7=KDA-32, 8=KDA-S, 9=Model, 10=Test & Demo
-    int aktifEkran = EKRAN_TALEPLER;
+    // Ogrenci (0..5): Yardim Iste, Aktif Talepler, Profil & Yeni Talep, Kampus Rotasi, Sira/Nobet/Gecmis, Eslestirme
+    // Sunum   (6..11): 32-Bit & Karnaugh, L1 & Veri Yapilari, KDA-32, KDA-S, Model, Test & Demo
+    int aktifEkran = EKRAN_YARDIM;
     int hoverHitId = -1;
     int odakliGirdiId = -1;
     bool otomatikOynat = false;
     int kdaCevrimKaydirma = 0;
+
+    // Yardim iste (cumleden talep)
+    std::wstring yardimMetin;
+    std::string yardimOgrStr = "1001";
+    kampus::yz::Anlam yardimAnlam{};
+    bool yardimVar = false;
+    bool yardimElle[3] = {};             // kullanicinin duzelttigi alanlar
+    std::string yardimMesaj;
 
     // Ogrenci Uygulamasi (Ekran 0, 1, 3) durumlari
     std::string aramaOgrNoStr;
@@ -226,6 +238,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d);
 // Alt durum cubuguna ve oturum gunlugune kayit ekler.
 void GunlukEkle(GuiDurum& d, const std::string& mesaj);
 // Veriyi veya modeli ilgilendiren olaylar: ayrica veri/sistem_gunlugu.log'a yazilir. Refakat, saat ve kisisel bilgi eklenmez.
+std::string GenistenUtf8(const std::wstring& w);
 void OlayEkle(GuiDurum& d, const std::string& mesaj, const std::string& dosyaEki = {});
 
 // WM_CHAR klavye girisi (yalnizca odakli metin kutusuna rakam + Backspace; Enter aksiyon).

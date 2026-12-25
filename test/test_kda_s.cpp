@@ -671,7 +671,7 @@ void testTanimlayiciVeHatalar()
         Hata beklenenHata;
     };
     const GecersizDurum gecersizler[] = {
-        { IsAlanlari{  1,  0, 1,  1, 1 }, Hata::GECERSIZ_AG },
+        { IsAlanlari{  2,  0, 1,  1, 1 }, Hata::GECERSIZ_AG },
         { IsAlanlari{ 15,  0, 1,  1, 1 }, Hata::GECERSIZ_AG },
         { IsAlanlari{  0,  2, 1,  1, 1 }, Hata::GECERSIZ_KATMAN },
         { IsAlanlari{  0, 15, 1,  1, 1 }, Hata::GECERSIZ_KATMAN },

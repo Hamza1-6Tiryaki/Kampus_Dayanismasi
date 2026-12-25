@@ -6,6 +6,7 @@
 
 #include "ekran_kdas.h"
 #include "ekran_oneri.h"
+#include "ekran_yardim.h"
 #include "../asm_cekirdek/boole_asm.h"
 #include "../asm_cekirdek/mux_sayac_asm.h"
 #include "../asm_cekirdek/noron_asm.h"
@@ -92,6 +93,7 @@ std::string* OdakliMetinAl(GuiDurum& d, std::size_t& maksUzunluk) {
         case HIT_INPUT_FORM_BEK:   maksUzunluk = 3u; return &d.formBeklemeStr;
         case HIT_INPUT_KUYRUK_OGR: maksUzunluk = 9u; return &d.kuyrukOgrNoStr;
         case HIT_INPUT_NOBET_OGR:  maksUzunluk = 9u; return &d.nobetOgrNoStr;
+        case HIT_INPUT_YARDIM_OGR: maksUzunluk = 9u; return &d.yardimOgrStr;
         default: return nullptr;
     }
 }
@@ -142,6 +144,8 @@ GuiDurum::GuiDurum()
       kampusGrafi() {
     DemoBaslat(*this);
 }
+
+std::string GenistenUtf8(const std::wstring& w) { return WideToUtf8(w.c_str()); }
 
 void GunlukEkle(GuiDurum& d, const std::string& mesaj) {
     d.sonBildirim = mesaj;
@@ -213,7 +217,8 @@ void CanliOzetYenile(GuiDurum& d) {
             pv.aciliyet,
             pv.bina,
             pv.donem,
-            pv.bayrak
+            pv.bayrak,
+            tb.teklifNo
         });
     }
 
@@ -250,6 +255,21 @@ bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
             return true;
         }
         return false;
+    }
+    if (d.odakliGirdiId == HIT_INPUT_METIN) {
+        static constexpr std::size_t MAKS_METIN = 220u;
+        const auto ekle = [&d](wchar_t c) { if (d.yardimMetin.size() < MAKS_METIN) d.yardimMetin += (c == L'\n' || c == L'\t' || c == L'\r') ? L' ' : c; };
+        if (ch == L'\b') { if (d.yardimMetin.empty()) return false; d.yardimMetin.pop_back(); }
+        else if (ch == L'\r') return EkranYardimTikla(d, HIT_YARDIM_BASE + 10, false);     // Enter: anla
+        else if (ch == 22) {                                                                // Ctrl+V
+            if (OpenClipboard(nullptr) == 0) return false;
+            if (const HANDLE h = GetClipboardData(CF_UNICODETEXT)) if (const auto* p = static_cast<const wchar_t*>(GlobalLock(h))) { for (; *p != L'\0'; ++p) if (*p != L'\r') ekle(*p); GlobalUnlock(h); }
+            CloseClipboard();
+        } else if (ch >= 32) ekle(ch);
+        else return false;
+        d.yardimVar = false;                         // metin degisti: eski anlam gecersiz
+        d.yardimMesaj.clear();
+        return true;
     }
     std::size_t maksUz = 9u;
     std::string* hedef = OdakliMetinAl(d, maksUz);
@@ -466,6 +486,10 @@ void DemoBaslat(GuiDurum& d, int ekDestekci) {
     d.sonEgitimVar = false;
     d.modelGeriOnayBekliyor = false;
     d.modelDurumMesaji.clear();
+    motor.yzAyarla(true);
+    d.yardimMetin.clear();
+    d.yardimVar = false;
+    d.yardimMesaj.clear();
 
     // B0 -> B3 normal (90m) vs engelsiz (260m) farki gorunur kalsin
     d.baslangicBina = 0;

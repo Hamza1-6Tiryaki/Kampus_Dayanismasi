@@ -22,7 +22,7 @@ IsAlanlari IsCoz(std::uint32_t t) {
 
 Hata IsDenetle(std::uint32_t t) {
     const IsAlanlari a = IsCoz(t);
-    if (a.ag != 0) return Hata::GECERSIZ_AG;
+    if (a.ag > 1) return Hata::GECERSIZ_AG;                 // 0: Uyum Agi, 1: Anlam Agi
     if (a.katman > 1) return Hata::GECERSIZ_KATMAN;
     if (a.yigin < 1) return Hata::GECERSIZ_YIGIN;
     if (a.giris < 1 || a.giris > MAKS_GIRIS || a.cikis < 1 || a.cikis > MAKS_CIKIS) return Hata::GECERSIZ_BOYUT;

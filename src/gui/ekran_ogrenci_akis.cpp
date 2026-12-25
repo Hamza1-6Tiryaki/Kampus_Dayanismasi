@@ -105,7 +105,7 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
 
     const float eylemY = rozetY + 42.0f;
     c.TintButon(Rect(sol, eylemY, sol + 190.0f, eylemY + 34.0f),
-                L"Destekçi Bul (En Acil)", tema.yesil, true,
+                L"En Acil Talebi Eşleştir", tema.yesil, true,
                 hitler.HoverMi(HIT_OGR_AKIS_BASE + 10), hitler, HIT_OGR_AKIS_BASE + 10);
     c.TintButon(Rect(sol + 198.0f, eylemY, sol + 326.0f, eylemY + 34.0f),
                 L"Yeni Talep +", tema.mavi, false,
@@ -113,6 +113,9 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
     c.TintButon(Rect(sol + 334.0f, eylemY, sol + 500.0f, eylemY + 34.0f),
                 L"Son İşlemi Geri Al", tema.kirmizi, false,
                 hitler.HoverMi(HIT_OGR_AKIS_BASE + 12), hitler, HIT_OGR_AKIS_BASE + 12);
+    c.TintButon(Rect(sol + 508.0f, eylemY, sol + 740.0f, eylemY + 34.0f),
+                L"Hepsini Yapay Zeka Eşleştirsin", tema.mor, false,
+                hitler.HoverMi(HIT_OGR_AKIS_BASE + 16), hitler, HIT_OGR_AKIS_BASE + 16);
 
     const wchar_t* filtreAdlari[7] = {
         L"Tümü", L"Kitap", L"Lab", L"Not", L"Mentorluk", L"Askıda", L"Engelsiz"
@@ -171,11 +174,12 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
             std::wstring(KategoriAdi(t.kat)) + L"  •  " +
             BinaAdi(t.bina) + L"  •  " + OgrenciMetni(t.ogrNo);
         const wchar_t* durumEtiket = (t.durum == kampus::yz::TalepDurumu::ESLESTI) ? L"EŞLEŞTİ"
-            : ((t.durum == kampus::yz::TalepDurumu::ONERILDI) ? L"ÖNERİLDİ" : L"AÇIK");
+            : ((t.durum == kampus::yz::TalepDurumu::ONERILDI) ? L"TEKLİF" : L"AÇIK");
         std::wstring satir2 = L"Aciliyet " + std::to_wstring(t.acil) +
             L"/15  •  Bekleme " + std::to_wstring(t.bekleme) +
             L" gün  •  Öncelik " + std::to_wstring(t.oncelik) +
             L"  •  " + durumEtiket;
+        if (!eslesti && t.teklifNo != 0u) satir2 += L" (#" + std::to_wstring(t.teklifNo) + L")";
         if (eslesti && t.destekciNo != 0u) {
             satir2 += L" (#" + std::to_wstring(t.destekciNo) + L")";
         }
@@ -193,13 +197,13 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
                      L"Engelsiz", tema.yesil);
             c.TintButon(Rect(kart.right - sagButonW - 10.0f, kart.top + 28.0f,
                              kart.right - 8.0f, kart.bottom - 5.0f),
-                        eslesti ? L"Eşleşmeyi Gör" : L"Destekçi Bul",
+                        eslesti ? L"Eşleşmeyi Gör" : (t.teklifNo != 0u ? L"Teklifi Gör" : L"Eşleştir"),
                         eslesti ? tema.turkuaz : tema.mavi, false,
                         hitler.HoverMi(kartBtnId), hitler, kartBtnId);
         } else {
             c.TintButon(Rect(kart.right - sagButonW - 10.0f, kart.top + 14.0f,
                              kart.right - 8.0f, kart.bottom - 14.0f),
-                        eslesti ? L"Eşleşmeyi Gör" : L"Destekçi Bul",
+                        eslesti ? L"Eşleşmeyi Gör" : (t.teklifNo != 0u ? L"Teklifi Gör" : L"Eşleştir"),
                         eslesti ? tema.turkuaz : tema.mavi, false,
                         hitler.HoverMi(kartBtnId), hitler, kartBtnId);
         }
@@ -279,6 +283,15 @@ bool EkranOgrenciAkisTikla(GuiDurum& d, int hitId, bool sagTik) {
         d.talepSayfa = eski + (hitId == HIT_OGR_AKIS_BASE + 15 ? 1 : -1);
         d.talepSayfa = GecerliSayfa(d);
         return d.talepSayfa != eski;
+    }
+    if (hitId == HIT_OGR_AKIS_BASE + 16) {
+        constexpr int TEK_SEFERDE = 50;              // binlerce talepte arayuz beklemesin
+        if (!d.sistem.Motor().yzAcik()) { GunlukEkle(d, "Yapay zeka kapalı: eşleştirme yapılamıyor."); return true; }
+        const int n = d.sistem.Motor().topluTeklif(TEK_SEFERDE);
+        CanliOzetYenile(d);
+        OneriEkraniGuncelle(d);
+        OlayEkle(d, n > 0 ? "Yapay zeka " + std::to_string(n) + " talep için teklif gönderdi." : "Teklif gönderilebilecek yeni talep yok.");
+        return true;
     }
     if (hitId == HIT_OGR_AKIS_BASE + 10) {
         OneriEkraniAc(d, 0u);

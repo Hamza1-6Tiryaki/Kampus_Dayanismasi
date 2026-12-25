@@ -30,7 +30,7 @@ D2D1_RECT_F OneriRect(float l, float t, float r, float b) {
 const wchar_t* TalepDurumMetni(kampus::yz::TalepDurumu durum) {
     switch (durum) {
         case kampus::yz::TalepDurumu::ACIK:     return L"AÇIK";
-        case kampus::yz::TalepDurumu::ONERILDI: return L"ÖNERİLDİ";
+        case kampus::yz::TalepDurumu::ONERILDI: return L"TEKLİFTE";
         case kampus::yz::TalepDurumu::ESLESTI:  return L"EŞLEŞTİ";
         case kampus::yz::TalepDurumu::TAMAM:    return L"TAMAMLANDI";
         default:                                return L"BİLİNMİYOR";
@@ -88,6 +88,14 @@ void OneriEkraniGuncelle(GuiDurum& d) {
     if (d.sistem.Motor().talepGetir(d.seciliTalepNo, bilgi)) {
         d.seciliTalep = bilgi;
         d.seciliTalepVar = true;
+        // Geri alma sonrasinda ekrandaki kartlar eski olabilir: teklif edilen kisiyle uyusmuyorsa gosterilmez.
+        if (bilgi.teklifNo != 0u && (d.sonOneri.kartSayisi == 0 || d.sonOneri.kartlar[0].ogrNo != bilgi.teklifNo)) {
+            d.sonOneriVar = false;
+            d.oneriDurumMesaji = "Teklif #" + std::to_string(bilgi.teklifNo) + " numaralı destekçide bekliyor. Ayrıntı için Yeniden Puanla'ya bas.";
+        } else if (bilgi.teklifNo == 0u && bilgi.durum == kampus::yz::TalepDurumu::ACIK && d.sonOneri.kartSayisi > 0) {
+            d.sonOneriVar = false;                   // geri alinan islem: bekleyen teklif yok
+            d.oneriDurumMesaji = "Bu talep için bekleyen teklif yok. Yeniden Puanla'ya basınca yapay zeka yeni teklif gönderir.";
+        }
     } else {
         d.seciliTalepVar = false;
         d.seciliTalepNo = 0u;
@@ -113,7 +121,7 @@ void OneriEkraniAc(GuiDurum& d, std::uint32_t talepNo) {
     }
 
     kampus::uygulama::OneriSonucu sonuc{};
-    const bool ok = d.sistem.Motor().oner(sonuc, talepNo);
+    const bool ok = d.sistem.Motor().teklifGonder(sonuc, talepNo);
     if (ok) {
         d.sonOneri = sonuc;
         d.sonOneriVar = true;
@@ -126,7 +134,7 @@ void OneriEkraniAc(GuiDurum& d, std::uint32_t talepNo) {
                 : sonuc.mesaj;
         } else {
             OlayEkle(d, "Talep #" + std::to_string(sonuc.talepNo) +
-                        " için " + std::to_string(sonuc.kartSayisi) + " destekçi önerildi.",
+                        ": yapay zeka teklifi destekçi #" + std::to_string(sonuc.kartlar[0].ogrNo) + " numaraya gönderdi.",
                      "aday " + std::to_string(sonuc.uygunAday) + ", model v" + std::to_string(d.sistem.Motor().modelBilgisi().surum));
         }
     } else {
@@ -162,13 +170,13 @@ void EkranOneriCiz(D2dCizici& c,
     const float gen = sag - sol;
 
     // Baslik + "Yapay zeka onerisi" etiketi + sag dugmeler
-    c.Yazi(L"Destekçi Önerileri", OneriRect(sol, ust, sol + 210.0f, ust + 30.0f),
+    c.Yazi(L"Yapay Zeka Eşleştirmesi", OneriRect(sol, ust, sol + 270.0f, ust + 30.0f),
            c.baslik20, tema.yaziAna);
-    RozetCiz(c, OneriRect(sol + 216.0f, ust + 2.0f, sol + 378.0f, ust + 28.0f),
-             L"Yapay zeka önerisi", tema.mor);
+    RozetCiz(c, OneriRect(sol + 276.0f, ust + 2.0f, sol + 416.0f, ust + 28.0f),
+             d.sistem.Motor().yzAcik() ? L"Yapay zeka açık" : L"Yapay zeka kapalı", d.sistem.Motor().yzAcik() ? tema.mor : tema.kirmizi);
 
     c.TintButon(OneriRect(sag - 296.0f, ust, sag - 154.0f, ust + 32.0f),
-                L"Önerileri Yenile", tema.mavi, false,
+                L"Yeniden Puanla", tema.mavi, false,
                 hitler.HoverMi(HIT_ONERI_YENILE), hitler, HIT_ONERI_YENILE);
     c.TintButon(OneriRect(sag - 144.0f, ust, sag, ust + 32.0f),
                 L"← Taleplere Dön", tema.kenarlikVurgu, false,
@@ -181,12 +189,12 @@ void EkranOneriCiz(D2dCizici& c,
     c.Kutu(ozetKutu, 10.0f, tema.yuzey1, tema.kenarlik, 1.0f);
 
     if (!d.seciliTalepVar) {
-        c.Yazi(L"Seçili talep yok. Aktif Talepler ekranından bir talep için 'Destekçi Bul' düğmesini kullanın.",
+        c.Yazi(L"Seçili talep yok. Aktif Talepler ekranından bir talep için 'Eşleştir' düğmesini kullanın.",
                OneriRect(sol + 16.0f, ozetY + 12.0f, sag - 210.0f, ozetY + ozetH - 12.0f),
                c.govde13, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING,
                DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
         c.TintButon(OneriRect(sag - 196.0f, ozetY + 22.0f, sag - 16.0f, ozetY + 58.0f),
-                    L"En Acil Talep İçin Öner", tema.yesil, true,
+                    L"En Acil Talebi Eşleştir", tema.yesil, true,
                     hitler.HoverMi(HIT_ONERI_EN_ACIL), hitler, HIT_ONERI_EN_ACIL);
         if (!d.oneriDurumMesaji.empty()) {
             c.Yazi(Utf8ToWide(d.oneriDurumMesaji),
@@ -305,7 +313,7 @@ void EkranOneriCiz(D2dCizici& c,
                OneriRect(tmKart.left + 20.0f, tmKart.top + 22.0f, tmKart.right - 20.0f, tmKart.top + 52.0f),
                c.baslik20, tema.turkuaz);
         c.TintButon(OneriRect(tmKart.left + 20.0f, tmKart.top + 82.0f, tmKart.left + 240.0f, tmKart.top + 122.0f),
-                    L"Sıradaki Acil Talep İçin Öner", tema.mavi, true,
+                    L"Sıradaki Talebi Eşleştir", tema.mavi, true,
                     hitler.HoverMi(HIT_ONERI_EN_ACIL), hitler, HIT_ONERI_EN_ACIL);
         return;
     }
@@ -333,19 +341,20 @@ void EkranOneriCiz(D2dCizici& c,
                c.govde12Kalin, tema.yaziAna);
 
         struct ElenOge { const wchar_t* ad; int sayi; };
-        const ElenOge elenenler[7] = {
+        const ElenOge elenenler[8] = {
             { L"Kendisi",           el.kendisi },
             { L"Reddetti",          el.reddetti },
             { L"Yol yok",           el.yolYok },
             { L"Görev sınırı",      el.gorevSiniri },
             { L"Yetkinlik yok",     el.yetkinlik },
             { L"Uygunluk (Boole)",  el.uygunluk },
-            { L"Haftalık sınır",    el.haftalikSinir }
+            { L"Haftalık sınır",    el.haftalikSinir },
+            { L"Başka teklifte",    el.teklifBekliyor }
         };
 
         const float pillGap = 10.0f;
         const float pillW = (bosKart.right - bosKart.left - 44.0f - 3.0f * pillGap) / 4.0f;
-        for (int i = 0; i < 7; ++i) {
+        for (int i = 0; i < 8; ++i) {
             const int col = i % 4;
             const int row = i / 4;
             const float px = bosKart.left + 22.0f + static_cast<float>(col) * (pillW + pillGap);
@@ -383,7 +392,7 @@ void EkranOneriCiz(D2dCizici& c,
 
         // Ust sira: sira rozeti + ogrenci no
         RozetCiz(c, OneriRect(kr.left + 14.0f, kr.top + 12.0f, kr.left + 72.0f, kr.top + 36.0f),
-                 L"#" + std::to_wstring(i + 1) + L" Aday", i == 0 ? tema.mavi : tema.yaziIkincil);
+                 i == 0 ? std::wstring(L"SEÇİLEN") : std::to_wstring(i + 1) + L". sıra", i == 0 ? tema.mor : tema.yaziIkincil);
         c.Yazi(L"Öğrenci #" + std::to_wstring(k.ogrNo),
                OneriRect(kr.left + 80.0f, kr.top + 12.0f, kr.right - 14.0f, kr.top + 36.0f),
                c.altBaslik15, tema.yaziAna);
@@ -446,7 +455,7 @@ void EkranOneriCiz(D2dCizici& c,
                c.govde12Kalin, tema.yaziAna, DWRITE_TEXT_ALIGNMENT_LEADING,
                DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
 
-        c.Yazi(L"Son karar öğrencidedir.",
+        c.Yazi(i == 0 ? L"Teklif gönderildi, cevabı:" : L"Ret gelirse yeniden puanlanır",
                OneriRect(kr.left + 14.0f, kr.bottom - 70.0f, kr.right - 14.0f, kr.bottom - 52.0f),
                c.mono11, tema.yaziSoluk, DWRITE_TEXT_ALIGNMENT_CENTER);
 
@@ -460,11 +469,12 @@ void EkranOneriCiz(D2dCizici& c,
 
         c.TintButon(OneriRect(kr.left + 14.0f, btnY, kr.left + 14.0f + btnW, btnY + 36.0f),
                     L"Rota", tema.turkuaz, false, hitler.HoverMi(rotaId), hitler, rotaId);
+        if (i > 0) continue;                         // kisiyi insan degil ag secer; yalnizca teklif edilen kisi cevap verir
         c.TintButon(OneriRect(kr.left + 14.0f + btnW + btnGap, btnY,
                               kr.left + 14.0f + 2.0f * btnW + btnGap, btnY + 36.0f),
-                    L"Seç", tema.yesil, true, hitler.HoverMi(secId), hitler, secId);
+                    L"Kabul etti", tema.yesil, true, hitler.HoverMi(secId), hitler, secId);
         c.TintButon(OneriRect(kr.left + 14.0f + 2.0f * (btnW + btnGap), btnY, kr.right - 14.0f, btnY + 36.0f),
-                    L"Reddet", tema.kirmizi, false, hitler.HoverMi(redId), hitler, redId);
+                    L"Reddetti", tema.kirmizi, false, hitler.HoverMi(redId), hitler, redId);
     }
 
     // Alt ozet ve elenme seridi (kartlarin hemen altinda)
@@ -478,14 +488,15 @@ void EkranOneriCiz(D2dCizici& c,
            << L" | Görev sınırı: " << el.gorevSiniri
            << L" | Yetkinlik: " << el.yetkinlik
            << L" | Uygunluk: " << el.uygunluk
-           << L" | Haftalık: " << el.haftalikSinir;
+           << L" | Haftalık: " << el.haftalikSinir
+           << L" | Başka teklifte: " << el.teklifBekliyor;
     c.Yazi(elOzet.str(),
            OneriRect(altSerit.left + 14.0f, altSerit.top + 8.0f, altSerit.right - 14.0f, altSerit.top + 32.0f),
            c.mono11, tema.yaziIkincil);
 
     const std::wstring altNot = !d.oneriDurumMesaji.empty()
         ? Utf8ToWide(d.oneriDurumMesaji)
-        : L"Not: Öneriler sentetik veriyle eğitilmiş Uyum Ağı çıktısıdır; kesin ölçüm değildir.";
+        : L"Kişiyi Uyum Ağı seçti. Kabul kararı destekçinindir; cevap sunum için buradan girilir. Model sentetik veriyle eğitildi.";
     c.Yazi(altNot,
            OneriRect(altSerit.left + 14.0f, altSerit.top + 36.0f, altSerit.right - 14.0f, altSerit.bottom - 8.0f),
            c.govde13, !d.oneriDurumMesaji.empty() ? tema.amber : tema.yaziSoluk);
@@ -576,42 +587,31 @@ bool EkranOneriTikla(GuiDurum& d, int hitId, bool sagTik) {
         }
     }
 
-    if (hitId >= HIT_ONERI_SEC_BASE && hitId < HIT_ONERI_SEC_BASE + 3) {
-        const int idx = hitId - HIT_ONERI_SEC_BASE;
-        if (d.sonOneriVar && idx < d.sonOneri.kartSayisi) {
-            const auto& k = d.sonOneri.kartlar[idx];
-            const std::uint32_t talepNo = d.sonOneri.talepNo;
-            if (d.sistem.Motor().sec(talepNo, k.ogrNo)) {
-                OneriEkraniGuncelle(d);
-                CanliOzetYenile(d);
-                d.sonEslesmeOzeti = "Talep #" + std::to_string(talepNo) +
-                    " -> Destekçi #" + std::to_string(k.ogrNo) + " ile eşleşti (" +
-                    std::to_string(k.mesafe) + " m).";
-                d.oneriDurumMesaji = d.sonEslesmeOzeti;
-                OlayEkle(d, d.sonEslesmeOzeti);
-            } else {
-                d.oneriDurumMesaji = d.sistem.Motor().hata();
-                GunlukEkle(d, d.oneriDurumMesaji);
-            }
+    // Teklif edilen kisinin cevabi. Ret gelirse ag kalan adaylari yeniden puanlar ve teklifi kendisi gonderir.
+    if ((hitId == HIT_ONERI_SEC_BASE || hitId == HIT_ONERI_RED_BASE) && d.seciliTalepVar && d.seciliTalep.teklifNo != 0u) {
+        const bool kabul = hitId == HIT_ONERI_SEC_BASE;
+        const std::uint32_t talepNo = d.seciliTalep.no, kisi = d.seciliTalep.teklifNo;
+        kampus::uygulama::OneriSonucu yeni{};
+        if (!d.sistem.Motor().teklifCevap(talepNo, kabul, yeni)) {
+            d.oneriDurumMesaji = d.sistem.Motor().hata();
+            GunlukEkle(d, d.oneriDurumMesaji);
             return true;
         }
-    }
-
-    if (hitId >= HIT_ONERI_RED_BASE && hitId < HIT_ONERI_RED_BASE + 3) {
-        const int idx = hitId - HIT_ONERI_RED_BASE;
-        if (d.sonOneriVar && idx < d.sonOneri.kartSayisi) {
-            const auto& k = d.sonOneri.kartlar[idx];
-            const std::uint32_t talepNo = d.sonOneri.talepNo;
-            if (d.sistem.Motor().reddet(talepNo, k.ogrNo)) {
-                OlayEkle(d, "Destekçi #" + std::to_string(k.ogrNo) + " önerisi reddedildi (geri bildirim kaydedildi).", "talep #" + std::to_string(talepNo));
-                OneriEkraniAc(d, talepNo);
-                d.oneriDurumMesaji = "Destekçi bu isteği karşılayamıyor. Diğer önerileri görebilirsin.";
-            } else {
-                d.oneriDurumMesaji = d.sistem.Motor().hata();
-                GunlukEkle(d, d.oneriDurumMesaji);
-            }
-            return true;
+        const std::string kisiMetni = "Destekçi #" + std::to_string(kisi);
+        if (kabul) {
+            d.sonEslesmeOzeti = "Talep #" + std::to_string(talepNo) + " -> " + kisiMetni + " ile eşleşti.";
+            OlayEkle(d, d.sonEslesmeOzeti);
+        } else {
+            d.sonOneri = yeni;
+            d.sonOneriVar = true;
+            OlayEkle(d, kisiMetni + " teklifi reddetti" + (yeni.kartSayisi > 0 ? "; yapay zeka teklifi #" + std::to_string(yeni.kartlar[0].ogrNo) + " numaraya gönderdi." : "; başka uygun aday kalmadı."),
+                     "talep #" + std::to_string(talepNo));
         }
+        OneriEkraniGuncelle(d);
+        CanliOzetYenile(d);
+        KdasBasaDon(d);
+        d.oneriDurumMesaji = kabul ? d.sonEslesmeOzeti : (yeni.kartSayisi > 0 ? d.sonBildirim : kisiMetni + " reddetti. " + yeni.mesaj);
+        return true;
     }
 
     return false;

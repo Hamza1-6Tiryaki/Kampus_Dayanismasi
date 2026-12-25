@@ -500,6 +500,14 @@ void KontrolBirimi::IstatistikYazdir(std::ostream& os) const {
 
 std::uint32_t KontrolBirimi::Bugun() { return BugunGunu(); }
 
+bool KontrolBirimi::MetinAnla(const std::string& utf8, yz::Anlam& r) {
+    r = yz::Anlam{};
+    if (!motor_.yzAcik() || !yz::AnlamCikar(yz::AnlamBaslangicModeli(), utf8, r, anlamDizisi_)) return false;
+    // Cumlenin kendisi gunluge yazilmaz: kisisel bilgi icerebilir.
+    gunluk_.bilgi("ANLAM: guven=" + std::to_string(r.guven[0]) + "/" + std::to_string(r.guven[1]) + "/" + std::to_string(r.guven[2]) + " cevrim=" + std::to_string(r.olcum.cevrim));
+    return true;
+}
+
 void KontrolBirimi::VeriyiTemizle() {
     l1_.Temizle();
     asm_cekirdek::SayaclariSifirla(sayaclar_);
