@@ -28,6 +28,8 @@ Visual Studio'da `KampusDayanisma.sln` dosyasını açıp platformu **Win32** se
 | `build\release\olcum_uyum_saglama.exe` | Yeniden eğitim deneyi |
 | `build\release\olcum_basarim.exe` | Assembly/C++ süresi, NG-04, KDA-32/KDA-S kıyası |
 
+**Toplu veri:** Arayüzde *Dosyadan Veri Yükle…* düğmesi `.csv` ve `.bin` dosyalarını açar. Örnekler ve sütunlar: `ornek_veri/OKUBENI.md`.
+
 `KampusDayanismaGUI.exe --ekran-goruntusu <klasör>` bütün ekranları PNG olarak kaydeder.
 `olcum_yz.exe model-yaz src\yapay_zeka\baslangic_model.cpp` modeli baştan eğitip programa gömer.
 
@@ -45,6 +47,7 @@ Visual Studio'da `KampusDayanisma.sln` dosyasını açıp platformu **Win32** se
 | `src/kda32` | KDA-32 RISC benzetimi (karşılaştırma) |
 | `src/gui` | Direct2D arayüz |
 | `test` | Testler ve ölçüm programları |
+| `ornek_veri` | Toplu yükleme için örnek CSV dosyaları ve üretici |
 
 Tasarım ve ölçüm sonuçları: `sistem_analizi_v2.md` ve PDF'i (`python rapor_olustur.py`).
 

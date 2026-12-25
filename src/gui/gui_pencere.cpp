@@ -7,6 +7,7 @@
 #include <sstream>
 #include <string>
 
+#include "dosya_yukle.h"
 #include "ekran_kdas.h"
 #include "ekran_model.h"
 #include "ekran_oneri.h"
@@ -158,7 +159,7 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
     const AltBtn butonlar[5] = {
         { HIT_TEMA,       d.koyuTema ? L"Aydınlık Tema (T)" : L"Koyu Tema (T)", tema.mor },
         { HIT_BIN_KAYDET, L"Verileri Kaydet (.bin)", tema.mavi },
-        { HIT_BIN_YUKLE,  L"Verileri Yükle (.bin)",  tema.amber },
+        { HIT_BIN_YUKLE,  L"Dosyadan Veri Yükle…",  tema.amber },
         { HIT_GERI_AL,    L"Son İşlemi Geri Al",     tema.kirmizi },
         { HIT_DEMO_YUKLE, L"Demo Verisini Sıfırla",  tema.yesil }
     };
@@ -302,12 +303,7 @@ bool YanMenuTikla(HWND hwnd, int hitId, GuiDurum& d) {
         return true;
     }
     if (hitId == HIT_BIN_YUKLE) {
-        const auto s = d.sistem.Yukle();
-        CanliOzetYenile(d);
-        FormProfilYukle(d);
-        OneriEkraniGuncelle(d);
-        KdasBasaDon(d);
-        GunlukEkle(d, s.basarili() ? "Veriler .bin dosyasından yüklendi." : ("Yükleme hatası: " + s.mesaj));
+        if (hwnd != nullptr) DosyadanYukleSor(hwnd, d);
         return true;
     }
     if (hitId == HIT_GERI_AL) {
@@ -492,6 +488,12 @@ LRESULT CALLBACK PencereYordami(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     InvalidateRect(hwnd, nullptr, FALSE);
                 }
             }
+            return 0;
+        }
+        case WM_MOUSEWHEEL: {
+            if (b != nullptr && b->durum.aktifEkran == EKRAN_TALEPLER &&
+                EkranOgrenciAkisTikla(b->durum, HIT_OGR_AKIS_BASE + (GET_WHEEL_DELTA_WPARAM(wp) > 0 ? 14 : 15), false))
+                InvalidateRect(hwnd, nullptr, FALSE);
             return 0;
         }
         case WM_CHAR: {

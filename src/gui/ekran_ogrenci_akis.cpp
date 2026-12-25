@@ -72,6 +72,16 @@ std::string WideToUtf8(const wchar_t* ws) {
 
 } // namespace
 
+namespace {
+constexpr int SAYFA_TALEP = 6;
+int FiltreliTalep(const GuiDurum& d) {
+    if (d.kategoriFiltre == -1) return static_cast<int>(d.canliTalepler.size());
+    return static_cast<int>(std::count_if(d.canliTalepler.begin(), d.canliTalepler.end(), [&d](const AktifTalepKart& t) { return t.kat == static_cast<std::uint32_t>(d.kategoriFiltre); }));
+}
+int SayfaSayisi(const GuiDurum& d) { return (std::max)(1, (FiltreliTalep(d) + SAYFA_TALEP - 1) / SAYFA_TALEP); }
+int GecerliSayfa(const GuiDurum& d) { return (std::max)(0, (std::min)(d.talepSayfa, SayfaSayisi(d) - 1)); }
+} // namespace
+
 void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
                          D2D1_RECT_F alan, HitListesi& hitler) {
     const float genislik = alan.right - alan.left;
@@ -86,7 +96,7 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
     const float rozetW = (genislik - 52.0f) / 3.0f;
     const std::wstring aktif = L"Aktif Talep: " + std::to_wstring(d.canliTalepler.size());
     const std::wstring profil = L"Kayıtlı Öğrenci: " + std::to_wstring(d.canliProfilSayisi);
-    const std::wstring tamam = L"Tamamlanan: " + std::to_wstring(d.canliGecmis.size());
+    const std::wstring tamam = L"Tamamlanan: " + std::to_wstring(d.sistem.Motor().tamamlananSayisi());
     RozetCiz(c, tema, Rect(sol, rozetY, sol + rozetW, rozetY + 32.0f), aktif, tema.mavi);
     RozetCiz(c, tema, Rect(sol + rozetW + 8.0f, rozetY,
                            sol + rozetW * 2.0f + 8.0f, rozetY + 32.0f), profil, tema.turkuaz);
@@ -125,6 +135,17 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
     KartCiz(c, tema, liste, L"Aktif Talepler");
     KartCiz(c, tema, panel, L"Öğrenci Profili Ara");
 
+    const int sayfa = GecerliSayfa(d), sayfaSayisi = SayfaSayisi(d);
+    if (sayfaSayisi > 1) {
+        const float sy = liste.top + 6.0f;
+        c.TintButon(Rect(liste.right - 178.0f, sy, liste.right - 146.0f, sy + 26.0f), L"◀", tema.mavi, false,
+                    hitler.HoverMi(HIT_OGR_AKIS_BASE + 14), hitler, HIT_OGR_AKIS_BASE + 14);
+        c.Yazi(std::to_wstring(sayfa + 1) + L" / " + std::to_wstring(sayfaSayisi), Rect(liste.right - 144.0f, sy, liste.right - 44.0f, sy + 26.0f),
+               c.mono12, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        c.TintButon(Rect(liste.right - 42.0f, sy, liste.right - 10.0f, sy + 26.0f), L"▶", tema.mavi, false,
+                    hitler.HoverMi(HIT_OGR_AKIS_BASE + 15), hitler, HIT_OGR_AKIS_BASE + 15);
+    }
+    int atlanacak = sayfa * SAYFA_TALEP;
     std::size_t gosterilen = 0u;
     float kartY = liste.top + 38.0f;
     const float kartAlanH = (liste.bottom - 10.0f) - kartY;
@@ -135,7 +156,11 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
             t.kat != static_cast<std::uint32_t>(d.kategoriFiltre)) {
             continue;
         }
-        if (gosterilen >= 6u) {
+        if (atlanacak > 0) {
+            --atlanacak;
+            continue;
+        }
+        if (gosterilen >= static_cast<std::size_t>(SAYFA_TALEP)) {
             break;
         }
         const D2D1_RECT_F kart = Rect(liste.left + 10.0f, kartY, liste.right - 10.0f, kartY + kartYuk);
@@ -249,12 +274,18 @@ bool EkranOgrenciAkisTikla(GuiDurum& d, int hitId, bool sagTik) {
         d.aramaSonucMetni = sonuc.str();
         return true;
     }
+    if (hitId == HIT_OGR_AKIS_BASE + 14 || hitId == HIT_OGR_AKIS_BASE + 15) {
+        const int eski = GecerliSayfa(d);
+        d.talepSayfa = eski + (hitId == HIT_OGR_AKIS_BASE + 15 ? 1 : -1);
+        d.talepSayfa = GecerliSayfa(d);
+        return d.talepSayfa != eski;
+    }
     if (hitId == HIT_OGR_AKIS_BASE + 10) {
         OneriEkraniAc(d, 0u);
         return true;
     }
     if (hitId >= HIT_OGR_AKIS_BASE + 40 && hitId < HIT_OGR_AKIS_BASE + 46) {
-        const std::size_t hedefSira = static_cast<std::size_t>(hitId - (HIT_OGR_AKIS_BASE + 40));
+        const std::size_t hedefSira = static_cast<std::size_t>(hitId - (HIT_OGR_AKIS_BASE + 40) + GecerliSayfa(d) * SAYFA_TALEP);
         std::size_t gorulen = 0u;
         for (const AktifTalepKart& t : d.canliTalepler) {
             if (d.kategoriFiltre != -1 &&
@@ -292,6 +323,7 @@ bool EkranOgrenciAkisTikla(GuiDurum& d, int hitId, bool sagTik) {
         return true;
     }
     if (hitId >= HIT_OGR_AKIS_BASE + 20 && hitId <= HIT_OGR_AKIS_BASE + 26) {
+        d.talepSayfa = 0;
         d.kategoriFiltre = hitId - (HIT_OGR_AKIS_BASE + 21);
         if (hitId == HIT_OGR_AKIS_BASE + 20) {
             d.kategoriFiltre = -1;

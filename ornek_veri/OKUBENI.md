@@ -1,0 +1,39 @@
+# Dosyadan toplu veri yükleme
+
+Programda **Dosyadan Veri Yükle…** düğmesine basıp dosyaları seç. Öğrenci ve talep dosyasını Ctrl ile birlikte seçebilirsin; program önce öğrencileri yükler.
+
+Bu klasördeki `ogrenciler.csv` ve `talepler.csv` sentetik örnektir. Kendi verin için bunları Excel'de açıp değiştir ve **Farklı Kaydet → CSV UTF-8** ile kaydet. `.xlsx` doğrudan yüklenmez.
+
+## Öğrenci dosyası
+
+| Sütun | Değer | Zorunlu |
+|---|---|---|
+| `ogrenci_no` | En çok 9 basamaklı sayı | Evet |
+| `bina` | 0–8 (veya B0–B8) | Evet |
+| `donem` | 1–12 | Evet |
+| `yetkinlik` | `kitap`, `lab`, `not`, `mentorluk`, `yemek`, `refakat`; birden fazlaysa `kitap \| not`; `hepsi`; yoksa `-` | Evet |
+| `bos_saat` | `Pzt 08-12 \| Çar 13-17`; günler Pzt–Cum, saatler 8–24; `hepsi`; boş bırakılırsa boş saati yok sayılır | Evet |
+| `sinav_gunu` | `Sal` veya `Sal \| Per` | Hayır |
+| `lab_yetkisi` | `evet` / `hayır` | Hayır |
+
+Kayıtlı bir öğrenci dosyada yeniden geçerse profili güncellenir, geçmişi korunur.
+
+## Talep dosyası
+
+| Sütun | Değer | Zorunlu |
+|---|---|---|
+| `ogrenci_no` | Kayıtlı bir öğrenci | Evet |
+| `kategori` | Yukarıdaki altı addan biri | Evet |
+| `aciliyet` | 1–15 | Evet |
+| `bina` | 0–8 | Evet |
+| `donem` | 1–12 | Hayır |
+| `bekleme_gunu` | Talep kaç gün önce açıldı | Hayır |
+
+Aynı talep dosyası iki kez eklenirse talepler de iki kez açılır.
+
+## Kurallar
+
+- Ayırıcı noktalı virgül, virgül veya sekme olabilir. Sütun sırası önemli değildir.
+- Hatalı satır atlanır; sonuç penceresi satır numarasını ve nedenini gösterir.
+- En fazla 4.095 talep tutulabilir (12 bitlik talep numarası).
+- Daha büyük örnek üretmek için: `python uret.py 5000 4000`

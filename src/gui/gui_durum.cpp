@@ -177,11 +177,11 @@ void CanliOzetYenile(GuiDurum& d) {
     const std::uint32_t bugun = motor.bugun();
 
     // Gercegin tek kaynagi: Motor().acikTalepler
-    kampus::uygulama::TalepBilgisi aciklar[64]{};
-    const int acikAdet = motor.acikTalepler(aciklar, 64);
+    std::vector<kampus::uygulama::TalepBilgisi> aciklar(kampus::kalicilik::MAKS_TALEP2);
+    const int acikAdet = motor.acikTalepler(aciklar.data(), static_cast<int>(aciklar.size()));
     d.canliTalepler.clear();
     for (int i = 0; i < acikAdet; ++i) {
-        const auto& tb = aciklar[i];
+        const auto& tb = aciklar[static_cast<std::size_t>(i)];
         const kampus::PaketVerisi pv = kampus::asm_cekirdek::Coz_ASM(tb.paket32);
         const int bekleme = (bugun >= tb.acilisGun) ? static_cast<int>(bugun - tb.acilisGun) : 0;
         const std::uint32_t kmt = kampus::asm_cekirdek::KomutPaketle_ASM(

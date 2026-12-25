@@ -57,6 +57,12 @@ public:
     kalicilik::KalicilikSonuc Kaydet(const std::string& yol = kalicilik::VARSAYILAN_BELLEK_YOLU);
     kalicilik::KalicilikSonuc Yukle(const std::string& yol = kalicilik::VARSAYILAN_BELLEK_YOLU);
 
+    // Goruntuyu motora yukler; profil tablosu, L1 ve siralari ondan yeniden kurar. Hata varsa bellek degismez.
+    bool AnlikUygula(const kalicilik::Anlik2& anlik, std::string& uyari);
+    void VeriyiTemizle();                    // ogrenci, talep ve siralar; model ve kampus grafi kalir
+    void SiralariYenile() { BeklemeSirasiKur(); }
+    static std::uint32_t Bugun();            // gercek takvim gunu (gun % 7 == 0: pazartesi)
+
     // Oturum ici boru hatti ayrinti modu
     void AyrintiModuAyarla(bool acik) { ayrintiModu_ = acik; }
     bool AyrintiModu() const { return ayrintiModu_; }

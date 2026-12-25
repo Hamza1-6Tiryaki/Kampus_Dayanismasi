@@ -497,6 +497,17 @@ void KontrolBirimi::IstatistikYazdir(std::ostream& os) const {
        << ", Oran=" << std::fixed << std::setprecision(2) << (l1_.HitOrani() * 100.0) << "%\n";
 }
 
+std::uint32_t KontrolBirimi::Bugun() { return BugunGunu(); }
+
+void KontrolBirimi::VeriyiTemizle() {
+    l1_.Temizle();
+    asm_cekirdek::SayaclariSifirla(sayaclar_);
+    profiller_.temizle();
+    motor_.sifirla();
+    nobetSirasi_.temizle();
+    beklemeSirasi_.temizle();
+}
+
 kalicilik::KalicilikSonuc KontrolBirimi::Kaydet(const std::string& yol) {
     kalicilik::Anlik2 anlik;
     motor_.anlikAl(anlik);
@@ -509,18 +520,16 @@ kalicilik::KalicilikSonuc KontrolBirimi::Kaydet(const std::string& yol) {
     return sonuc;
 }
 
-kalicilik::KalicilikSonuc KontrolBirimi::Yukle(const std::string& yol) {
-    kalicilik::Anlik2 anlik;
-    kalicilik::KalicilikSonuc sonuc = kalicilik::yukle2(anlik, yol);
-    std::string uyari;
-    if (sonuc.basarili() && !motor_.anlikYukle(anlik, uyari)) {
-        sonuc.durum = kalicilik::KalicilikDurum::AlanHatasi;
-        sonuc.mesaj = motor_.hata();
+bool KontrolBirimi::AnlikUygula(const kalicilik::Anlik2& anlik, std::string& uyari) {
+    // Dosya gercek takvimle kaydedilmis, program demo takviminde (gun 10) ise bugune gecilir; yoksa bekleme gunleri 0 gorunur.
+    const std::uint32_t eskiGun = motor_.bugun();
+    std::uint32_t son = 0u;
+    if (!anlik.surum1denGeldi) {
+        for (const kalicilik::Talep2Kaydi& t : anlik.talepler) son = (std::max)(son, t.acilisGun);
+        for (const yz::DestekciKaydi& d : anlik.destekciler) if (d.kabulGun[1] != yz::GUN_YOK) son = (std::max)(son, static_cast<std::uint32_t>(d.kabulGun[1]));
     }
-    if (!sonuc.basarili()) {
-        gunluk_.uyari("Yukleme basarisiz (" + yol + "): " + sonuc.mesaj);   // bellekteki veri degismez
-        return sonuc;
-    }
+    if (son > eskiGun) motor_.gunAyarla((std::max)(son, BugunGunu()));
+    if (!motor_.anlikYukle(anlik, uyari)) { motor_.gunAyarla(eskiGun); return false; }
     // Motor yuklendi; profil tablosu, L1 ve siralar ondan yeniden kurulur.
     l1_.Temizle();
     asm_cekirdek::SayaclariSifirla(sayaclar_);
@@ -532,6 +541,21 @@ kalicilik::KalicilikSonuc KontrolBirimi::Yukle(const std::string& yol) {
         profiller_.ekle(p.ogrNo, p.paket32);
         l1_.Yaz(p.ogrNo, p.paket32);
         nobetSirasi_.sonaEkle(veri::ListeOgesi{p.ogrNo, asm_cekirdek::Coz_ASM(p.paket32).bina});
+    }
+    return true;
+}
+
+kalicilik::KalicilikSonuc KontrolBirimi::Yukle(const std::string& yol) {
+    kalicilik::Anlik2 anlik;
+    kalicilik::KalicilikSonuc sonuc = kalicilik::yukle2(anlik, yol);
+    std::string uyari;
+    if (sonuc.basarili() && !AnlikUygula(anlik, uyari)) {
+        sonuc.durum = kalicilik::KalicilikDurum::AlanHatasi;
+        sonuc.mesaj = motor_.hata();
+    }
+    if (!sonuc.basarili()) {
+        gunluk_.uyari("Yukleme basarisiz (" + yol + "): " + sonuc.mesaj);   // bellekteki veri degismez
+        return sonuc;
     }
     if (!uyari.empty()) {
         sonuc.mesaj += (sonuc.mesaj.empty() ? "" : " ") + uyari;

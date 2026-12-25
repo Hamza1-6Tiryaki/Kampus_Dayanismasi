@@ -685,6 +685,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-16 | Aynı küçük matris işi KDA-S'de ve KDA-32'de (kaydır-topla yordamıyla) çevrim sayısıyla karşılaştırılacaktır. | Ö | H-5 |
 | FG-17 | Popüler kaynaklar için bekleme sırası ve gönüllüler için nöbet sırası tutulacaktır. | Ö | H-6 |
 | FG-18 | Eğitim hatasının değişimi grafik arayüzde gösterilecektir. | E | H-4 |
+| FG-19 | Öğrenci ve talepler, kullanıcının seçtiği CSV dosyalarından toplu yüklenebilecektir. | Ö | H-1 |
 
 #### 2.1.1.3. İŞLEVSEL OLMAYAN GEREKSİNİMLER
 
@@ -1355,6 +1356,8 @@ AÇIK(00) ────► ÖNERİLDİ(11) ────► EŞLEŞTİ(01) ──�
 | Model | 5.736 bayt | 312 sözcük tam sayı model ve yeniden eğitim için 1.122 kayan noktalı parametre |
 | Sonuç | 4 bayt | FNV-1a sağlama toplamı |
 
+Kalıcı kayıt `.bin` ile yapılır. Öğrenci ve talepler ayrıca iki CSV dosyasından toplu eklenebilir: hatalı satırlar atlanıp satır numarasıyla bildirilir, hiçbir kayıt eklenemezse önceki veri geri konur. Biçim `ornek_veri/OKUBENI.md` dosyasındadır.
+
 En fazla iki model saklanacaktır: kullanılan ve bir önceki. Sürüm 1 ve 2 dosyaları okunabilir. Sürüm 2, ilk 16-8-1 ağıyla geliştirilen ara biçimdir: kayıtları ve kişi geçmişi korunur, modeli yeni yapıya uymadığı için başlangıç ağırlıkları kullanılır. Eski geri bildirimlerde yeni girdiler bulunmadığından bunlar "eksik" işaretlenir ve eğitime alınmaz.
 
 Dosya biçiminin geriye uyumlu olması için sürüm alanı ilk okunan bilgilerden biridir. Program önce imzayı, sonra sürümü denetler. Sürüm 1 ise yalnızca profil ve talepler okunur; destekçi eki için sayaçlar 0, saat maskesi boş ve model için başlangıç ağırlıkları atanır. Boş saat maskesiyle C bayrağı 0 olacağından, kullanıcıya boş saatlerini girmesi hatırlatılır.
@@ -1628,7 +1631,7 @@ anahtar = puan × 2^20 + (2^20 − 1 − talep_no)
 - Eşit puanda küçük talep numarası, yani önce açılan talep öne geçer.
 - En büyük anahtar 2^31 − 1'dir ve işaretli 32 bite sığar.
 
-Gün veya en yakın uygun aday değiştiğinde heap yeniden kurulacaktır. Bu işlem, mevcut `ekle` fonksiyonuyla O(n log n) sürer.
+Gün veya en yakın uygun aday değiştiğinde heap yeniden kurulacaktır. Bu işlem, mevcut `ekle` fonksiyonuyla O(n log n) sürer. En yakın uygun aday bulunurken binalar yakından uzağa taranır ve ilk uygun uzaklıkta durulur; bu yüzden çoğu talepte bütün destekçilere bakılmaz.
 
 **Heap anahtarı örneği**
 
@@ -2498,6 +2501,7 @@ Uygulama tamamlanmıştır. Raporun tasarım bölümleri, geliştirme öncesi pl
 | FG-14 | Tamam | T-21, YZ-4, YZ-9 |
 | FG-15, FG-16 | Tamam | YZ-1, KDA-S ekranı, 4.0.5 |
 | FG-17 | Tamam | Bekleme sırası ve nöbet ekranı |
+| FG-19 | Tamam | Dosya seçme penceresi, `test_gui` |
 | FG-18 | Yapılmadı | İsteğe bağlıydı; eğitim grafiği arayüze eklenmedi |
 
 Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; sürüm 3, hesap çekirdeği, simülatör ve öneri motoru Claude Code yardımıyla geliştirilmiştir. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
@@ -2515,8 +2519,8 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kalicilik_log` | Sürüm 1 dosyası ve günlük | 45 | 0 |
 | `test_kalicilik_v2` | Sürüm 2 ve 3 dosyaları | 114 | 0 |
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
-| `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.892 | 0 |
-| `test_gui` | Düğmelerin etkisi ve 40.000 rastgele tıklama | 16 | 0 |
+| `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.893 | 0 |
+| `test_gui` | Düğmeler, dosyadan yükleme ve 40.000 rastgele tıklama | 32 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca bu rapordaki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
@@ -2636,11 +2640,11 @@ Güncel ağla deney yinelenmiştir: 32, 512, 2.048 ve 4.096 sonuçla, dört davr
 
 | Yordam | Assembly | C++ | Hızlı olan |
 |---|---|---|---|
-| Paketleme | 3,9 ns | 2,3 ns | C++ |
-| Boole kapısı | 2,5 ns | 1,8 ns | C++ |
-| Öncelik puanı | 3,1 ns | 2,0 ns | C++ |
-| Nöron (16 girdi) | 11,2 ns | 10,8 ns | Yaklaşık eşit |
-| Ortak saat | 11,5 ns | 10,6 ns | C++ |
+| Paketleme | 4,1 ns | 2,6 ns | C++ |
+| Boole kapısı | 2,8 ns | 1,8 ns | C++ |
+| Öncelik puanı | 3,5 ns | 2,3 ns | C++ |
+| Nöron (16 girdi) | 11,2 ns | 10,9 ns | Yaklaşık eşit |
+| Ortak saat | 12,2 ns | 10,4 ns | C++ |
 
 Elle yazılan Assembly yordamları doğrudur, fakat derleyicinin ürettiği koddan **hızlı değildir**. Satır içi `__asm` blokları, derleyicinin işlevi çağrı yerine yerleştirmesini ve değerleri yazmaçta tutmasını sınırlar. Bu projede Assembly'nin katkısı hız değil, yazmaç, bayrak ve sayı gösterimi düzeyindeki işlemlerin açıkça gösterilmesidir.
 
@@ -2656,7 +2660,9 @@ Elle yazılan Assembly yordamları doğrudur, fakat derleyicinin ürettiği kodd
 
 Bu denemenin girdileri ve ölçüm döngüsü farklı olduğundan süreler önceki tabloyla doğrudan karşılaştırılmamalıdır. Kazanç, Assembly kullanılmasından değil, işe uygun komutun seçilmesinden gelmiştir; C++ da aynı komutları kullanabilir. Öneri süresi sınırın çok altında olduğu için bu sürümler projeye alınmamıştır.
 
-NG-04 sağlanmıştır: 256 bina, 200 destekçi ve 50 açık talep varken en öncelikli talebin seçilip 100 adayın puanlanması yaklaşık 3,3 ms sürmüştür; sınır 1.000 ms idi. 32 adayın KDA-S benzetiminde puanlanması 213 µs, aynı hesabın x86 Assembly yordamıyla yapılması 24 µs almıştır. Süreler ilk ağa göre artmıştır, çünkü çarp-topla sayısı sekiz katına çıkmıştır. Yazılım benzetimi, benzettiği donanım kadar hızlı değildir.
+NG-04 sağlanmıştır: 256 bina, 200 destekçi ve 50 açık talep varken en öncelikli talebin seçilip 100 adayın puanlanması yaklaşık 1,1 ms sürmüştür; sınır 1.000 ms idi. 32 adayın KDA-S benzetiminde puanlanması 213 µs, aynı hesabın x86 Assembly yordamıyla yapılması 25 µs almıştır. Puanlama süreleri ilk ağa göre artmıştır, çünkü çarp-topla sayısı sekiz katına çıkmıştır. Yazılım benzetimi, benzettiği donanım kadar hızlı değildir.
+
+**Büyük veri.** Dosyadan toplu yükleme eklenince, listenin her yenilenişinde her talep için bütün destekçilerin tarandığı görülmüştür: 2.000 destekçi ve 1.000 talepte bir yenileme 244 ms sürüyordu. Tarama yukarıda anlatılan yönteme çevrilince 0,8 ms'ye inmiştir. Yeni hesap, 7.869 talepte bütün adayları tarayan yalın hesapla aynı öncelik puanını vermiştir. 20.000 öğrenci ve 4.095 taleplik iki dosya yaklaşık 0,1 saniyede yüklenmektedir (Release).
 
 #### 4.0.6. GELİŞTİRME SIRASINDA BULUNAN HATALAR
 

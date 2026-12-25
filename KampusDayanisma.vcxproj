@@ -138,6 +138,7 @@
     <ClCompile Include="src\kda32\hazard_opt.cpp" />
     <ClCompile Include="src\kda32\boru_hatti.cpp" />
     <ClCompile Include="src\uygulama\kontrol_birimi.cpp" />
+    <ClCompile Include="src\uygulama\toplu_yukleme.cpp" />
     <ClCompile Include="src\uygulama\menuler.cpp" />
     <ClCompile Include="src\uygulama\demo_sunum.cpp" />
     <ClCompile Include="src\main.cpp" />

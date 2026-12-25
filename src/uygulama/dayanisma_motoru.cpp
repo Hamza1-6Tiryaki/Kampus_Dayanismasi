@@ -63,6 +63,10 @@ struct DayanismaMotoru::Ic {
     int egitilenSonuc = 0;
     std::uint32_t sonrakiNo = 1u;
     kda_s::SistolikDizi dizi;
+    struct Yer { int sira; std::uint32_t id; };
+    std::vector<Yer> binada[veri::MAKS_DUGUM];     // bina -> oradaki destekciler, kayit sirasiyla
+    std::vector<int> doluBina;
+    bool yerlerGecerli = false;
 
     Ic() = default;
     Ic(const Ic&) = delete;
@@ -156,11 +160,9 @@ struct DayanismaMotoru::Ic {
         }
     }
 
-    int listele(const Talep& t, std::uint32_t gun, std::vector<yz::Aday>& a, std::vector<std::uint32_t>& no, ElenmeSayilari& e) {
-        a.clear();
-        no.clear();
-        yz::TalepGirdisi g;
+    yz::TalepGirdisi girdi(const Talep& t, std::uint32_t gun) const {
         static const std::uint32_t bos[3] = {0u, 0u, 0u};
+        yz::TalepGirdisi g;
         g.paket = asm_cekirdek::Coz_ASM(t.paket);
         const Destekci* sahip = destekciler.bul(t.ogrNo);
         g.saat = sahip != nullptr ? sahip->k.saat : bos;
@@ -168,6 +170,47 @@ struct DayanismaMotoru::Ic {
         g.bolge = bolge[g.paket.bina];
         g.kampus = &kampus;
         g.zorluk = yz::KategoriZorlugu(katOneri[g.paket.kategori], katTamam[g.paket.kategori]);
+        return g;
+    }
+    void yerleriKur() {
+        for (int b : doluBina) binada[b].clear();
+        doluBina.clear();
+        int sira = 0;
+        for (std::uint32_t id : kimlikler(destekciSirasi)) {
+            const int b = asm_cekirdek::Coz_ASM(destekciler.bul(id)->paket).bina;
+            if (binada[b].empty()) doluBina.push_back(b);
+            binada[b].push_back({sira++, id});
+        }
+        yerlerGecerli = true;
+    }
+    // En yakin uygun destekcinin binasi; yoksa talebin binasi. Binalar yakindan uzaga taranir ve ilk uygun uzaklikta durulur.
+    int enYakinBina(const Talep& t, std::uint32_t gun) {
+        if (!yerlerGecerli) yerleriKur();
+        const yz::TalepGirdisi g = girdi(t, gun);
+        const int* m = uzakliklar(g.paket.bina, (g.paket.bayrak & BAYRAK_REFAKAT) != 0u);
+        std::vector<int> b;
+        for (int i : doluBina) if (m[i] >= 0) b.push_back(i);
+        std::sort(b.begin(), b.end(), [m](int x, int y) { return m[x] != m[y] ? m[x] < m[y] : x < y; });
+        int enSira = -1, enBina = g.paket.bina;
+        for (std::size_t i = 0u; i < b.size() && (enSira < 0 || m[b[i]] == m[enBina]); ++i) {   // esit uzaklikta once kaydedilen
+            for (const Yer& y : binada[b[i]]) {
+                if (enSira >= 0 && y.sira > enSira) break;
+                if (y.id == t.ogrNo || t.denenen.bul(y.id) != nullptr) continue;
+                const Destekci& d = *destekciler.bul(y.id);
+                yz::Aday x;
+                if (yz::AdayDegerlendir(g, d.k, asm_cekirdek::Coz_ASM(d.paket), bolge[b[i]], m[b[i]], gun, x) != yz::Elenme::UYGUN) continue;
+                enSira = y.sira;
+                enBina = b[i];
+                break;
+            }
+        }
+        return enBina;
+    }
+
+    int listele(const Talep& t, std::uint32_t gun, std::vector<yz::Aday>& a, std::vector<std::uint32_t>& no, ElenmeSayilari& e) {
+        a.clear();
+        no.clear();
+        const yz::TalepGirdisi g = girdi(t, gun);
         const int* m = uzakliklar(g.paket.bina, (g.paket.bayrak & BAYRAK_REFAKAT) != 0u);
         for (std::uint32_t id : kimlikler(destekciSirasi)) {
             const Destekci* d = destekciler.bul(id);
@@ -188,15 +231,8 @@ struct DayanismaMotoru::Ic {
     }
     static int bekleme(const Talep& t, std::uint32_t gun) { return gun > t.acilis ? static_cast<int>(gun - t.acilis) : 0; }
     int oncelik(const Talep& t, std::uint32_t gun) {
-        std::vector<yz::Aday> a;
-        std::vector<std::uint32_t> no;
-        ElenmeSayilari e;
-        const int n = listele(t, gun, a, no, e);
         const PaketVerisi p = asm_cekirdek::Coz_ASM(t.paket);
-        int bina = p.bina, en = 0;
-        for (int i = 1; i < n; ++i) if (a[static_cast<std::size_t>(i)].mesafe < a[static_cast<std::size_t>(en)].mesafe) en = i;
-        if (n > 0) bina = asm_cekirdek::Coz_ASM(destekciler.bul(no[static_cast<std::size_t>(en)])->paket).bina;
-        return asm_cekirdek::OncelikPuani_ASM(p.aciliyet, bekleme(t, gun), (p.bayrak & BAYRAK_REFAKAT) != 0u, p.bina, bina);
+        return asm_cekirdek::OncelikPuani_ASM(p.aciliyet, bekleme(t, gun), (p.bayrak & BAYRAK_REFAKAT) != 0u, p.bina, enYakinBina(t, gun));
     }
     void bilgi(const Talep& t, std::uint32_t gun, TalepBilgisi& b) {
         b.no = t.no; b.ogrNo = t.ogrNo; b.paket32 = t.paket; b.acilisGun = t.acilis;
@@ -215,7 +251,7 @@ DayanismaMotoru::~DayanismaMotoru() { delete ic_; }
 
 void DayanismaMotoru::sifirla() {
     Ic& s = *ic_;
-    s.destekciler.temizle(); s.destekciSirasi.temizle();
+    s.destekciler.temizle(); s.destekciSirasi.temizle(); s.yerlerGecerli = false;
     s.talepler.temizle(); s.acik.temizle(); s.gecmis.temizle(); s.undo.temizle();
     s.gbSayi = 0; s.gbTaban = 0u; s.egitilenSonuc = 0; s.sonrakiNo = 1u;
     s.sayaclariKur();
@@ -232,6 +268,7 @@ bool DayanismaMotoru::destekciKaydet(const DestekciKaydi& k, std::uint32_t paket
     for (std::uint8_t x : k.deneyim) gecerli = gecerli && x <= 15u;
     if (!gecerli) { hata_ = "Destekçi profilinde geçersiz alan var."; return false; }
     Destekci d{k, paket32, {}};
+    ic_->yerlerGecerli = false;
     if (const Destekci* eski = ic_->destekciler.bul(k.ogrNo)) {
         d.gecmis = eski->gecmis;                    // profil guncellemesi gecmisi silmez
         return ic_->destekciler.guncelle(k.ogrNo, d);

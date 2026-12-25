@@ -110,6 +110,7 @@ struct GuiDurum {
     std::string aramaOgrNoStr;
     std::string aramaSonucMetni;
     int kategoriFiltre = -1; // -1=Tumu, 0..5 kategori
+    int talepSayfa = 0;      // aktif talep listesi, sayfa basina 6
     std::string sonEslesmeOzeti;
 
     std::string formOgrNo = "1001";

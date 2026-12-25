@@ -1,12 +1,12 @@
 == Cagri basina sure (1.000.000 cagri, 9 tekrarin ortancasi)
-  Paketle        Assembly   3.86 ns   C++   2.33 ns   C++/Assembly 0.60
-  Boole          Assembly   2.54 ns   C++   1.76 ns   C++/Assembly 0.69
-  Oncelik        Assembly   3.07 ns   C++   2.00 ns   C++/Assembly 0.65
-  NoronTopla(16) Assembly  11.15 ns   C++  10.77 ns   C++/Assembly 0.97
-  OrtakSaat      Assembly  11.47 ns   C++  10.63 ns   C++/Assembly 0.93
+  Paketle        Assembly   4.12 ns   C++   2.64 ns   C++/Assembly 0.64
+  Boole          Assembly   2.81 ns   C++   1.83 ns   C++/Assembly 0.65
+  Oncelik        Assembly   3.50 ns   C++   2.27 ns   C++/Assembly 0.65
+  NoronTopla(16) Assembly  11.18 ns   C++  10.94 ns   C++/Assembly 0.98
+  OrtakSaat      Assembly  12.24 ns   C++  10.39 ns   C++/Assembly 0.85
 == NG-04: 256 bina, 200 destekci, 50 acik talep; aday 100
-  en oncelikli talebi secip onerme: ortanca 3.33 ms
-  32 aday puanlama: KDA-S benzetimi 213.2 us, x86 Assembly noron 24.0 us
+  en oncelikli talebi secip onerme: ortanca 1.13 ms
+  32 aday puanlama: KDA-S benzetimi 213.3 us, x86 Assembly noron 24.9 us
 
 === Ayni matris isi: KDA-32 (RISC, carpma komutu yok) ve KDA-S (sistolik dizi) ===
 Is (aday x girdi x cikti)  carp-topla  KDA-32 komut  KDA-32 cevrim  KDA-S cevrim  Oran   Sonuc

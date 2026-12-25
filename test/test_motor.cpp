@@ -106,6 +106,38 @@ static void Oncelik() {
     K(b[0].oncelik == asm_cekirdek::OncelikPuani_ASM(8, 0, false, 2, 4) && b[0].oncelik == 78, "T-03 puan en yakin uygun adayin binasina gore degisir");
 }
 
+// Hizli oncelik hesabi (binalari yakindan uzaga tarar), butun destekcileri tarayan yalin hesapla ayni olmalidir.
+static void OncelikYalin() {
+    DayanismaMotoru m; Kur(m); yz::Rng r(8u); int bakilan = 0, uygunlu = 0, fark = 0;
+    veri::KampusGrafi g; g.kenarEkle(0, 1, 40, false); g.kenarEkle(1, 3, 50, false); g.kenarEkle(0, 4, 90, true); g.kenarEkle(4, 3, 100, true); g.kenarEkle(0, 2, 120, true); g.kenarEkle(2, 3, 170, true); m.grafAta(g);
+    std::vector<std::uint32_t> sira; std::string s;
+    for (int adim = 0; adim < 400; ++adim) {
+        const std::uint32_t no = 1u + static_cast<std::uint32_t>(r.tam(40));
+        yz::DestekciKaydi k; std::uint32_t pk = 0u; const bool var = m.destekciGetir(no, k, pk);
+        if (!var || r.tam(4) == 0) {   // yeni kayit veya bina degisikligi
+            const auto eski = k; k = D(no, r.tam(64), r.u32() & r.u32() & r.u32()); k.oneri = eski.oneri; k.kabul = eski.kabul; k.tamam = eski.tamam; k.aktifGorev = eski.aktifGorev; k.sinavGun = static_cast<std::uint8_t>(r.tam(128));
+            m.destekciKaydet(k, asm_cekirdek::Paketle_ASM(P(0, 0, r.tam(6)))); if (!var) sira.push_back(no);
+        }
+        const std::uint32_t t = m.talepAc(no, P(r.tam(6), 1 + r.tam(15), r.tam(5)), 0u, r.tam(9)); OneriSonucu o;
+        if (r.tam(2) && m.oner(o, t)) { if (r.tam(2)) m.reddet(t, o.kartlar[0].ogrNo); else if (m.sec(t, o.kartlar[0].ogrNo) && r.tam(2)) m.sonuclandir(t, true); }
+        if (r.tam(5) == 0) m.geriAl(s);
+        if (adim % 8) continue;
+        kalicilik::Anlik2 a; m.anlikAl(a); std::vector<TalepBilgisi> l(500); const int n = m.acikTalepler(l.data(), 500);
+        for (int i = 0; i < n; ++i) {
+            const TalepBilgisi& b = l[static_cast<std::size_t>(i)]; const PaketVerisi p = asm_cekirdek::Coz_ASM(b.paket32); yz::DestekciKaydi sahip; m.destekciGetir(b.ogrNo, sahip, pk);
+            yz::TalepGirdisi tg; tg.paket = p; tg.saat = sahip.saat; tg.bolge = p.bina < 2 ? 0 : 1; int en = -1, bina = p.bina;
+            for (std::uint32_t id : sira) {
+                bool denendi = id == b.ogrNo; for (const auto& gb : a.geriBildirimler) denendi = denendi || (gb.talepNo == b.no && gb.ogrNo == id && (gb.sonuc == yz::Sonuc::RET || gb.sonuc == yz::Sonuc::YARIDA)); if (denendi) continue;
+                m.destekciGetir(id, k, pk); const PaketVerisi dp = asm_cekirdek::Coz_ASM(pk); veri::YolSonucu y{}; const int uz = g.dijkstra(p.bina, dp.bina, y, (p.bayrak & BAYRAK_REFAKAT) != 0u) ? y.toplamMesafe : -1; yz::Aday x;
+                if (yz::AdayDegerlendir(tg, k, dp, dp.bina < 2 || dp.bina > 4 ? 0 : 1, uz, m.bugun(), x) == yz::Elenme::UYGUN && (en < 0 || uz < en)) { en = uz; bina = dp.bina; }
+            }
+            ++bakilan; uygunlu += en >= 0; fark += b.oncelik != asm_cekirdek::OncelikPuani_ASM(p.aciliyet, static_cast<int>(m.bugun() - b.acilisGun), (p.bayrak & BAYRAK_REFAKAT) != 0u, p.bina, bina);
+        }
+    }
+    std::printf("  oncelik karsilastirmasi: %d talep, %d'inde uygun destekci var, fark %d\n", bakilan, uygunlu, fark);
+    K(bakilan > 1000 && uygunlu > bakilan / 2 && fark == 0, "hizli oncelik hesabi yalin hesapla ayni");
+}
+
 static void HaftalikSinir() {
     DayanismaMotoru m; Kur(m);
     m.destekciKaydet(D(1u, 0), asm_cekirdek::Paketle_ASM(P(0, 0, 0)));
@@ -407,7 +439,7 @@ static void KontrolVeDosya() {
 }
 
 int main() {
-    Graf(); Eslesme(); Oncelik(); HaftalikSinir(); GeriAlma(); Model(); GecmistenOgrenme(); Surum2(); Inceleme(); KontrolVeDosya();
+    Graf(); Eslesme(); Oncelik(); OncelikYalin(); HaftalikSinir(); GeriAlma(); Model(); GecmistenOgrenme(); Surum2(); Inceleme(); KontrolVeDosya();
     std::printf("test_motor -> Gecen: %d, Kalan: %d\n", gecen, kalan);
     return kalan == 0 ? 0 : 1;
 }

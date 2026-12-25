@@ -1,0 +1,501 @@
+﻿ogrenci_no;bina;donem;yetkinlik;bos_saat;sinav_gunu;lab_yetkisi
+2026001;1;6;mentorluk | yemek;Pzt 17-22 | Çar 11-13 | Per 09-13;;hayır
+2026002;7;6;kitap | lab;Pzt 09-13 | Sal 16-20 | Çar 10-14 | Per 19-23 | Cum 14-16;;hayır
+2026003;7;2;-;Sal 15-17 | Çar 10-12 | Cum 18-20;;hayır
+2026004;2;8;not;Çar 14-18 | Per 18-23;;evet
+2026005;4;1;kitap;Sal 15-20 | Çar 15-20 | Per 08-12 | Cum 09-14;;hayır
+2026006;8;5;refakat;Pzt 15-19 | Sal 19-24 | Çar 08-10 | Per 17-19 | Cum 11-14;Pzt;hayır
+2026007;4;6;kitap | lab;Pzt 10-13 | Sal 10-14 | Çar 18-21;;evet
+2026008;6;7;not | mentorluk | yemek;Pzt 13-17 | Per 15-19 | Cum 15-19;;hayır
+2026009;7;3;kitap | mentorluk;Pzt 14-16 | Sal 10-12 | Çar 08-13 | Cum 15-17;Cum;evet
+2026010;8;3;kitap | refakat;Pzt 13-16 | Sal 15-20 | Çar 10-14 | Per 15-17 | Cum 16-20;;hayır
+2026011;3;1;-;Pzt 08-12 | Çar 18-21 | Per 19-23 | Cum 17-20;;hayır
+2026012;8;3;kitap | lab | mentorluk;Pzt 10-12 | Sal 12-14 | Çar 13-16 | Per 09-11 | Cum 12-17;;evet
+2026013;3;1;kitap | lab | refakat;Pzt 18-20 | Çar 11-16 | Per 18-20 | Cum 16-20;;hayır
+2026014;5;1;not | yemek;Sal 14-18 | Çar 08-12 | Per 08-10 | Cum 09-11;Cum;evet
+2026015;4;1;lab;Sal 08-13 | Cum 08-12;;hayır
+2026016;5;3;-;Pzt 12-16 | Sal 19-23 | Çar 08-11 | Per 11-14;;evet
+2026017;5;4;lab;Çar 12-15 | Per 14-17 | Cum 08-12;;hayır
+2026018;6;1;lab | yemek;Sal 11-15 | Çar 14-19 | Per 16-19;Sal;hayır
+2026019;5;5;kitap | mentorluk | refakat;Pzt 10-15 | Sal 19-21 | Per 14-18;;hayır
+2026020;8;3;lab | not | mentorluk | yemek | refakat;Pzt 19-21 | Çar 12-15 | Per 17-20 | Cum 13-18;Pzt;evet
+2026021;4;2;kitap | not;Pzt 17-21 | Sal 09-14 | Per 18-21 | Cum 14-18;;hayır
+2026022;7;7;kitap | lab;Pzt 17-22 | Sal 15-18 | Çar 13-15 | Per 15-19 | Cum 18-22;Sal;hayır
+2026023;1;5;kitap | mentorluk;Pzt 18-23 | Cum 16-19;;hayır
+2026024;0;7;lab | mentorluk | yemek;Pzt 15-20 | Sal 08-11 | Çar 18-22 | Per 11-16 | Cum 17-21;Sal;hayır
+2026025;0;2;kitap | mentorluk;Pzt 14-17 | Sal 12-17 | Çar 16-19;;evet
+2026026;5;6;lab | yemek;Pzt 13-17 | Çar 13-17 | Per 19-24 | Cum 17-19;;hayır
+2026027;8;5;-;Pzt 13-16 | Sal 16-19;;hayır
+2026028;1;4;kitap | lab | yemek | refakat;Çar 10-14 | Per 18-23 | Cum 19-22;Cum;hayır
+2026029;2;3;kitap | mentorluk | refakat;Çar 12-16 | Per 10-13 | Cum 10-13;;hayır
+2026030;8;1;kitap | mentorluk;Sal 16-18 | Çar 08-10 | Per 19-23 | Cum 08-11;;hayır
+2026031;1;7;lab | mentorluk;Pzt 16-21 | Sal 15-19 | Çar 12-17 | Cum 15-17;;evet
+2026032;3;2;yemek | refakat;Pzt 14-16 | Sal 10-14 | Çar 13-18 | Per 16-21;;hayır
+2026033;2;2;-;Sal 13-17 | Per 15-19 | Cum 16-18;;evet
+2026034;1;1;kitap;Pzt 15-17 | Sal 13-16 | Çar 14-16 | Per 12-14;;evet
+2026035;8;2;not | mentorluk | refakat;Pzt 15-18 | Sal 16-20 | Çar 15-18 | Per 15-18;;hayır
+2026036;7;1;lab | refakat;Sal 14-16 | Çar 16-19 | Cum 13-16;;hayır
+2026037;7;7;refakat;Pzt 10-14 | Çar 10-12 | Per 18-20;;evet
+2026038;7;1;refakat;Pzt 18-20 | Sal 08-12 | Çar 08-13 | Cum 19-22;;hayır
+2026039;8;4;lab | refakat;Pzt 14-16 | Sal 17-20 | Çar 10-13 | Per 13-18 | Cum 18-21;;evet
+2026040;1;3;mentorluk;Pzt 13-16 | Sal 09-12 | Çar 14-16 | Cum 14-18;;evet
+2026041;0;5;kitap | not | mentorluk;Pzt 12-14 | Çar 19-22 | Per 17-19 | Cum 15-18;;hayır
+2026042;7;2;kitap | lab | mentorluk | refakat;Pzt 10-15 | Sal 08-13 | Çar 09-12 | Cum 09-14;;hayır
+2026043;7;5;kitap | mentorluk | yemek | refakat;Pzt 08-11 | Sal 19-23 | Çar 14-17 | Cum 10-12;Sal;hayır
+2026044;8;7;kitap | refakat;Sal 10-14 | Çar 17-20 | Per 14-17 | Cum 14-19;;hayır
+2026045;0;6;not;Sal 18-22 | Per 14-17 | Cum 16-21;;hayır
+2026046;5;4;yemek | refakat;Pzt 17-22 | Sal 10-15 | Çar 13-15 | Per 09-11 | Cum 09-14;;hayır
+2026047;1;7;kitap | lab | not;Pzt 14-16 | Sal 11-16 | Çar 10-12 | Per 11-14 | Cum 09-14;;evet
+2026048;0;8;mentorluk;Sal 14-16 | Çar 16-19 | Per 13-16 | Cum 10-14;;hayır
+2026049;1;4;-;Pzt 17-21 | Sal 17-20 | Çar 12-14 | Per 12-17 | Cum 19-23;Cum;hayır
+2026050;5;5;lab | mentorluk;Pzt 13-15 | Sal 14-19 | Çar 17-22 | Per 13-18;;evet
+2026051;6;6;kitap | refakat;Pzt 08-10 | Çar 16-18 | Per 13-18 | Cum 12-16;Sal;evet
+2026052;3;3;kitap;Pzt 18-20 | Sal 09-14 | Çar 19-21;Cum;hayır
+2026053;6;1;kitap | mentorluk | refakat;Sal 15-18 | Per 10-14 | Cum 16-19;;hayır
+2026054;1;8;yemek | refakat;Sal 10-15 | Çar 19-24 | Per 10-13 | Cum 19-23;Pzt;evet
+2026055;6;2;mentorluk | refakat;Pzt 11-15 | Sal 12-14 | Per 11-16 | Cum 10-13;Cum;evet
+2026056;1;7;kitap | mentorluk | yemek;Pzt 18-21 | Sal 12-14 | Per 11-15 | Cum 08-12;Per;evet
+2026057;1;4;kitap | lab | refakat;Pzt 19-21 | Çar 14-16 | Cum 16-18;Çar;evet
+2026058;5;2;kitap;Pzt 18-23 | Çar 14-16 | Per 13-17 | Cum 12-16;;hayır
+2026059;1;1;not;Pzt 09-13 | Çar 11-16 | Per 11-15;;hayır
+2026060;1;1;-;Sal 12-15 | Çar 14-18 | Per 14-19 | Cum 14-19;;hayır
+2026061;8;8;kitap | lab;Pzt 09-12 | Sal 10-12 | Çar 11-14 | Cum 15-20;Çar;hayır
+2026062;4;2;lab | refakat;Pzt 16-21 | Sal 14-16 | Çar 18-22 | Per 08-11 | Cum 13-17;;evet
+2026063;4;1;mentorluk;Pzt 19-21 | Çar 12-17 | Per 14-16 | Cum 14-16;;evet
+2026064;0;1;lab | not | mentorluk | yemek | refakat;Pzt 09-14 | Çar 17-20 | Per 11-13 | Cum 08-11;Cum;hayır
+2026065;7;8;not;Sal 11-15 | Çar 08-11 | Per 16-19;Çar;evet
+2026066;3;1;lab;Pzt 13-17 | Sal 17-20 | Per 10-15 | Cum 16-18;;hayır
+2026067;7;8;kitap | lab;Pzt 16-18 | Sal 11-14 | Çar 10-15 | Per 09-14 | Cum 16-18;Cum;hayır
+2026068;1;5;yemek | refakat;Sal 14-17 | Per 15-20;;hayır
+2026069;5;8;kitap | not | mentorluk;Pzt 18-21 | Sal 11-16 | Çar 10-13 | Per 18-21 | Cum 19-22;;evet
+2026070;2;1;lab | not | mentorluk;Sal 17-21 | Çar 08-10 | Per 16-21 | Cum 09-13;Cum;evet
+2026071;1;4;kitap | not | mentorluk;Pzt 11-16 | Sal 10-15 | Çar 08-11 | Per 17-22 | Cum 10-12;Çar;hayır
+2026072;7;1;kitap | lab;Sal 11-14 | Çar 14-18 | Cum 11-15;Pzt;hayır
+2026073;7;2;mentorluk | refakat;Sal 11-15 | Çar 13-17 | Per 16-21;Pzt;evet
+2026074;3;2;lab | yemek;Pzt 13-16 | Sal 19-21 | Çar 16-19 | Per 12-14;;evet
+2026075;0;3;-;Pzt 09-12 | Sal 11-16 | Çar 16-21 | Per 08-12 | Cum 13-17;;evet
+2026076;6;6;kitap | lab | not | yemek;Pzt 10-15 | Sal 19-24 | Çar 08-12;;evet
+2026077;3;7;not | mentorluk;Pzt 14-16 | Sal 12-15 | Çar 16-21;;evet
+2026078;7;8;kitap | yemek;Pzt 08-11 | Sal 08-12 | Çar 11-14 | Cum 18-20;;evet
+2026079;6;6;kitap | refakat;Sal 14-17 | Per 18-23 | Cum 13-16;;hayır
+2026080;7;2;kitap | lab;Pzt 16-19 | Sal 08-13 | Çar 09-14 | Cum 17-21;;hayır
+2026081;8;3;kitap | mentorluk | refakat;Çar 14-18 | Per 18-21 | Cum 19-24;;hayır
+2026082;2;2;kitap | mentorluk;Pzt 18-23 | Sal 18-22 | Per 17-19;Pzt;evet
+2026083;6;7;not | refakat;Pzt 09-12 | Çar 15-17 | Per 08-11 | Cum 17-21;Sal;evet
+2026084;4;3;kitap;Pzt 12-16 | Sal 08-13 | Per 08-10 | Cum 13-17;;hayır
+2026085;6;6;not | yemek;Pzt 16-20 | Sal 12-14 | Per 11-13;;evet
+2026086;0;4;-;Sal 08-10 | Çar 17-21 | Per 12-16 | Cum 09-13;Çar;hayır
+2026087;5;4;mentorluk | yemek | refakat;Sal 18-21 | Cum 16-18;;hayır
+2026088;3;2;lab | mentorluk;Sal 09-14 | Çar 12-15 | Per 12-16;;evet
+2026089;4;1;-;Pzt 13-16 | Sal 13-18 | Çar 16-21 | Per 12-14 | Cum 14-16;Per;hayır
+2026090;0;7;lab;Pzt 18-21 | Sal 15-17 | Per 08-13 | Cum 15-20;;hayır
+2026091;8;7;lab | not | refakat;Pzt 09-12 | Sal 18-22 | Çar 14-18 | Per 11-13;Cum;hayır
+2026092;5;5;not | mentorluk;Pzt 16-18 | Çar 19-23 | Per 14-18 | Cum 10-12;Çar;hayır
+2026093;2;6;lab | not;Sal 09-14 | Çar 16-21 | Per 17-22;Cum;hayır
+2026094;5;6;not | refakat;Pzt 19-24 | Sal 16-21 | Çar 11-13 | Per 10-14;;hayır
+2026095;7;8;kitap | not | yemek | refakat;Pzt 17-19 | Sal 10-12 | Çar 13-18 | Per 13-15 | Cum 15-20;;hayır
+2026096;5;5;not;Pzt 17-20 | Sal 16-19 | Çar 09-14 | Cum 09-13;Pzt;evet
+2026097;3;8;-;Pzt 09-13 | Çar 11-13 | Per 12-16 | Cum 16-21;;evet
+2026098;7;5;kitap | not | mentorluk | yemek;Pzt 16-19 | Sal 11-13 | Cum 17-19;;hayır
+2026099;3;2;yemek;Pzt 13-18 | Sal 18-23 | Çar 10-14 | Per 10-12;;hayır
+2026100;6;6;lab | refakat;Sal 13-16 | Çar 19-21 | Per 09-11;;hayır
+2026101;6;6;lab | not | mentorluk;Pzt 08-10 | Sal 12-17 | Çar 13-17 | Per 10-13 | Cum 12-15;Sal;evet
+2026102;5;5;lab | mentorluk | yemek;Pzt 13-15 | Sal 09-12 | Çar 15-19 | Per 13-17 | Cum 11-15;;evet
+2026103;5;2;not;Pzt 19-22 | Sal 16-18 | Çar 19-22 | Per 09-12 | Cum 15-18;Sal;hayır
+2026104;2;7;lab | yemek;Çar 19-24 | Per 10-14 | Cum 16-19;;hayır
+2026105;3;8;kitap | not;Sal 11-14 | Çar 12-16 | Per 12-15 | Cum 16-18;;evet
+2026106;4;2;not | yemek;Pzt 13-16 | Çar 18-22 | Per 15-19 | Cum 10-15;Cum;hayır
+2026107;1;6;not | mentorluk | yemek;Pzt 15-20 | Sal 09-12 | Per 15-17;;evet
+2026108;6;7;not | mentorluk;Pzt 15-20 | Sal 18-20 | Çar 15-20 | Per 11-15;Çar;hayır
+2026109;6;7;kitap | yemek;Pzt 13-17 | Sal 18-21 | Çar 11-16 | Per 18-21 | Cum 18-23;;evet
+2026110;4;5;not | refakat;Pzt 16-19 | Çar 08-12 | Per 13-16 | Cum 14-19;Cum;hayır
+2026111;4;5;yemek | refakat;Sal 10-15 | Çar 13-17 | Per 19-24 | Cum 15-19;;evet
+2026112;6;1;kitap | lab | not;Pzt 15-18 | Sal 18-23 | Çar 14-19 | Per 14-19;Çar;hayır
+2026113;1;5;lab | mentorluk;Pzt 15-19 | Sal 10-13 | Çar 19-21 | Per 15-17;;hayır
+2026114;8;1;yemek;Pzt 11-16 | Per 10-14 | Cum 17-22;Per;hayır
+2026115;8;7;kitap | lab | yemek | refakat;Sal 14-16 | Çar 15-19 | Per 17-22 | Cum 17-19;;hayır
+2026116;2;7;lab | not | refakat;Pzt 16-21 | Sal 19-23 | Çar 10-14 | Per 10-13 | Cum 18-22;;hayır
+2026117;3;6;kitap | yemek | refakat;Pzt 15-18 | Çar 16-19 | Per 13-18 | Cum 09-14;;evet
+2026118;0;5;lab | yemek;Pzt 08-10 | Sal 10-15 | Cum 13-18;;hayır
+2026119;8;2;kitap | lab | mentorluk | refakat;Pzt 19-22 | Sal 13-17 | Per 15-17 | Cum 11-16;;evet
+2026120;8;8;not;Pzt 09-14 | Sal 16-18 | Çar 12-15 | Per 14-16 | Cum 09-12;Pzt;hayır
+2026121;6;7;kitap;Sal 16-19 | Çar 08-13 | Per 08-10 | Cum 13-18;;evet
+2026122;6;6;lab | not | refakat;Pzt 19-24 | Sal 10-12 | Çar 13-16 | Per 15-17 | Cum 19-22;Cum;evet
+2026123;5;2;kitap | lab | yemek | refakat;Pzt 09-13 | Sal 11-15 | Per 10-12 | Cum 16-19;;hayır
+2026124;7;7;kitap | mentorluk | refakat;Pzt 09-11 | Per 15-18 | Cum 13-17;Çar;hayır
+2026125;7;3;kitap | mentorluk | yemek | refakat;Sal 14-18 | Çar 13-17 | Per 17-21 | Cum 16-19;;evet
+2026126;8;4;mentorluk;Sal 18-20 | Çar 15-17 | Per 12-17 | Cum 17-20;Çar;hayır
+2026127;4;2;lab | mentorluk | refakat;Pzt 17-22 | Sal 08-10 | Çar 12-17 | Per 10-12;;hayır
+2026128;6;5;kitap | lab | yemek | refakat;Pzt 14-17 | Per 09-11 | Cum 15-19;;evet
+2026129;0;1;not | mentorluk;Pzt 09-14 | Sal 15-17 | Per 12-16;;evet
+2026130;0;5;not | mentorluk | yemek | refakat;Sal 18-21 | Çar 19-23 | Per 16-18 | Cum 17-21;;evet
+2026131;6;7;lab | not | mentorluk;Pzt 19-24 | Sal 19-24 | Çar 13-15 | Per 12-17 | Cum 10-12;;hayır
+2026132;7;3;lab | refakat;Pzt 16-19 | Sal 11-15 | Çar 17-20 | Per 17-22;Per;hayır
+2026133;4;5;not | mentorluk | yemek;Pzt 19-21 | Sal 19-23 | Per 13-15 | Cum 16-18;;evet
+2026134;6;1;kitap | not | yemek;Pzt 16-20 | Sal 18-23 | Çar 11-13 | Per 14-16 | Cum 14-18;Sal;hayır
+2026135;1;8;kitap | lab;Pzt 14-18 | Sal 11-16 | Per 16-19 | Cum 10-15;;hayır
+2026136;6;1;lab;Sal 15-18 | Çar 19-24 | Cum 09-14;;hayır
+2026137;1;1;lab | yemek;Pzt 10-13 | Çar 11-15 | Per 16-19;Per;hayır
+2026138;3;2;kitap | lab | refakat;Pzt 15-19 | Çar 14-17 | Per 12-17 | Cum 12-15;;hayır
+2026139;5;7;kitap | lab | mentorluk;Sal 13-18 | Çar 10-13 | Per 19-24 | Cum 18-21;;hayır
+2026140;6;5;-;Pzt 11-15 | Sal 11-16 | Per 14-19 | Cum 16-18;Çar;evet
+2026141;3;6;lab | refakat;Pzt 19-21 | Sal 14-18 | Çar 15-17 | Cum 08-12;;hayır
+2026142;4;1;kitap | lab | not | yemek | refakat;Pzt 10-14 | Sal 16-18 | Çar 13-18 | Cum 18-23;Pzt;hayır
+2026143;6;5;mentorluk | refakat;Pzt 19-21 | Sal 11-13 | Çar 12-16 | Per 10-12;;hayır
+2026144;0;6;kitap | lab | yemek;Pzt 16-21 | Çar 09-11 | Per 09-13 | Cum 16-21;;hayır
+2026145;4;7;lab;Pzt 16-20 | Çar 16-20 | Per 17-19 | Cum 15-19;;hayır
+2026146;7;6;kitap | lab;Pzt 13-17 | Çar 09-13 | Per 12-14 | Cum 15-19;Pzt;hayır
+2026147;6;4;kitap | yemek;Sal 12-17 | Çar 18-21 | Per 09-13;;evet
+2026148;8;1;kitap | refakat;Pzt 08-11 | Sal 10-15 | Per 15-18;;evet
+2026149;2;7;yemek;Pzt 19-24 | Sal 15-19 | Çar 08-10 | Cum 13-15;;hayır
+2026150;2;3;kitap | lab | not | mentorluk;Pzt 19-23 | Sal 12-17 | Per 18-23 | Cum 09-13;;hayır
+2026151;5;1;not | mentorluk | yemek | refakat;Sal 16-21 | Çar 11-15 | Per 16-20 | Cum 09-12;Sal;hayır
+2026152;7;3;not;Sal 13-15 | Çar 10-13 | Per 15-17 | Cum 15-18;;evet
+2026153;8;5;refakat;Pzt 19-24 | Sal 16-18 | Çar 18-21 | Per 19-22 | Cum 19-23;;hayır
+2026154;0;6;kitap | not | mentorluk | yemek;Pzt 19-23 | Sal 09-12 | Çar 11-14 | Per 12-16 | Cum 14-18;Sal;hayır
+2026155;8;3;kitap | not;Pzt 16-20 | Sal 09-12 | Çar 10-13 | Per 16-20 | Cum 08-13;;evet
+2026156;4;7;lab | not | mentorluk | yemek;Sal 18-22 | Çar 08-12 | Per 11-14 | Cum 11-13;;evet
+2026157;6;5;not | refakat;Pzt 18-21 | Sal 14-16 | Çar 16-21 | Cum 16-20;Çar;hayır
+2026158;4;7;kitap | not | yemek;Pzt 09-14 | Cum 09-13;Per;evet
+2026159;1;4;kitap | lab | refakat;Pzt 17-22 | Sal 09-14 | Çar 11-14 | Per 16-21 | Cum 12-15;Cum;evet
+2026160;4;7;kitap | mentorluk | yemek;Pzt 08-10 | Sal 19-21 | Çar 10-13 | Per 13-15 | Cum 15-18;;hayır
+2026161;6;4;-;Pzt 19-23 | Cum 14-16;Çar;evet
+2026162;7;8;mentorluk;Pzt 16-20 | Çar 18-23 | Per 15-20;;hayır
+2026163;8;2;kitap | mentorluk;Pzt 18-23 | Sal 13-17 | Çar 12-16 | Cum 10-14;;hayır
+2026164;3;1;kitap | not | mentorluk | refakat;Per 08-13 | Cum 09-12;;hayır
+2026165;7;1;mentorluk;Pzt 19-24 | Sal 12-14 | Çar 11-16;Çar;hayır
+2026166;6;5;kitap | refakat;Pzt 15-17 | Çar 15-19 | Per 10-13;Sal;hayır
+2026167;8;6;refakat;Pzt 10-13 | Sal 13-17 | Per 17-20 | Cum 13-17;;evet
+2026168;5;3;kitap | not | refakat;Pzt 12-17 | Çar 18-22 | Per 17-19 | Cum 16-18;;evet
+2026169;0;7;kitap | mentorluk;Pzt 12-15 | Sal 12-15 | Çar 12-16 | Per 14-17 | Cum 15-18;;hayır
+2026170;7;5;kitap | mentorluk | refakat;Pzt 13-16 | Sal 13-15 | Per 12-15 | Cum 12-17;;hayır
+2026171;8;5;kitap | refakat;Pzt 11-16 | Sal 18-20 | Per 10-12 | Cum 10-15;;evet
+2026172;4;8;lab | not | mentorluk | yemek;Pzt 16-20 | Sal 15-18 | Çar 10-15 | Per 08-10 | Cum 18-23;Çar;hayır
+2026173;4;7;lab | yemek | refakat;Pzt 16-21 | Sal 10-14 | Çar 19-24 | Per 08-11 | Cum 19-23;;hayır
+2026174;0;6;not | mentorluk | yemek;Pzt 10-14 | Sal 11-14 | Çar 14-16 | Per 16-20 | Cum 11-14;;evet
+2026175;5;8;not | refakat;Pzt 11-14 | Çar 11-15 | Cum 16-19;;hayır
+2026176;4;2;kitap | lab | mentorluk | refakat;Pzt 08-12 | Sal 11-16 | Cum 18-20;Pzt;hayır
+2026177;4;5;mentorluk | yemek;Sal 08-12 | Per 18-20 | Cum 19-24;;hayır
+2026178;0;2;kitap | not;Pzt 12-14 | Sal 11-16 | Çar 19-22 | Per 14-18 | Cum 19-22;;hayır
+2026179;7;3;mentorluk;Pzt 10-15 | Sal 11-14 | Çar 18-20 | Per 15-20 | Cum 19-24;;hayır
+2026180;7;8;not | mentorluk;Pzt 10-15 | Sal 13-16 | Çar 19-24 | Per 13-15 | Cum 16-19;;hayır
+2026181;7;3;not | yemek;Pzt 11-15 | Sal 10-14 | Çar 17-19 | Per 10-13 | Cum 15-20;;hayır
+2026182;7;7;kitap | refakat;Pzt 13-18 | Sal 10-12 | Çar 16-21 | Cum 10-14;;hayır
+2026183;3;4;lab;Sal 18-20 | Çar 16-20 | Per 15-20 | Cum 17-19;;evet
+2026184;1;2;mentorluk | yemek | refakat;Pzt 08-12 | Çar 16-21 | Per 19-24 | Cum 08-13;;hayır
+2026185;3;4;lab | not | mentorluk | refakat;Pzt 10-13 | Sal 15-17 | Çar 15-19 | Per 12-14 | Cum 19-24;Sal;hayır
+2026186;5;8;kitap | not | mentorluk | yemek;Pzt 11-15 | Sal 13-18 | Çar 14-18 | Per 15-17 | Cum 15-20;;evet
+2026187;6;5;kitap | lab | not | mentorluk;Pzt 18-21 | Sal 14-16 | Per 13-15 | Cum 13-18;Per;hayır
+2026188;4;4;mentorluk | yemek | refakat;Pzt 15-18 | Sal 08-12 | Çar 16-18 | Per 14-16 | Cum 17-22;Per;evet
+2026189;6;8;kitap | yemek | refakat;Sal 10-12 | Çar 10-13 | Cum 09-11;Çar;evet
+2026190;0;5;kitap | refakat;Pzt 18-20 | Sal 18-21 | Çar 08-10 | Per 13-16 | Cum 16-19;;hayır
+2026191;6;5;kitap | lab;Pzt 13-16 | Sal 11-13 | Per 17-21;;hayır
+2026192;2;1;yemek;Pzt 08-13 | Sal 18-23 | Çar 09-11 | Cum 14-17;;evet
+2026193;1;6;lab;Pzt 11-14 | Sal 15-19 | Çar 17-19 | Cum 15-20;;hayır
+2026194;4;3;kitap | lab | not | mentorluk;Pzt 09-11 | Sal 19-24 | Çar 14-16 | Per 11-15;;evet
+2026195;0;1;not | mentorluk | yemek | refakat;Çar 18-22 | Cum 08-10;;hayır
+2026196;5;8;kitap | lab | yemek | refakat;Pzt 17-20 | Sal 11-16 | Per 14-17 | Cum 14-16;;evet
+2026197;4;8;yemek;Pzt 13-18 | Sal 08-12 | Çar 13-17 | Cum 19-23;Per;evet
+2026198;8;4;mentorluk | refakat;Pzt 15-17 | Per 12-16 | Cum 14-19;Sal;hayır
+2026199;0;7;kitap | not;Pzt 13-16 | Sal 13-15 | Per 19-22;;hayır
+2026200;2;6;refakat;Çar 18-21 | Per 09-14 | Cum 18-20;;hayır
+2026201;8;6;mentorluk;Pzt 10-13 | Sal 15-17 | Çar 08-11 | Per 19-23 | Cum 13-17;;evet
+2026202;5;1;lab | mentorluk | yemek | refakat;Sal 10-13 | Çar 19-24 | Per 15-19 | Cum 15-18;;hayır
+2026203;1;3;kitap | not | mentorluk;Pzt 14-18 | Sal 17-21 | Çar 13-18 | Per 13-16 | Cum 13-18;;evet
+2026204;2;5;lab | refakat;Pzt 11-13 | Sal 18-20 | Çar 10-13 | Per 18-23 | Cum 14-18;;hayır
+2026205;7;2;kitap | lab | yemek | refakat;Pzt 16-21 | Sal 18-22 | Çar 10-15 | Per 16-20 | Cum 18-23;Pzt;hayır
+2026206;6;2;lab | refakat;Sal 19-22 | Çar 18-20 | Cum 17-19;;hayır
+2026207;0;1;kitap | lab | yemek;Pzt 18-20 | Sal 13-18 | Çar 17-21 | Per 19-21;Pzt;evet
+2026208;7;5;mentorluk;Pzt 16-20 | Çar 08-11 | Cum 12-17;;hayır
+2026209;2;5;lab | not;Pzt 09-12 | Sal 17-22 | Çar 09-11 | Cum 09-14;Cum;hayır
+2026210;8;2;kitap | mentorluk | yemek;Pzt 09-14 | Sal 12-14 | Çar 09-11 | Per 13-16 | Cum 08-12;Çar;hayır
+2026211;2;6;mentorluk | yemek | refakat;Pzt 19-24 | Per 13-16 | Cum 09-11;;evet
+2026212;7;5;kitap | mentorluk | refakat;Pzt 18-21 | Sal 08-12 | Per 15-19;;hayır
+2026213;1;5;kitap | refakat;Pzt 08-11 | Sal 09-14 | Çar 14-19 | Per 10-12 | Cum 12-15;;hayır
+2026214;4;2;lab | not | mentorluk | refakat;Çar 12-15 | Per 16-20;Sal;evet
+2026215;1;1;kitap;Pzt 17-19 | Sal 11-16 | Per 08-10 | Cum 12-17;;evet
+2026216;0;8;kitap | not;Pzt 19-24 | Sal 17-22 | Çar 09-12 | Cum 10-13;;evet
+2026217;0;7;yemek;Pzt 19-21 | Sal 18-23 | Çar 13-17 | Per 09-11 | Cum 16-18;;hayır
+2026218;2;3;lab | yemek | refakat;Sal 14-18 | Çar 17-21 | Cum 16-18;;evet
+2026219;1;4;-;Sal 19-21 | Çar 17-22 | Per 16-18 | Cum 17-21;;hayır
+2026220;6;1;lab | not | mentorluk;Pzt 08-11 | Sal 10-14 | Çar 18-23 | Cum 17-21;;evet
+2026221;7;2;kitap | refakat;Sal 10-14 | Cum 13-18;;hayır
+2026222;4;4;kitap | not | mentorluk;Pzt 12-17 | Cum 14-17;;evet
+2026223;0;8;-;Sal 10-14 | Çar 16-21 | Per 09-11 | Cum 09-14;;hayır
+2026224;2;2;mentorluk | yemek;Pzt 14-18 | Sal 16-20 | Per 16-20 | Cum 08-12;;hayır
+2026225;0;2;kitap | lab | mentorluk | yemek | refakat;Pzt 16-21 | Sal 08-11 | Per 10-14 | Cum 14-17;Pzt;evet
+2026226;5;8;kitap;Pzt 15-20 | Sal 15-18 | Per 13-16;Sal;hayır
+2026227;1;4;lab | not | yemek;Pzt 09-12 | Sal 19-22 | Cum 18-22;;hayır
+2026228;7;8;kitap;Pzt 19-23 | Çar 12-17 | Per 09-12;;hayır
+2026229;0;7;kitap | mentorluk | yemek | refakat;Pzt 12-16 | Çar 10-15 | Per 16-21;;evet
+2026230;8;7;kitap | lab | mentorluk;Pzt 13-15 | Sal 10-15 | Çar 15-18 | Cum 11-15;;evet
+2026231;8;2;lab | yemek;Pzt 18-21 | Sal 09-13 | Per 11-13;;evet
+2026232;5;8;kitap | refakat;Pzt 08-12 | Per 17-20 | Cum 15-18;Per;evet
+2026233;8;8;kitap | mentorluk | yemek;Sal 10-13;;hayır
+2026234;8;3;lab | not | yemek;Pzt 18-20 | Sal 14-17 | Çar 14-17 | Cum 12-14;;evet
+2026235;5;4;yemek;Pzt 08-12 | Sal 13-18 | Çar 12-14;;hayır
+2026236;5;6;kitap | lab | refakat;Pzt 13-17 | Sal 15-19 | Çar 16-19 | Per 09-12 | Cum 12-15;;evet
+2026237;4;2;lab | mentorluk;Sal 10-14 | Çar 15-18 | Per 11-15 | Cum 15-20;;hayır
+2026238;6;4;kitap | lab | not;Sal 15-20 | Çar 15-18 | Per 11-13 | Cum 14-17;;hayır
+2026239;6;8;not | yemek;Pzt 19-21 | Sal 16-19;;hayır
+2026240;6;7;-;Pzt 19-21 | Sal 12-17 | Çar 09-12 | Per 16-18 | Cum 18-23;;hayır
+2026241;2;7;kitap;Pzt 13-15 | Per 18-22 | Cum 13-15;;hayır
+2026242;4;6;not | yemek;Pzt 17-21 | Sal 10-13 | Çar 13-16 | Per 16-19 | Cum 08-12;;hayır
+2026243;5;6;kitap | lab | mentorluk;Pzt 19-24 | Sal 16-19 | Çar 12-14 | Per 15-18 | Cum 15-18;;hayır
+2026244;1;6;not;Çar 08-11 | Per 16-21 | Cum 15-17;Per;hayır
+2026245;1;7;kitap | not;Pzt 19-23 | Sal 09-12 | Çar 10-13 | Per 09-11 | Cum 12-15;;evet
+2026246;6;3;lab | mentorluk;Pzt 15-20 | Sal 15-18 | Cum 13-18;Çar;evet
+2026247;1;6;lab | mentorluk | yemek;Pzt 09-14 | Çar 12-15 | Per 19-23 | Cum 15-19;;evet
+2026248;1;1;not | mentorluk | yemek;Pzt 19-23 | Sal 14-17 | Per 16-21 | Cum 13-15;;evet
+2026249;1;1;-;Çar 14-18 | Cum 08-13;;hayır
+2026250;1;6;lab | mentorluk | refakat;Pzt 17-20 | Sal 08-12 | Çar 18-22 | Per 19-23 | Cum 14-18;;hayır
+2026251;3;4;lab | mentorluk | yemek;Pzt 09-12 | Sal 10-14 | Çar 11-13 | Per 18-20;;hayır
+2026252;4;3;yemek;Pzt 13-16 | Sal 15-19 | Çar 16-19 | Per 10-12 | Cum 19-22;;hayır
+2026253;3;3;kitap | lab | mentorluk | yemek;Pzt 11-14 | Sal 11-16 | Çar 10-13;;evet
+2026254;3;3;kitap | lab | not | mentorluk | yemek;Pzt 10-14 | Sal 12-15 | Per 15-17 | Cum 14-19;;evet
+2026255;0;6;-;Çar 16-18 | Cum 17-19;;hayır
+2026256;1;6;kitap | mentorluk;Pzt 09-13 | Sal 15-18 | Çar 10-15 | Per 17-21 | Cum 08-13;;evet
+2026257;4;6;mentorluk;Pzt 13-17 | Sal 16-20 | Çar 12-16 | Per 10-15 | Cum 13-18;;hayır
+2026258;4;3;yemek | refakat;Sal 14-16 | Çar 08-12 | Per 15-17;;hayır
+2026259;2;5;kitap | lab | mentorluk | refakat;Pzt 10-15 | Sal 09-12;;hayır
+2026260;0;3;mentorluk | yemek;Pzt 15-20 | Sal 13-15 | Çar 16-18 | Per 16-18;Sal;evet
+2026261;4;4;-;Sal 10-12 | Çar 09-12 | Per 14-16 | Cum 09-11;;evet
+2026262;6;1;kitap | lab | mentorluk;Pzt 12-14;;hayır
+2026263;2;2;kitap | not | mentorluk | yemek;Sal 12-15 | Çar 19-23 | Per 10-14 | Cum 14-17;;evet
+2026264;6;8;kitap | not | refakat;Pzt 14-16 | Sal 18-22 | Çar 19-21 | Per 14-17 | Cum 10-15;Cum;hayır
+2026265;1;5;lab | not | refakat;Pzt 19-24 | Sal 08-12 | Çar 09-12 | Cum 10-15;;evet
+2026266;1;8;yemek;Pzt 16-20 | Cum 18-20;Çar;hayır
+2026267;3;7;lab | refakat;Pzt 12-17 | Sal 09-11 | Çar 12-16 | Per 09-12;;hayır
+2026268;7;7;mentorluk | yemek;Sal 16-18 | Cum 17-20;;hayır
+2026269;8;7;mentorluk | yemek | refakat;Pzt 17-20 | Sal 18-23 | Per 19-21 | Cum 09-13;;hayır
+2026270;6;3;lab | not | refakat;Pzt 10-14 | Sal 14-17 | Per 11-14;;evet
+2026271;3;7;lab | yemek;Pzt 16-20 | Çar 11-13 | Per 11-15 | Cum 10-12;;evet
+2026272;3;4;kitap;Pzt 13-15 | Sal 08-11 | Çar 17-21 | Per 12-17 | Cum 11-16;;hayır
+2026273;6;5;kitap | lab | mentorluk | yemek;Pzt 16-20 | Sal 10-14 | Çar 11-13 | Per 11-14;;evet
+2026274;2;2;kitap | lab;Pzt 08-12 | Sal 14-18 | Per 14-19 | Cum 16-18;;evet
+2026275;5;5;lab | mentorluk | refakat;Pzt 18-21 | Sal 19-24 | Per 16-18 | Cum 09-13;Per;evet
+2026276;5;3;kitap | lab | mentorluk;Pzt 10-12 | Sal 13-18 | Çar 10-12 | Per 19-24 | Cum 13-16;;hayır
+2026277;6;3;lab | mentorluk | yemek;Sal 18-21 | Çar 09-14 | Per 14-17 | Cum 10-14;;evet
+2026278;2;8;mentorluk;Pzt 14-17 | Sal 12-15 | Çar 12-14 | Cum 16-21;;evet
+2026279;6;1;kitap | yemek;Pzt 16-20 | Sal 18-21 | Per 18-23 | Cum 18-21;Pzt;hayır
+2026280;8;7;-;Pzt 10-12 | Sal 14-16 | Per 17-22 | Cum 19-21;Per;evet
+2026281;7;3;lab | mentorluk | yemek;Sal 19-21 | Çar 19-21 | Per 14-16 | Cum 14-18;;hayır
+2026282;2;4;kitap;Pzt 09-12 | Sal 19-22 | Cum 16-20;Çar;evet
+2026283;4;3;kitap | not | mentorluk | yemek;Pzt 09-13 | Sal 19-22 | Çar 14-16 | Per 16-20;;hayır
+2026284;1;6;kitap | yemek;Pzt 09-14 | Sal 10-14 | Çar 16-21 | Per 12-14 | Cum 19-24;;hayır
+2026285;2;6;not | mentorluk | yemek;Pzt 16-20 | Sal 09-14 | Çar 10-14 | Per 19-22;Sal;hayır
+2026286;8;5;yemek | refakat;Sal 12-17 | Per 08-13;;hayır
+2026287;5;1;kitap | lab;Pzt 13-18 | Sal 19-22 | Çar 10-13 | Per 15-18;;evet
+2026288;1;5;not | yemek | refakat;Sal 17-20 | Cum 15-17;Çar;evet
+2026289;2;4;refakat;Pzt 17-20 | Sal 13-18 | Per 15-17;;evet
+2026290;3;3;lab | not | refakat;Pzt 10-13 | Sal 09-14 | Cum 08-10;;evet
+2026291;5;1;kitap | lab | not;Pzt 16-19 | Sal 18-23 | Per 17-21 | Cum 18-23;;evet
+2026292;3;1;lab | not | mentorluk | yemek | refakat;Pzt 17-19 | Sal 18-21;;hayır
+2026293;0;6;mentorluk | yemek;Pzt 12-16 | Sal 15-19 | Çar 08-12 | Per 11-13 | Cum 18-21;;hayır
+2026294;4;1;kitap | not | refakat;Pzt 17-22 | Sal 13-18 | Çar 14-16 | Cum 08-11;;hayır
+2026295;5;3;kitap | not | mentorluk | refakat;Sal 18-23 | Çar 14-17 | Per 08-11 | Cum 12-16;Pzt;evet
+2026296;6;1;not | mentorluk | yemek;Pzt 14-18 | Çar 14-19;;hayır
+2026297;4;5;not | yemek;Pzt 18-20 | Çar 13-17 | Per 09-12 | Cum 18-23;;hayır
+2026298;6;6;yemek | refakat;Pzt 17-20 | Sal 13-18 | Çar 19-21 | Per 08-11 | Cum 12-17;;evet
+2026299;0;7;kitap | mentorluk | refakat;Pzt 09-12 | Sal 14-16 | Çar 16-19 | Per 10-15 | Cum 19-24;Pzt;hayır
+2026300;5;5;mentorluk;Sal 11-16 | Çar 15-20 | Per 16-18 | Cum 12-16;Per;hayır
+2026301;7;5;kitap;Pzt 18-21 | Sal 15-17 | Çar 11-15 | Per 17-19 | Cum 17-22;;hayır
+2026302;8;1;kitap | mentorluk;Sal 16-19 | Çar 12-14 | Cum 16-18;Çar;hayır
+2026303;0;7;not | refakat;Sal 10-12 | Çar 16-19 | Per 08-11 | Cum 09-14;Çar;evet
+2026304;7;4;lab | not;Çar 15-20 | Per 18-22 | Cum 14-18;;hayır
+2026305;7;6;kitap | lab | mentorluk | yemek | refakat;Pzt 18-21 | Sal 18-23 | Çar 10-12 | Per 17-22 | Cum 08-11;;hayır
+2026306;0;5;kitap | lab | mentorluk | refakat;Sal 18-21 | Cum 13-15;;evet
+2026307;8;7;lab | mentorluk;Pzt 17-19 | Çar 18-22 | Per 08-13;Çar;hayır
+2026308;6;4;kitap | not;Sal 19-24 | Çar 14-18 | Per 09-13;;hayır
+2026309;0;1;kitap | not;Pzt 15-20 | Sal 14-17 | Çar 18-20;;hayır
+2026310;1;4;mentorluk;Çar 18-20 | Per 15-20;;evet
+2026311;1;5;not | yemek | refakat;Pzt 12-16 | Sal 11-16 | Çar 19-21 | Per 11-14 | Cum 19-23;;hayır
+2026312;4;5;lab;Pzt 08-10 | Sal 11-14 | Per 12-16 | Cum 14-18;;evet
+2026313;6;2;not | yemek;Pzt 13-16 | Sal 14-16 | Çar 16-20 | Cum 18-20;;hayır
+2026314;4;5;lab | mentorluk;Pzt 15-17 | Çar 18-20;Pzt;evet
+2026315;1;6;kitap | not;Pzt 08-10 | Sal 18-22 | Çar 15-19 | Per 19-23 | Cum 10-15;;hayır
+2026316;3;6;lab | mentorluk;Sal 15-19 | Çar 14-16 | Cum 09-11;;hayır
+2026317;2;5;kitap | mentorluk;Pzt 11-14 | Çar 11-15;;hayır
+2026318;0;6;kitap | not;Sal 14-16 | Çar 13-16 | Per 11-15 | Cum 10-15;;evet
+2026319;5;7;kitap | lab | mentorluk | refakat;Pzt 11-13 | Sal 18-20 | Per 11-16 | Cum 15-20;;hayır
+2026320;2;7;not;Pzt 19-22 | Sal 09-14 | Çar 14-16 | Per 15-20 | Cum 11-16;;evet
+2026321;7;7;kitap | not | yemek;Pzt 11-15 | Sal 14-19 | Per 11-13 | Cum 13-16;;evet
+2026322;4;7;kitap;Pzt 14-19 | Sal 15-20 | Çar 19-23 | Per 14-16 | Cum 17-22;Cum;evet
+2026323;2;8;lab | not;Pzt 19-24 | Sal 13-15 | Çar 11-13 | Per 14-19 | Cum 15-18;Çar;evet
+2026324;7;7;kitap;Pzt 13-18 | Sal 14-18 | Çar 15-20 | Per 15-19 | Cum 11-14;;evet
+2026325;7;3;kitap | lab | yemek;Sal 10-13 | Çar 18-22 | Per 14-19 | Cum 11-14;Sal;evet
+2026326;4;6;kitap | mentorluk | refakat;Çar 16-19 | Per 09-12 | Cum 17-19;;evet
+2026327;7;7;not;Pzt 11-14 | Sal 12-14 | Çar 19-24 | Per 11-14 | Cum 17-21;;hayır
+2026328;4;6;lab | not;Pzt 11-14 | Çar 17-20;;hayır
+2026329;3;7;yemek;Pzt 13-16 | Çar 19-22 | Per 12-15 | Cum 09-14;Per;evet
+2026330;2;4;lab | not | yemek;Sal 16-21 | Çar 17-19 | Per 14-19 | Cum 16-20;;evet
+2026331;4;4;lab | mentorluk;Pzt 18-22 | Çar 19-24 | Per 08-11;;evet
+2026332;4;6;yemek;Pzt 13-16 | Çar 11-13 | Per 14-19 | Cum 12-16;;hayır
+2026333;8;6;lab;Pzt 18-22 | Cum 14-16;;evet
+2026334;2;5;not | yemek | refakat;Pzt 14-17 | Çar 18-23 | Per 09-13 | Cum 13-16;;evet
+2026335;7;5;kitap | lab | mentorluk;Pzt 13-17 | Sal 08-11 | Çar 18-21 | Per 17-21 | Cum 17-22;;evet
+2026336;0;3;kitap | mentorluk | refakat;Pzt 11-15 | Sal 11-14 | Çar 15-19 | Per 14-18 | Cum 15-19;;evet
+2026337;8;6;refakat;Pzt 16-19 | Sal 08-13 | Çar 08-13;;evet
+2026338;3;4;kitap;Pzt 17-22 | Sal 09-11 | Çar 09-13 | Cum 08-12;Per;hayır
+2026339;0;6;kitap | not | yemek;Pzt 19-21 | Çar 19-22 | Per 15-17 | Cum 09-14;;evet
+2026340;6;6;mentorluk;Pzt 18-22 | Sal 15-20 | Çar 10-15 | Cum 10-14;;hayır
+2026341;5;4;kitap | not | mentorluk;Pzt 15-17 | Sal 12-14 | Per 15-17 | Cum 19-21;Çar;hayır
+2026342;8;1;-;Çar 15-20 | Cum 15-18;Sal;evet
+2026343;0;8;yemek | refakat;Pzt 10-15 | Çar 11-13 | Per 15-18 | Cum 12-14;Per;hayır
+2026344;4;5;not | refakat;Pzt 14-16 | Çar 19-23;;evet
+2026345;6;2;mentorluk | yemek | refakat;Pzt 18-23 | Sal 14-16 | Çar 18-22 | Cum 19-23;;hayır
+2026346;3;2;kitap | lab | not | refakat;Pzt 10-15 | Sal 16-20 | Çar 16-20 | Cum 09-11;Per;hayır
+2026347;2;4;refakat;Pzt 11-16 | Çar 10-13 | Per 13-15;;evet
+2026348;7;4;kitap | yemek | refakat;Pzt 11-16 | Sal 13-18 | Çar 16-18 | Per 18-23 | Cum 11-16;;evet
+2026349;7;7;kitap | not | yemek;Pzt 17-20 | Sal 12-16 | Çar 10-13 | Per 13-16 | Cum 15-19;;hayır
+2026350;4;4;kitap | lab | yemek | refakat;Pzt 12-17 | Sal 18-22;;evet
+2026351;7;1;not;Pzt 17-21 | Sal 08-13 | Çar 09-11 | Cum 18-22;;hayır
+2026352;5;5;-;Pzt 19-24 | Çar 11-15 | Per 12-16;;evet
+2026353;7;1;mentorluk;Pzt 09-14 | Sal 13-16 | Cum 13-17;;hayır
+2026354;2;3;lab;Pzt 15-17 | Sal 15-18 | Çar 19-23 | Cum 19-24;;evet
+2026355;7;3;kitap | refakat;Pzt 10-15 | Sal 08-13 | Çar 11-13 | Cum 11-15;Çar;hayır
+2026356;4;6;not;Pzt 09-14 | Sal 14-19 | Çar 10-13;;evet
+2026357;1;1;lab | not;Pzt 12-15 | Sal 15-17 | Çar 15-19 | Per 14-18 | Cum 17-21;;evet
+2026358;0;7;kitap | lab | mentorluk;Pzt 13-16 | Çar 09-11 | Cum 19-24;;hayır
+2026359;1;1;lab | yemek;Pzt 09-12 | Sal 09-13 | Çar 11-14 | Per 10-14 | Cum 09-11;;hayır
+2026360;1;4;not | mentorluk | yemek | refakat;Sal 08-12 | Çar 14-18 | Per 17-20 | Cum 16-21;;evet
+2026361;3;8;yemek | refakat;Pzt 19-21 | Sal 17-22 | Per 09-11;Sal;hayır
+2026362;8;1;yemek;Pzt 12-16 | Sal 10-14 | Per 16-19;;hayır
+2026363;4;1;lab | mentorluk | yemek;Pzt 08-13 | Sal 12-17 | Çar 19-21 | Cum 18-22;Per;evet
+2026364;4;4;mentorluk;Çar 13-18 | Per 14-19 | Cum 19-22;;hayır
+2026365;7;3;kitap | not | yemek;Sal 17-20 | Per 17-19 | Cum 18-22;;hayır
+2026366;8;2;not;Pzt 15-17 | Sal 10-13 | Çar 12-16 | Per 10-14 | Cum 10-12;;hayır
+2026367;2;5;mentorluk | yemek;Pzt 16-19 | Çar 09-12 | Per 16-20 | Cum 11-14;Cum;hayır
+2026368;5;2;not;Pzt 16-19 | Sal 19-21 | Çar 09-14 | Per 13-17;Sal;hayır
+2026369;6;7;mentorluk;Pzt 19-22 | Çar 08-13 | Cum 14-17;;hayır
+2026370;6;4;-;Pzt 11-14 | Sal 12-14 | Çar 14-18 | Per 08-12;;hayır
+2026371;2;6;lab | mentorluk | refakat;Pzt 09-13 | Sal 18-22 | Per 09-12 | Cum 16-18;Çar;evet
+2026372;8;3;kitap | not | yemek | refakat;Pzt 08-11 | Sal 14-16 | Çar 13-16 | Per 16-21;;hayır
+2026373;6;3;kitap | mentorluk | yemek;Çar 09-12 | Per 16-18;;hayır
+2026374;0;3;mentorluk;Pzt 14-16 | Sal 13-15 | Çar 10-14 | Per 14-17;;hayır
+2026375;4;4;kitap | lab;Pzt 13-15 | Sal 09-13 | Cum 13-18;;hayır
+2026376;3;7;-;Pzt 11-13 | Sal 11-14 | Çar 08-11 | Cum 13-16;;hayır
+2026377;2;2;kitap | lab;Sal 08-11 | Per 14-19 | Cum 08-13;;hayır
+2026378;6;7;lab | yemek | refakat;Pzt 10-12 | Sal 19-23 | Çar 12-15 | Per 17-22 | Cum 08-12;;hayır
+2026379;6;2;kitap | refakat;Pzt 19-21 | Sal 09-13 | Çar 10-12 | Per 18-21;;evet
+2026380;6;6;mentorluk | yemek;Pzt 08-11 | Sal 14-16 | Çar 18-20 | Per 17-22 | Cum 12-14;Pzt;evet
+2026381;2;1;kitap | not;Pzt 12-15 | Sal 09-14 | Çar 14-17 | Per 12-17 | Cum 11-13;;evet
+2026382;2;2;kitap | not | yemek | refakat;Pzt 09-11 | Çar 14-18 | Cum 17-20;Sal;evet
+2026383;3;6;-;Pzt 17-22 | Sal 12-17 | Çar 09-14 | Per 16-18 | Cum 11-16;;hayır
+2026384;7;6;not | mentorluk;Sal 12-15 | Çar 13-15;;evet
+2026385;3;3;-;Pzt 09-12 | Sal 18-23 | Per 18-21 | Cum 19-23;;hayır
+2026386;4;6;kitap | not | mentorluk;Pzt 13-15 | Sal 11-14 | Çar 10-12 | Per 13-16 | Cum 10-12;;evet
+2026387;8;8;kitap | lab | refakat;Pzt 17-19 | Sal 11-13 | Çar 15-20 | Per 11-13 | Cum 09-12;Per;hayır
+2026388;0;5;lab;Pzt 08-10 | Çar 14-17 | Per 08-11 | Cum 15-19;Çar;hayır
+2026389;0;4;kitap | yemek;Pzt 18-20 | Çar 11-15 | Per 16-21;Cum;hayır
+2026390;7;6;mentorluk;Sal 09-12 | Çar 08-11;Cum;hayır
+2026391;2;7;yemek;Sal 14-18 | Çar 19-22 | Per 18-20 | Cum 10-14;;evet
+2026392;2;5;lab | not | refakat;Pzt 14-17 | Çar 10-14 | Cum 13-17;;evet
+2026393;5;2;kitap;Pzt 18-22 | Sal 19-23 | Çar 19-21 | Per 08-13 | Cum 15-20;;hayır
+2026394;4;1;kitap | lab | yemek;Sal 14-17 | Çar 11-14 | Per 11-16 | Cum 16-20;;hayır
+2026395;0;8;-;Çar 14-17;Cum;hayır
+2026396;1;5;kitap | not | yemek | refakat;Pzt 16-19 | Sal 17-20 | Çar 17-21 | Per 16-18 | Cum 11-15;Cum;evet
+2026397;4;5;not | refakat;Pzt 12-14 | Çar 17-22 | Per 10-13 | Cum 17-22;;hayır
+2026398;8;4;kitap;Çar 10-14 | Per 12-15;;hayır
+2026399;4;3;mentorluk | yemek;Pzt 16-21 | Sal 12-14 | Çar 14-19 | Per 14-19 | Cum 10-14;;hayır
+2026400;3;1;not;Pzt 19-22 | Sal 13-16 | Çar 15-19 | Per 17-19;;evet
+2026401;3;1;not | mentorluk | refakat;Çar 09-14 | Per 15-18;;hayır
+2026402;1;4;-;Pzt 12-17 | Çar 19-22 | Per 10-15 | Cum 14-17;;evet
+2026403;3;4;lab;Pzt 15-19 | Sal 16-20 | Çar 19-21 | Per 16-20 | Cum 14-16;;evet
+2026404;2;6;kitap | mentorluk;Sal 18-22 | Çar 13-18 | Per 11-15;;hayır
+2026405;7;8;kitap | not | mentorluk;Pzt 17-20 | Sal 09-13 | Çar 12-15 | Per 11-14 | Cum 08-11;Sal;evet
+2026406;1;4;lab | not | refakat;Pzt 18-23 | Sal 14-17 | Per 18-20 | Cum 15-18;;evet
+2026407;4;6;mentorluk;Sal 08-12 | Çar 19-24 | Per 11-14 | Cum 11-14;;hayır
+2026408;1;4;lab | mentorluk;Sal 19-23 | Çar 15-18 | Per 09-14 | Cum 08-12;;hayır
+2026409;7;7;kitap | lab | not | mentorluk;Pzt 12-16 | Çar 18-21 | Per 13-16 | Cum 19-22;;hayır
+2026410;2;8;kitap | lab;Pzt 13-18 | Sal 18-23 | Çar 14-16 | Per 09-13 | Cum 12-15;;evet
+2026411;2;2;-;Pzt 16-21 | Çar 15-19;Per;hayır
+2026412;3;1;lab | not | mentorluk;Pzt 16-19 | Sal 17-20 | Çar 18-21 | Per 13-15 | Cum 12-15;;hayır
+2026413;7;2;mentorluk | refakat;Per 12-16 | Cum 08-10;;hayır
+2026414;2;2;mentorluk;Pzt 08-11 | Per 15-19 | Cum 16-19;;evet
+2026415;3;1;refakat;Pzt 17-22 | Çar 10-12 | Per 19-24 | Cum 10-12;;hayır
+2026416;7;1;lab | mentorluk | refakat;Pzt 15-17 | Çar 12-15 | Cum 15-17;;hayır
+2026417;1;6;refakat;Sal 19-23 | Çar 13-16 | Cum 08-10;Sal;hayır
+2026418;6;2;refakat;Sal 13-15 | Çar 13-18 | Per 12-14 | Cum 09-12;;hayır
+2026419;3;5;kitap | yemek;Sal 15-20 | Çar 11-13 | Per 18-23 | Cum 13-17;Sal;hayır
+2026420;7;4;yemek;Pzt 16-21 | Sal 14-19 | Çar 12-17 | Per 16-18 | Cum 10-12;;hayır
+2026421;4;8;lab | not | yemek;Pzt 15-19 | Çar 16-21 | Cum 09-11;;evet
+2026422;8;6;kitap | lab | yemek | refakat;Pzt 15-17 | Çar 16-18 | Cum 12-17;;hayır
+2026423;8;7;not | yemek;Pzt 17-21 | Sal 14-17 | Çar 18-21 | Cum 12-16;Sal;hayır
+2026424;7;4;mentorluk;Pzt 16-19 | Sal 17-21 | Cum 18-22;Per;hayır
+2026425;5;2;not | refakat;Pzt 12-16 | Sal 09-13 | Çar 12-17 | Cum 11-16;;evet
+2026426;8;3;lab | mentorluk | yemek;Pzt 11-13 | Sal 18-21 | Çar 15-18 | Cum 16-21;;evet
+2026427;0;4;lab | yemek;Pzt 09-11 | Sal 17-20 | Per 19-24;;hayır
+2026428;7;4;kitap;Sal 17-22 | Çar 12-15 | Cum 12-15;;hayır
+2026429;2;3;kitap;Pzt 11-16 | Çar 18-23 | Per 19-24 | Cum 13-15;;hayır
+2026430;2;7;kitap | lab;Pzt 15-18 | Sal 13-15 | Çar 16-18 | Per 18-23 | Cum 14-18;;hayır
+2026431;5;7;kitap;Pzt 17-21 | Sal 14-19 | Çar 19-22 | Per 14-19 | Cum 13-18;;hayır
+2026432;1;5;kitap | not;Pzt 10-14 | Sal 17-22 | Çar 13-15 | Per 19-24;;hayır
+2026433;0;8;kitap | lab | refakat;Pzt 14-16 | Çar 10-12 | Per 13-16 | Cum 09-12;Per;evet
+2026434;6;4;lab | refakat;Sal 12-16 | Çar 17-22 | Per 15-19 | Cum 19-24;Per;hayır
+2026435;6;6;lab | not | refakat;Pzt 10-14 | Çar 11-15 | Per 19-21 | Cum 13-15;;hayır
+2026436;7;6;kitap | lab | not | mentorluk;Pzt 18-23 | Çar 08-12 | Per 12-14 | Cum 10-14;;hayır
+2026437;4;3;lab | yemek;Pzt 11-16 | Çar 10-14 | Per 17-22 | Cum 11-13;;hayır
+2026438;3;5;kitap | not;Pzt 09-13 | Sal 18-22 | Çar 15-18 | Per 12-16 | Cum 17-22;;evet
+2026439;4;7;lab;Pzt 11-16 | Sal 19-23 | Çar 14-19 | Per 13-16;;hayır
+2026440;6;8;yemek | refakat;Pzt 17-22 | Çar 19-22 | Per 18-20 | Cum 13-17;Çar;hayır
+2026441;5;4;yemek | refakat;Sal 15-18 | Çar 14-19 | Per 17-22 | Cum 14-16;Cum;evet
+2026442;8;2;kitap | lab | not;Pzt 18-20 | Çar 16-20 | Per 12-16 | Cum 13-17;Cum;hayır
+2026443;3;4;kitap | lab | not;Pzt 12-14 | Çar 09-12 | Cum 15-19;Sal;hayır
+2026444;4;8;mentorluk;Sal 18-23 | Per 12-15 | Cum 12-16;;hayır
+2026445;2;1;kitap | lab | not | refakat;Pzt 18-22 | Sal 12-17 | Çar 10-12 | Per 13-17 | Cum 12-16;Çar;evet
+2026446;0;2;not | refakat;Pzt 11-14 | Sal 10-15 | Çar 12-17 | Per 16-18 | Cum 12-14;;hayır
+2026447;0;4;lab | yemek;Sal 15-17 | Çar 10-15 | Per 18-23 | Cum 19-24;Çar;hayır
+2026448;0;3;lab | mentorluk;Pzt 10-14 | Sal 19-22 | Çar 13-16 | Per 13-15;;evet
+2026449;4;1;kitap | lab | refakat;Çar 16-21 | Cum 12-16;;hayır
+2026450;4;1;mentorluk | yemek;Sal 13-15 | Çar 10-14 | Per 19-24 | Cum 10-14;;hayır
+2026451;4;8;kitap | not | mentorluk;Pzt 10-14 | Sal 15-19 | Çar 15-17 | Per 15-19;Sal;hayır
+2026452;4;3;not | yemek | refakat;Pzt 14-18 | Sal 08-10 | Per 19-23 | Cum 15-17;;hayır
+2026453;6;4;not;Pzt 16-19 | Çar 08-12 | Per 18-23 | Cum 18-23;;hayır
+2026454;4;6;kitap | yemek;Pzt 19-23 | Sal 18-22 | Çar 13-18 | Per 13-15 | Cum 10-14;;evet
+2026455;8;2;lab;Pzt 14-18 | Sal 15-20 | Çar 08-11 | Cum 14-19;Sal;hayır
+2026456;6;4;lab;Pzt 14-18 | Sal 19-23 | Çar 14-18 | Per 13-18 | Cum 19-24;;hayır
+2026457;0;3;not;Pzt 12-16 | Sal 09-12 | Çar 09-13 | Per 19-22 | Cum 09-12;;hayır
+2026458;3;3;kitap | mentorluk | refakat;Pzt 15-19 | Sal 15-20 | Per 18-22 | Cum 12-15;;hayır
+2026459;4;3;lab | refakat;Pzt 19-21 | Sal 08-11 | Çar 19-21 | Per 16-21 | Cum 08-11;;hayır
+2026460;3;4;kitap | mentorluk | yemek;Pzt 10-12 | Sal 09-14 | Per 10-13 | Cum 13-17;;evet
+2026461;6;1;kitap | lab;Pzt 18-22 | Sal 10-15 | Çar 16-20 | Cum 18-21;Çar;hayır
+2026462;1;2;kitap | yemek | refakat;Pzt 12-17 | Sal 17-21 | Çar 13-15 | Per 17-19 | Cum 15-17;;evet
+2026463;5;5;kitap | lab;Pzt 12-15 | Sal 17-22 | Cum 12-14;;hayır
+2026464;4;7;not | mentorluk;Sal 10-12 | Çar 12-16 | Per 12-15 | Cum 08-11;Sal;hayır
+2026465;1;7;kitap | refakat;Sal 09-13 | Çar 18-22 | Per 12-17 | Cum 10-13;;hayır
+2026466;2;4;mentorluk | yemek | refakat;Pzt 15-17 | Sal 13-17 | Çar 18-20 | Per 16-20 | Cum 10-15;Çar;hayır
+2026467;5;1;lab;Pzt 10-14 | Sal 14-17 | Çar 11-13 | Per 11-15 | Cum 11-14;Çar;hayır
+2026468;1;3;kitap | mentorluk | refakat;Sal 19-22 | Çar 11-16 | Cum 18-22;;hayır
+2026469;5;2;kitap;Pzt 12-17 | Sal 09-11 | Çar 17-20 | Per 12-16;;evet
+2026470;5;4;yemek | refakat;Pzt 18-21;;hayır
+2026471;5;6;refakat;Pzt 12-16 | Sal 09-11 | Çar 14-18 | Per 15-20 | Cum 11-14;Çar;evet
+2026472;6;3;yemek;Pzt 17-19 | Sal 11-13 | Çar 14-16 | Cum 15-17;;hayır
+2026473;0;6;not | yemek;Pzt 15-19 | Sal 10-13 | Per 17-21 | Cum 13-18;Pzt;evet
+2026474;0;2;yemek | refakat;Sal 15-20 | Çar 08-13 | Per 08-11 | Cum 11-16;;evet
+2026475;2;2;mentorluk;Sal 12-15 | Çar 14-19 | Per 13-17 | Cum 17-22;;hayır
+2026476;2;6;kitap | lab | refakat;Sal 17-21 | Çar 09-14 | Per 08-13 | Cum 08-11;;hayır
+2026477;5;2;kitap | not | mentorluk | yemek;Pzt 12-17 | Sal 18-22 | Çar 08-12 | Per 09-12;;hayır
+2026478;1;5;lab | not;Pzt 19-23 | Sal 10-12 | Çar 11-13 | Per 11-15 | Cum 14-16;;hayır
+2026479;6;8;-;Pzt 10-13;;evet
+2026480;2;8;kitap | refakat;Sal 17-20 | Per 09-13 | Cum 19-24;;hayır
+2026481;2;5;lab | refakat;Pzt 18-20 | Cum 13-18;;hayır
+2026482;1;2;kitap | not;Pzt 17-22 | Sal 14-16 | Çar 18-21 | Per 17-20;Çar;evet
+2026483;4;6;kitap | lab | not | refakat;Pzt 09-13 | Per 08-10 | Cum 11-14;;hayır
+2026484;2;3;lab | not;Pzt 13-16 | Sal 13-15 | Çar 14-19 | Per 15-19;Per;hayır
+2026485;7;4;kitap | not;Pzt 08-11 | Çar 09-12 | Per 14-17;;evet
+2026486;6;8;lab | mentorluk | yemek;Pzt 18-21 | Sal 11-15 | Çar 11-16 | Per 18-22 | Cum 15-19;;evet
+2026487;3;6;mentorluk;Sal 16-19 | Çar 15-19 | Per 09-11;;hayır
+2026488;7;3;-;Pzt 15-19 | Sal 08-12 | Per 14-17 | Cum 18-22;Sal;evet
+2026489;6;8;lab;Pzt 09-13 | Sal 09-11 | Per 10-13 | Cum 16-19;Sal;hayır
+2026490;7;8;kitap | yemek;Pzt 11-16 | Sal 15-20 | Çar 17-22 | Per 09-13 | Cum 19-23;Sal;hayır
+2026491;7;5;kitap;Pzt 15-18 | Çar 17-19 | Per 08-11 | Cum 09-13;;evet
+2026492;4;5;not | mentorluk | refakat;Pzt 16-19 | Sal 11-16 | Çar 15-20 | Per 11-15 | Cum 16-18;;evet
+2026493;3;6;lab | not | yemek | refakat;Pzt 08-13 | Çar 16-18 | Per 17-19 | Cum 12-16;;evet
+2026494;7;5;not;Pzt 16-20 | Çar 08-12 | Cum 19-21;;hayır
+2026495;5;7;refakat;Pzt 10-15 | Çar 14-18;;hayır
+2026496;5;5;lab;Pzt 14-19 | Sal 16-19 | Çar 12-17 | Cum 12-16;;evet
+2026497;7;3;mentorluk | yemek | refakat;Pzt 14-16 | Sal 14-16 | Çar 16-20 | Per 08-11 | Cum 14-17;;hayır
+2026498;0;5;yemek;Pzt 10-13 | Çar 13-15;Per;hayır
+2026499;2;3;kitap | refakat;Sal 19-24 | Çar 16-20 | Per 13-16;;hayır
+2026500;8;8;lab | mentorluk | yemek;Sal 19-23 | Çar 10-15 | Per 17-19 | Cum 09-12;;evet
