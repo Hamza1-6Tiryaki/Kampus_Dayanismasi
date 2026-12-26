@@ -71,7 +71,7 @@ Farklı fakültelerden öğrencilerle kısa görüşmeler yapılacaktır. Yanıt
 | 3 | Yürüme toleransı | Ortanca 500 m |
 | 4 | Sınav gününde aciliyetin etkisi | −1,6 veya −0,48 |
 | 5 | Haftalık görev sınırı | 2 görev |
-| 6 | Önerinin gösterilme biçimi | Gerekçeli üç aday |
+| 6 | Önerinin gösterilme biçimi | Gerekçeli teklif ve sıradaki iki aday |
 
 Görüşmeye başlamadan önce katılımcıya amaç açıklanacak, katılımın gönüllü olduğu söylenecek ve ses kaydı alınmayacaktır. 5–10 kişilik bir grup istatistiksel olarak kampüsü temsil etmez. Sonuçlar bu nedenle kesin oran olarak değil, varsayımların makul olup olmadığını denetlemek için kullanılacaktır. Mesafe sorusunun yanıtı dakika cinsinden alınacak, dakikada 80 m yürüyüş hızı varsayılarak metreye çevrilecektir.
 
@@ -189,7 +189,7 @@ Hazırlık aşamasında bilgi eksikliği sonraki adımlara taşınır. "Fizik no
 
 Mesajı gören bir gönüllü yanıt verir. Uygunluk, uzaklık ve sınav çakışması yazışarak öğrenilir.
 
-Yerleştirmede ilk yanıt veren kişi çoğu zaman seçilir. Bu kişi en uygun kişi olmayabilir. Ayrıca iki kişi aynı anda yanıt verdiğinde hangisinin görevi üstlendiği belirsiz kalır. Yeni sistemde talebin tek bir durumu olacak ve eşleşme yalnızca kullanıcının seçimiyle oluşacaktır.
+Yerleştirmede ilk yanıt veren kişi çoğu zaman seçilir. Bu kişi en uygun kişi olmayabilir. Ayrıca iki kişi aynı anda yanıt verdiğinde hangisinin görevi üstlendiği belirsiz kalır. Yeni sistemde talebin tek bir durumu olacak ve eşleşme yalnızca yardım edecek kişinin kabulüyle oluşacaktır.
 
 #### 1.1.3.3. DEĞERLENDİRME
 
@@ -305,9 +305,9 @@ Kuyruktaki her talep AÇIK, ÖNERİLDİ, EŞLEŞTİ veya TAMAM durumlarından bi
 
 **Mevcut problem:** Ekipmanın kimde olduğu izlenmez.
 
-**Planlanan iyileştirme:** Durum bitleri ve bekleme kuyruğu kullanılacaktır.
+**Planlanan iyileştirme:** Her ekipman isteği ayrı bir talep olarak izlenecektir.
 
-Aynı ekipmanın iki kişiye söz verilmesi, durum bitlerinin eşleşme sırasında denetlenmesiyle önlenecektir. Ekipman geri verildiğinde sıradaki öğrenci, bekleme ekranındaki FIFO kuyruğundan düğmeyle çağrılacaktır.
+Ekipmanı kimin istediği ve kimin sağladığı eşleşme kaydında görünecektir. Bir talep aynı anda tek kişiyle eşleşebildiğinden aynı istek iki kişiye söz verilmeyecektir. Karşılanmayı bekleyen talepler ayrıca bir FIFO sırasında tutulacak, sıranın uzunluğu konsol menüsünde gösterilecektir.
 
 ##### 1.2.2.2. VERİ
 
@@ -367,9 +367,9 @@ Sistem arama süresini kısaltır, yardımın kendisini hızlandırmaz. Bu neden
 
 **Mevcut problem:** Yanıt süresi bilinmez.
 
-**Planlanan iyileştirme:** Talebin açılış ve sonuçlanma zamanı ölçülecektir.
+**Planlanan iyileştirme:** Talebin açılış ve sonuçlanma zamanı izlenecektir.
 
-Açılış, öneri, kabul ve tamamlanma günleri kaydedilecektir. Böylece gecikmenin aday bulunamamasından mı, retlerden mi kaynaklandığı ayrılabilecektir.
+Talebin açılış günü ve kişinin son kabul günleri kayıtta tutulacak; teklif, kabul, ret ve tamamlanma anları günlüğe yazılacaktır. Böylece gecikmenin aday bulunamamasından mı, retlerden mi kaynaklandığı ayrılabilecektir.
 
 ## 1.3. PROJE KAPSAMI VE SINIRLARININ BELİRLENMESİ
 
@@ -534,7 +534,7 @@ R-1, Python ön denemesindeki olumlu sonuç nedeniyle yüksek düzeye indirilmi�
 - Simülatör kuralları eğitimden önce yazılıp sabitlenecektir.
 - Önceki testler her yinelemede çalıştırılacaktır.
 - Kod her çalışma günü yedeklenecektir.
-- x64 derlemesi, kaynak koddaki mevcut platform denetimiyle durdurulacaktır.
+- x64 derlemesi, kaynak koda konacak platform denetimiyle durdurulacaktır.
 
 **Risklerin erken belirtileri ve ilk tepkiler**
 
@@ -581,13 +581,13 @@ Sağlama toplamı kazara bozulmayı yakalar, bilinçli değişikliğe karşı te
 
 **Veri envanteri**
 
-| Veri | Amaç | Saklama | Destekçiye gösterilir mi? |
+| Veri | Amaç | Saklama | Diğer öğrencilere gösterilir mi? |
 |---|---|---|---|
-| Öğrenci numarası (sentetik) | Kayıtları eşlemek | `.bin` | Eşleşmeden sonra |
+| Öğrenci numarası (sentetik) | Kayıtları eşlemek | `.bin` | Evet; talep listesinde isteyenin ve teklif gönderilen kişinin numarası görünür |
 | Bina ve boş saatler | Mesafe ve uygunluk | `.bin` | Yalnızca ortak saat ve buluşma yeri |
 | Yetkinlik kategorileri | Uygun aday bulmak | `.bin` | Hayır |
-| Kabul ve tamamlama sayıları | Uyum puanı | `.bin` | Hayır |
-| Refakat bayrağı | Öncelik ve engelsiz rota | `.bin` | Yalnızca talep kendisine önerildiğinde |
+| Kabul ve tamamlama sayıları | Uyum puanı | `.bin` | Hayır; yalnızca donanım inceleme modunda görünür |
+| Refakat bayrağı | Öncelik ve engelsiz rota | `.bin` | Talebin türü olarak görünür; tanı veya açıklama tutulmaz |
 | Model ağırlıkları | Öneri | `.bin` | Hayır |
 
 ## 1.7. YASAL, DÜZENLEYİCİ VE STANDART GEREKSİNİMLERİN İNCELENMESİ
@@ -606,7 +606,7 @@ Bu bölüm tasarım amaçlı bir ön değerlendirmedir, hukuki görüş yerine g
 | 5378 sayılı Engelliler Hakkında Kanun | Erişilebilirlik ve ayrımcılık yasağı | Engelsiz rota ve formüldeki refakat önceliği |
 | 5846 sayılı Fikir ve Sanat Eserleri Kanunu | Not ve kitap paylaşımı telif hakkı doğurabilir. | Dosya barındırmama, yalnızca fiziksel paylaşımı eşleştirme |
 
-Refakat bayrağı tanı içermese de kişinin sağlık durumu hakkında çıkarıma yol açabilir. Gerçek kullanımda bu alan için ayrıca hukuki değerlendirme yapılacaktır.
+Refakat bayrağı tanı içermese de kişinin sağlık durumu hakkında çıkarıma yol açabilir. Herkes iş üstlenebildiği için ders sürümünde bu talepler de sentetik numarayla listede görünecektir. Gerçek kullanımda numara gizlenecek ve bu alan için ayrıca hukuki değerlendirme yapılacaktır.
 
 **Teknik standartlar:** ISO/IEC 14882:2017 (C++17), ISO/IEC 25010 (yazılım kalitesi) ve ISO/IEC/IEEE 29148 (gereksinimler) başvuru kaynağı olarak kullanılacaktır.
 
@@ -797,7 +797,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 
 | Alan | Açıklama |
 |---|---|
-| Aktör | Talep açan öğrenci |
+| Aktör | Son işlemi yapan öğrenci |
 | Ön koşul | Yığın boş değildir |
 | Ana akış | 1. Son kayıt yığından alınır. 2. Talep durumu, görev sayısı ve sayaçlar eski değerine döner. 3. Eşleşme veya ret geri alındıysa geri bildirim silinir; sonuç geri alındıysa kayıt yeniden "bekliyor" olur. 4. Heap yeniden kurulur. |
 | Alternatif | Yığın boşsa bilgi mesajı gösterilir ve veri değişmez. |
@@ -1304,7 +1304,7 @@ Beklenen sonuçlar yazılan koda göre değil, gereksinimlere göre belirlenecek
 | YZ-6 | Aynı 30 kampüs, aynı talep sırası | İki destekçi seçme yöntemi karşılaştırılır | Farkın güven aralığı sıfırın üstünde |
 | YZ-7 | Ağırlıkları rastgele bozulmuş aday model | Model seçme adımı çalıştırılır | Aday reddedilir, eski sürüm kalır |
 | YZ-8 | Etiketli bir eşleşme | Geri al, eğitim kümesini listele | Kayıt kümede yok |
-| YZ-9 | Bir baytı değiştirilmiş dosya | Program açılır | Başlangıç ağırlıkları yüklenir, uyarı görünür |
+| YZ-9 | Bir baytı değiştirilmiş dosya | Program açılır, dosya yüklenmek istenir | Dosya reddedilir, başlangıç ağırlıkları kullanılır, uyarı görünür |
 | YZ-10 | YZ-6 çalışması | En yoğun %10'un payı hesaplanır | En fazla %60 |
 | YZ-11 | En az 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler yalnız ağa ve yalnız kurallara da verilir | KDA-S ile x86 sonucu aynı; üç yöntemin oranları raporda |
 | Hesap ve üstlenme (FG-23 – FG-27) | Örnek veri, bekleyen teklif | Başka hesaptan ve giriş yapmadan cevap denenir; teklifi başkasında olan iş üstlenilir, bırakılır, bitirildiği bildirilir, onaylanır; dosyaya kaydedilip açılır | Teklifi yalnızca sahibi cevaplar; bırakılan iş başkasına gider; bildirilen iş onaylanana kadar tamamlanmış sayılmaz; tamamlanan iş iki tarafta görünür; düşük uyumlu iş listelenmez |
@@ -1479,6 +1479,8 @@ Modüller yalnızca alt katmandaki modülleri çağıracaktır. KDA-S, öğrenci
 | `DayanismaMotoru::teklifCevap` | Talep no, kabul veya ret | Eşleşme ya da yeni teklif |
 | `AnlamCikar` | Cümle | Kategori, aciliyet, bina, üç güven yüzdesi, KDA-S ölçümü |
 | `DayanismaMotoru::ustlen` | Talep no, öğrenci | Eşleşme veya neden yapılamadığı |
+| `DayanismaMotoru::bildir` | Talep no, yardım eden | Onay bekleyen iş veya hata metni |
+| `DayanismaMotoru::geriAl` | – | Geri alınan işlemin özeti |
 | `DayanismaMotoru::uygunIsler` | Öğrenci | O kişi için puana göre sıralı açık işler |
 | `CsvYukle` | Dosya içeriği | Eklenen, güncellenen ve atlanan satırlar |
 
@@ -1684,7 +1686,7 @@ anahtar = puan × 2^20 + (2^20 − 1 − talep_no)
 - Eşit puanda küçük talep numarası, yani önce açılan talep öne geçer.
 - En büyük anahtar 2^31 − 1'dir ve işaretli 32 bite sığar.
 
-Gün veya en yakın uygun aday değiştiğinde heap yeniden kurulacaktır. Bu işlem, mevcut `ekle` fonksiyonuyla O(n log n) sürer. En yakın uygun aday bulunurken binalar yakından uzağa taranır ve ilk uygun uzaklıkta durulur; bu yüzden çoğu talepte bütün destekçilere bakılmaz.
+Gün veya en yakın uygun aday değiştiğinde heap yeniden kurulacaktır. Bu işlem, talepler tek tek eklenerek O(n log n) sürer. En yakın uygun aday bulunurken binalar yakından uzağa taranır ve ilk uygun uzaklıkta durulur; bu yüzden çoğu talepte bütün destekçilere bakılmaz.
 
 **Heap anahtarı örneği**
 
@@ -1848,7 +1850,7 @@ toplam_alt(t+1)  = toplam_üst(t) + ağırlık × girdi_sol(t)
 
 Girdi satırları birer çevrim kaydırılarak verilecektir. Böylece her kısmi toplam, ihtiyaç duyduğu girdiyle doğru PE'de buluşacaktır. Ara sonuçlar belleğe yazılmadan komşu PE'ye geçecektir.
 
-Taşma denetimi: En fazla 16 çarpım toplanacaktır. En büyük mutlak değer 16 × 128 × 128 = 262.144 olup int32 sınırının çok altındadır.
+Taşma denetimi: Bir işte en fazla 64 çarpım toplanacaktır. En büyük mutlak değer 64 × 128 × 128 = 1.048.576 olup int32 sınırının çok altındadır.
 
 **Bir PE'nin içeriği**
 
@@ -1954,7 +1956,7 @@ KATMAN_CALISTIR(W[n][c], X[B][n]):
     toplam değerlerini ReLU ve ölçekleme birimine ver
 ```
 
-16 girdili ilk katman iki karoya ayrılır. İkinci karonun sonucu birincinin üzerine eklenir. Toplama sırası int32 sınırları içinde sonucu değiştirmediğinden karolama yaklaşık değil, tam sonuç verir. Karoların boş kalan kısımlarına 0 yazılması unutulursa önceki işin ağırlıkları hesaba karışır; test listesinde bu durum özellikle sınanacaktır.
+32 girdili gizli katman dört karoya ayrılır. Her karonun sonucu öncekilerin üzerine eklenir. Toplama sırası int32 sınırları içinde sonucu değiştirmediğinden karolama yaklaşık değil, tam sonuç verir. Karoların boş kalan kısımlarına 0 yazılması unutulursa önceki işin ağırlıkları hesaba karışır; test listesinde bu durum özellikle sınanacaktır.
 
 ### 3.5.6. ÜÇ MİMARİNİN KARŞILAŞTIRILMASI
 
@@ -1971,7 +1973,7 @@ KATMAN_CALISTIR(W[n][c], X[B][n]):
 | Uygun iş | Genel amaçlı | Eğitim ve komut incelemesi | Matris çarpımı |
 | Uygun olmadığı iş | – | Yoğun çarpma | Dallanma, graf, dosya |
 
-FG-16 karşılaştırmasında KDA-32'ye çarpma komutu eklenmeyecektir. Aynı küçük matris, kaydırma ve toplama komutlarıyla yazılmış bir yordamla çarpılacak ve çevrim sayısı ölçülecektir. Bu yöntem mevcut KDA-32'yi olduğu gibi gösterir. Sonuç yorumlanırken farkın yalnızca paralellikten değil, KDA-32'de donanım çarpıcısı bulunmamasından da kaynaklandığı yazılacaktır.
+FG-16 karşılaştırmasında KDA-32'ye çarpma komutu eklenmeyecektir. Aynı küçük matris, kaydırma ve toplama komutlarıyla yazılmış bir yordamla çarpılacak ve çevrim sayısı ölçülecektir. Bu yöntem KDA-32'yi tasarlandığı biçimiyle gösterir. Sonuç yorumlanırken farkın yalnızca paralellikten değil, KDA-32'de donanım çarpıcısı bulunmamasından da kaynaklandığı yazılacaktır.
 
 ## 3.6. YAPAY ZEKA TASARIMI
 
@@ -2699,8 +2701,9 @@ Ders sürümünde mesajlaşma gruplarından veri aktarılmayacaktır. Gerçek ka
 | KDA-32 karşılaştırması | T-14 – T-16 |
 | Yeni Assembly yordamları | T-19, T-20 |
 | KDA-S | YZ-1 |
-| Yapay zeka başarımı | YZ-2, YZ-3, YZ-5, YZ-6, YZ-10 |
+| Yapay zeka başarımı | YZ-2, YZ-3, YZ-5, YZ-6, YZ-10, YZ-11 |
 | Model yönetimi | YZ-4, YZ-7, YZ-8, YZ-9 |
+| Kendiliğinden eşleştirme ve arayüz | YZ-12, FG-19, FG-23 – FG-28 |
 
 Başarısız test silinmeyecek veya beklenen sonucu değiştirilerek geçirilmeyecektir. Hata giderilecek ya da raporda açıklanacaktır.
 
@@ -2823,7 +2826,7 @@ Talep açma süresi, hatalı giriş sayısı ve ilk teklifin kabul edilme oranı
 
 #### 6.1.3. SİSTEM KAYNAKLARININ KULLANIM ÇÖZÜMLEMESİ
 
-Bellek ve işlemci kullanımı, 200 destekçili örnek veriyle Visual Studio tanılama araçlarında incelenecektir.
+Bellek ve işlemci kullanımı, açılıştaki örnek veriyle Visual Studio tanılama araçlarında incelenecektir.
 
 Ölçümler Release sürümünde, aynı bilgisayarda ve en az beş tekrarla yapılacaktır. Ortanca süre raporlanacak, ilk çalıştırma ayrıca belirtilecektir. KDA-S benzetiminin süresi donanım süresi olarak yorumlanmayacaktır.
 
@@ -2858,7 +2861,7 @@ Hatalar kaydedilecek, önem derecesine göre sıralanacak ve testle kapatılacak
 
 | Olay | Kaydedilecek bilgi |
 |---|---|
-| Öneri | Talep no, aday sayısı, model sürümü |
+| Teklif | Talep no, aday sayısı, model sürümü; toplu eşleştirmede yalnızca gönderilen teklif sayısı |
 | Aday bulunamadı | Elenme nedenlerinin sayıları |
 | Kabul, ret, tamamlama | Talep no ve sonuç |
 | Yeniden eğitim, kabul veya ret | Sonuç sayısı, eski ve yeni hata |
@@ -2977,13 +2980,13 @@ Kod değişiklikleri küçük adımlarla ve testler korunarak yapılacaktır.
 
 #### 6.4.1. KODUN YENİDEN YAPILANDIRILMASI
 
-Destekçi seçimi, kontrol biriminden ayrılıp `DayanismaMotoru` modülüne taşınacaktır. En yakın yöntemi ile Uyum Ağı simülatörde aynı arayüzle değiştirilebilecektir.
+Destekçi seçimi, kontrol biriminden ayrı bir modülde (`DayanismaMotoru`) tutulacaktır. En yakın yöntemi ile Uyum Ağı simülatörde aynı arayüzle değiştirilebilecektir.
 
 Yeniden yapılandırma, davranış değişikliğiyle aynı commit içinde yapılmayacaktır. Önce mevcut davranışı sabitleyen test yazılacak, kod taşınacak, testler geçtikten sonra yeni davranış eklenecektir.
 
 #### 6.4.2. GEREKSİZ KOD PARÇALARININ TEMİZLENMESİ
 
-Sabit 40 bina değeri ve destekçi seçmeyen eski eşleştirme yolu kaldırılacaktır. KDA-32 karşılaştırma için kullanıldığından korunacaktır.
+Önceki tasarımdaki sabit 40 bina değeri ve destekçi seçmeyen eşleştirme yolu yeni kodda yer almayacaktır. KDA-32 karşılaştırma için kullanıldığından korunacaktır.
 
 #### 6.4.3. ALGORİTMALARIN EN İYİLENMESİ
 
@@ -3063,7 +3066,7 @@ Kaynak kullanımı yerel bilgisayar üzerinden izlenecektir.
 
 #### 6.6.1. BELLEK SIZINTILARININ TESPİTİ VE DÜZELTİLMESİ
 
-Debug sürümündeki mevcut CRT sızıntı denetimi kullanılacaktır. Yeni modüller de bu denetimden geçecektir.
+Debug sürümünde CRT sızıntı denetimi kullanılacak, bütün modüller bu denetimden geçecektir.
 
 #### 6.6.2. DİSK ALANININ TEMİZLENMESİ
 
@@ -3305,7 +3308,7 @@ Kapı geçilemezse sonraki işe başlamadan 2.5.1.1'deki karar uygulanacaktır.
 | Bütünleştirme | Cümleden teklife | Modüller arası veriyi doğrulamak |
 | Dayanıklılık | Bozuk dosya, boş aday listesi | Güvenli hata davranışı |
 | İstatistiksel | 30 sanal kampüs | Ağın yararını ölçmek |
-| Kullanıcı | Dört deneme görevi | Anlaşılırlığı görmek |
+| Kullanıcı | Altı deneme görevi (6.1.2) | Anlaşılırlığı görmek |
 
 #### 7.2.4. KALİTE ÖLÇÜTLERİNİN TAKİBİ
 

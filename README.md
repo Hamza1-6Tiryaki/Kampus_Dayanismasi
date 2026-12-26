@@ -2,7 +2,7 @@
 
 Öğrencilerin kitap, not, laboratuvar malzemesi, mentörlük, askıda destek ve engelsiz refakat taleplerini uygun destekçilerle buluşturan, veri tabansız ve çevrimdışı çalışan Win32 x86 C++17 uygulaması.
 
-**Akış:** talep → Assembly öncelik puanı → Max-Heap → Boole kapısı → 32 öznitelik (kişi ve kampüs geçmişi dahil) → **Uyum Ağı (KDA-S sistolik dizisinde)** → en iyi üç destekçi → seçim → geri bildirim → yeniden eğitim.
+**Akış:** talep → Assembly öncelik puanı → Max-Heap → Boole kapısı → 32 öznitelik (kişi ve kampüs geçmişi dahil) → **Uyum Ağı (KDA-S sistolik dizisinde)** → en uygun kişiye teklif → kabul veya ret → yardım → onay → geri bildirim → geçmişten öğrenme. Talep, serbest cümleden **Anlam Ağı** ile çıkarılır.
 
 > Uyum Ağı, geliştirici varsayımlarına dayanan **sentetik veriyle** eğitilmiştir. Ölçümler gerçek kampüs başarımı değildir. KDA-S ve KDA-32 yazılım benzetimidir.
 

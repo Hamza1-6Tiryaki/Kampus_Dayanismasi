@@ -221,7 +221,7 @@ Bu denemenin girdileri ve ölçüm döngüsü farklı olduğundan süreler önce
 
 NG-04 sağlanmıştır: 256 bina, 200 destekçi ve 50 açık talep varken en öncelikli talebin seçilip 100 adayın puanlanması yaklaşık 1,1 ms sürmüştür; sınır 1.000 ms idi. 32 adayın KDA-S benzetiminde puanlanması 213 µs, aynı hesabın x86 Assembly yordamıyla yapılması 25 µs almıştır. Puanlama süreleri ilk ağa göre artmıştır, çünkü çarp-topla sayısı sekiz katına çıkmıştır. Yazılım benzetimi, benzettiği donanım kadar hızlı değildir.
 
-**Büyük veri.** Dosyadan toplu yükleme eklenince, listenin her yenilenişinde her talep için bütün destekçilerin tarandığı görülmüştür: 2.000 destekçi ve 1.000 talepte bir yenileme 244 ms sürüyordu. Tarama yukarıda anlatılan yönteme çevrilince 0,8 ms'ye inmiştir. Yeni hesap, 7.869 talepte bütün adayları tarayan yalın hesapla aynı öncelik puanını vermiştir. Çalışan arayüzde 10.000 sentetik öğrenci ve 4.000 talep hatasız yüklenmiş, liste 667 sayfada gösterilmiştir. 20.000 öğrenci ve 4.095 taleplik iki dosya yaklaşık 0,1 saniyede yüklenmektedir (Release).
+**Büyük veri.** Dosyadan toplu yükleme eklenince, listenin her yenilenişinde her talep için bütün destekçilerin tarandığı görülmüştür: 2.000 destekçi ve 1.000 talepte bir yenileme 244 ms sürüyordu. Tarama yukarıda anlatılan yönteme çevrilince 0,8 ms'ye inmiştir. Yeni hesap, 7.869 talepte bütün adayları tarayan yalın hesapla aynı öncelik puanını vermiştir. Çalışan arayüzde 10.000 sentetik öğrenci ve 4.000 talep hatasız yüklenmiş, liste sayfalara bölünerek gösterilmiştir. 20.000 öğrenci ve 4.095 taleplik iki dosya yaklaşık 0,2 saniyede yüklenmektedir (Release).
 
 ## 6. GELİŞTİRME SIRASINDA BULUNAN HATALAR
 
