@@ -63,14 +63,14 @@ def surec():
     for i,a in enumerate(B): s+=kt(62+i*118,82,98,38,a,i==3)+(ok((160+i*118,101),(179+i*118,101)) if i<4 else "")
     return svg(640,154,s+ok((583,120),(583,146),(347,146),(347,121),kes=1)+yz(465,139,"sonuçlar sonraki önerileri iyileştirir",9.5))
 def kullanim():
-    K=["KS-1 Profil kaydetme","KS-2 Talep açma","KS-3 Otomatik eşleştirme","KS-4 Teklife cevap","KS-5 Sonuçlandırma","KS-6 Geri alma","KS-7 Yeniden eğitme","KS-8 Kaydetme, yükleme","KS-9 KDA-S'yi izleme"]
+    K=["KS-1 Profil kaydetme","KS-2 Talep açma","KS-3 Otomatik eşleştirme","KS-4 Teklife cevap","KS-5 Sonuçlandırma","KS-6 Geri alma","KS-7 Yeniden eğitme","KS-8 Kaydetme, yükleme","KS-9 KDA-S'yi izleme","KS-10 İş üstlenme"]
     def kisi(x,y,a): return f'<circle cx="{x}" cy="{y}" r="8" fill="#fff" stroke="#333"/>'+ln(x,y+8,x,y+30)+ln(x-12,y+16,x+12,y+16)+ln(x,y+30,x-9,y+44)+ln(x,y+30,x+9,y+44)+"".join(yz(x,y+58+13*i,q,10.5) for i,q in enumerate(a))
-    s=dk(170,6,300,308)+yz(320,22,"Kampüs Dayanışma Ağı",11,1)
+    s=dk(170,6,300,339)+yz(320,22,"Kampüs Dayanışma Ağı",11,1)
     for i,k in enumerate(K): s+=f'<ellipse cx="320" cy="{44+i*31}" rx="112" ry="13" fill="#f3f3f3" stroke="#333"/>'+yz(320,48+i*31,k,10.5)
     for i in (1,4,5,7): s+=ln(70,110,208,44+i*31,0,"#888")
-    for i in (0,3): s+=ln(70,238,208,44+i*31,1,"#888")
+    for i in (0,3,9): s+=ln(70,238,208,44+i*31,1,"#888")
     for i in (6,7,8): s+=ln(572,190,432,44+i*31,0,"#888")
-    return svg(640,322,s+kisi(56,90,["Talep açan","öğrenci"])+kisi(56,218,["Destekçi","öğrenci"])+kisi(586,170,["Yönetici,","sunumu yapan"]))
+    return svg(640,352,s+kisi(56,90,["Talep açan","öğrenci"])+kisi(56,218,["Destekçi","öğrenci"])+kisi(586,170,["Yönetici,","sunumu yapan"]))
 def modul():
     s=""; L=[("Arayüz",["Konsol menüsü","Grafik arayüz"]),("Uygulama",["Kontrol birimi","Aday listesi ve teklif","Geri bildirim"]),("Karar",["Öznitelik çıkarma","Uyum Ağı ve Anlam Ağı","Eğitim ve model seçimi"]),("Donanım",["x86 Assembly","KDA-S benzetimi","L1 ön bellek"]),("Veri",["Heap, hash, ağaç, graf","Yığın, kuyruk, listeler",".bin kalıcılığı"])]
     for i,(a,b) in enumerate(L):
@@ -128,13 +128,18 @@ def ekran1():
         x=16+i*204; s+=dk(x,58,192,136,"#fafafa",q=4)+yz(x+10,76,a,11.5,1,"start")+yz(x+182,76,b,10.5,0,"end")
         for k,q in enumerate(l): s+=yz(x+12,98+k*18,"• "+q,10.5,0,"start")
         s+=dg(x+8,164,46,"Rota")+(yz(x+182,178,"cevabı bekleniyor",10,0,"end") if i==0 else "")
-    return svg(640,248,pencere(640,248,"Yapay Zeka Eşleştirmesi",s+yz(16,218,"Elenenler: 1 yetkinlik, 1 sınav ve farklı bölge",10.5,0,"start")+dg(500,206,124,"Sırada beklet")))
+    return svg(640,248,pencere(640,248,"Eşleştirme Ayrıntısı (sunum modu)",s+yz(16,218,"Elenenler: 1 yetkinlik, 1 sınav ve farklı bölge",10.5,0,"start")))
 def ekran4():
-    s=yz(16,48,"Öğrenci #1298",12,1,"start")+dg(520,34,104,"Çıkış Yap")
+    s=yz(16,48,"Öğrenci #1298",12,1,"start")+dg(330,34,80,"İşlerim",1)+dg(416,34,80,"Profilim")+dg(520,34,104,"Çıkış Yap")
     s+=dk(16,62,608,76,"#fafafa",q=4)+yz(28,80,"Sana bir teklif geldi",11,1,"start")+yz(28,100,"Ders Notu  •  Kütüphane  •  İsteyen: #1001  •  190 m",10.5,0,"start")+yz(28,124,"Seni yapay zeka seçti.",10,0,"start")
     s+=dg(388,110,60,"Rota")+dg(456,110,80,"Kabul Et",1)+dg(544,110,70,"Reddet")
     for x,a,b in ((16,"Yapay zekanın sana uygun bulduğu işler","#12  Mentörlük  •  uyum yüksek  •  0 m  [Üstlen]"),(324,"Taleplerin","#9  Mentörlük  •  #1007 cevabı bekleniyor")): s+=dk(x,150,300,66,"#fafafa",q=4)+yz(x+12,168,a,11,1,"start")+yz(x+12,194,b,10.5,0,"start")
     return svg(640,232,pencere(640,232,"Hesabım",s))
+def ekran5():
+    s=yz(16,46,"Yapay zeka eşleştiriyor, kalan: …",10.5,0,"start")+yz(624,46,"◀  1 / …  ▶",10.5,0,"end")
+    for i,(a,b,c) in enumerate((("#12  Mentörlük  •  Kütüphane","Teklif #1424 numarada","Üstlen"),("#15  Ders Kitabı  •  Yurtlar","Yapay zeka bunu sana gönderdi","Kabul Et"),("#18  Lab Malzemesi  •  Mühendislik","Uygun kişi aranıyor","Üstlen"),("#21  Askıda Yemek  •  Yemekhane","#1305 yardım ediyor",""))):
+        y=56+i*36; s+=dk(16,y,608,30,"#fafafa",q=4)+yz(28,y+19,a,10.5,1,"start")+yz(300,y+19,b,10.5,0,"start")+(dg(530,y+5,84,c,c=="Kabul Et") if c else "")
+    return svg(640,212,pencere(640,212,"Talepler",s))
 def ekran2():
     s=yz(16,46,"Gizli katman, iş 1/4   Aday: 4   Karo: 1/4   Çevrim: 6",11,0,"start")
     for r in range(8):
@@ -167,7 +172,7 @@ def duyarlilik():
         y=38+i*27; s+=yz(122,y+4,a,10.5,0,"end")+ln(X(v[0]),y,X(v[3]),y,0,"#aaa")+"".join(m[k](X(q),y) for k,q in enumerate(v))
     for k,(x,a) in enumerate([(140,"En yakın"),(240,"Geçmiş oranı"),(360,"Uyum Ağı"),(460,"Üst sınır")]): s+=m[k](x,10)+yz(x+10,14,a,10.5,0,"start")
     return svg(640,232,s)
-CIZ=dict(surec=(surec,"Mevcut süreç ile yeni sistemin karşılaştırılması"),kullanim=(kullanim,"Kullanım senaryoları"),modul=(modul,"Yazılım katmanları ve modüller"),sira=(sira,"Eşleştirme işleminin sırası"),graf=(graf,"Örnek kampüs grafı"),ag=(ag,"Uyum Ağı'nın yapısı (girdilerin bir bölümü gösterilmiştir)"),ekran0=(ekran0,"Yardım İste ekranı taslağı"),ekran1=(ekran1,"Eşleştirme ekranı taslağı"),ekran4=(ekran4,"Hesabım ekranı taslağı"),ekran2=(ekran2,"KDA-S sunum ekranı taslağı"),ekran3=(ekran3,"Model ekranı taslağı"),ogrenme=(ogrenme,"Eğitim örneği sayısının ilk öneri başarısına etkisi"),duyarlilik=(duyarlilik,"Varsayımlar değiştiğinde yöntemlerin ilk öneri başarısı"))
+CIZ=dict(surec=(surec,"Mevcut süreç ile yeni sistemin karşılaştırılması"),kullanim=(kullanim,"Kullanım senaryoları"),modul=(modul,"Yazılım katmanları ve modüller"),sira=(sira,"Eşleştirme işleminin sırası"),graf=(graf,"Örnek kampüs grafı"),ag=(ag,"Uyum Ağı'nın yapısı (girdilerin bir bölümü gösterilmiştir)"),ekran0=(ekran0,"Yardım İste ekranı taslağı"),ekran1=(ekran1,"Eşleştirme Ayrıntısı ekranı taslağı"),ekran4=(ekran4,"Hesabım ekranı taslağı, İşlerim sekmesi"),ekran5=(ekran5,"Talepler ekranı taslağı"),ekran2=(ekran2,"KDA-S sunum ekranı taslağı"),ekran3=(ekran3,"Model ekranı taslağı"),ogrenme=(ogrenme,"Eğitim örneği sayısının ilk öneri başarısına etkisi"),duyarlilik=(duyarlilik,"Varsayımlar değiştiğinde yöntemlerin ilk öneri başarısı"))
 SEK={"Aralık/Ocak":(takvim,"Proje takvimi ve karar kapısı"),"D-1..D-3":(is_sira,"İşlerin bağımlılık sırası")," Talep ──►":(mimari,"Sistem mimarisi ve karar akışı"),"         ONER":(durum,"Talebin durum geçişleri")}
 TAB={("1.1.1.1.",1):"İncelenen Belgeler",("1.1.1.3.",1):"Paydaşlar ve Görüşme Konuları",("1.1.4.",1):"Sistemin Girdi ve Çıktıları",("1.2.",1):"Problemler ve İyileştirmeler",("1.4.1.",1):"Rollere Göre Emek Dağılımı",("1.4.2.",1):"Malzeme ve Ekipman Listesi",("1.5.1.1.",1):"İşlevsel Kalite Ölçütleri",("1.6.1.1.",1):"Risk Listesi",("1.6.1.2.",1):"Risk Matrisi",("1.6.3.",1):"Güvenlik Tehditleri ve Önlemler",("1.7.1.1.",1):"İlgili Düzenlemeler",("1.7.1.3.",1):"Saklanacak Kanıtlar",("2.1.",1):"Proje Hedefleri",("2.1.1.4.",1):"Gereksinim İzlenebilirlik Tablosu",("2.2.1.1.",1):"Mevcut Süreç ile Yeni Sistemin İşlevleri",("2.2.2.",1):"Onay İstenecek Konular",("2.4.1.",1):"Problemlerin Doğrulanması",("2.4.4.",1):"Mimari Seçeneklerin Ağırlıklı Puanları",("2.4.5.",1):"Geliştirme Yöntemlerinin Ağırlıklı Puanları",("2.4.7.",1):"Seçimi Etkileyen Riskler",("2.5.1.1.",1):"Yineleme Planı",("2.5.1.2.",1):"Fizibilite Özeti",("3.1.1.",1):"Mevcut Koddaki Eksikler",("3.1.1.3.",1):"Kaynak Kod Dizinleri",("3.1.1.4.",1):"Test Listesi",("3.2.",1):"x86 ile KDA-S Arasındaki Görev Paylaşımı",("3.3.",1):"Assembly Yordamları",("3.3.2.",1):"F Fonksiyonunun Karnaugh Haritası",("3.4.",1):"Veri Yapıları ve İşlem Maliyetleri",("3.4.4.",1):"Uyum Ağı Özniteliklerinin Ölçekleri",("3.5.1.",1):"KDA-S Temel Özellikleri",("3.5.2.",1):"İş Tanımlayıcısının Alanları",("3.5.3.",1):"KDA-S Çevrim Sayıları",("3.6.1.",1):"Uyum Ağı Özellikleri",("3.6.5.",1):"Tasarımın Derslerle İlişkisi",("3.6.6.1.",1):"Sanal Kampüs Varsayımları",("3.7.1.",1):"Arayüz Ekranları",("4.0.",1):"Gerçekleştirme Adımları",("4.1.1.",1):"Geçiş Aşamaları",("4.1.2.",1):"Uygunluk Test Grupları",("5.1.",1):"İzlenecek Göstergeler",("5.2.",1):"Hedeflerin Değerlendirilmesi",("6.1.5.",1):"Olası Darboğazlar",("6.4.7.",1):"Teknik Borçlar",("6.7.1.",1):"Kullanılan Araçlar ve Lisansları",("6.8.1.",1):"Değişiklik ve Belge Eşlemesi",("6.8.5.",1):"Sorun Giderme",("7.1.3.",1):"Yükseltme Durumları",("7.2.2.",1):"Kalite Kapıları",("7.2.4.",1):"Kalite Ölçütleri",("7.2.5.",1):"Hata Önem Dereceleri",("3.2.1.",1):"32 Bitlik Paketin Alanları",("3.2.1.",2):"Eşleştirme Bayraklarının Hesaplanması",("3.2.2.",1):"Eklenen Komutlar",("3.2.2.",2):"`.bin` Sürüm 2 Dosya Yapısı",("3.6.6.3.",1):"Kabul Olasılığını Etkileyen Kurallar",("3.6.6.3.",2):"Tamamlama Olasılığını Etkileyen Kurallar"}
 KIS={"kda-s","kda-32","risc","cisc","cisc'ten","mym203","mym205","l1","boole","karnaugh","int8","eax","avl","bst","mux/demux","x86","dijkstra","bfs","assembly","agile"}

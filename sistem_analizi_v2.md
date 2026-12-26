@@ -12,7 +12,7 @@ Kampüs Dayanışma Ağı; ders kitabı, laboratuvar malzemesi ve not paylaşım
 
 Projenin iki ayırt edici yönü olacaktır:
 
-1. **Karar yapay zekada olacaktır.** Talep sırasını Assembly öncelik formülü, talebin cümleden anlaşılmasını Anlam Ağı, hangi destekçiye gideceğini Uyum Ağı adlı sinir ağı belirleyecektir. İnsan yalnızca kendisine gelen teklifi kabul veya reddedecektir.
+1. **Karar yapay zekada olacaktır.** Talep sırasını Assembly öncelik formülü, talebin cümleden anlaşılmasını Anlam Ağı, hangi destekçiye gideceğini Uyum Ağı adlı sinir ağı belirleyecektir. İnsan kendisine gelen teklifi kabul veya reddedecek, isterse başka bir işi de kendisi üstlenebilecektir.
 2. **Sinir ağı bu iş için tasarlanan bir donanım modelinde çalışacaktır.** KDA-S adlı 8×8 sistolik dizi, matris çarpımlarını yürütecektir. Kampüs işlemlerinin geri kalanı x86 üzerinde kalacaktır.
 
 @@SEKIL surec
@@ -207,7 +207,8 @@ Değerlendirme aşamasının bulunmaması iki sonuç doğurur: tamamlanmayan yar
 | Aciliyet, bekleme, refakat, binalar | `OncelikPuani_ASM` | Öncelik puanı ve Max-Heap sırası |
 | Yardım cümlesi | Anlam Ağı | Kategori, aciliyet, bina |
 | 32 öznitelik | Boole kapısı ve Uyum Ağı | Teklif gönderilecek kişi ve sıradaki iki aday |
-| Kabul, ret, tamamlanma | Yeniden eğitim | Yeni ağırlık sürümü |
+| Öğrencinin profili ve açık talepler | Uyum Ağı | Öğrenciye uygun işlerin sıralı listesi |
+| Kabul, ret, tamamlanma | Geçmiş girdileri ve yeniden eğitim | Güncel kişi puanı, yeni ağırlık sürümü |
 
 #### 1.1.4.1. İNSAN İŞGÜCÜ
 
@@ -379,7 +380,7 @@ Açılış, öneri, kabul ve tamamlanma günleri kaydedilecektir. Böylece gecik
 - **Bileşen B, KDA-S:** 8×8 sistolik dizinin çevrim düzeyinde yazılım benzetimi, iş tanımlayıcısı, denetleyici ve veri akımı görünümü.
 - **Bileşen C, yapay zeka:** Uyum Ağı, Anlam Ağı, kendiliğinden eşleştirme, eğitim modülü, geri bildirim döngüsü ve öğrenci davranışı simülatörü.
 - **Bileşen D, karşılaştırma:** Mevcut KDA-32 RISC benzetimi. Karar zincirinde yer almayacak, RISC ve boru hattı konusunu göstermek ve kıyas yapmak için kullanılacaktır.
-- **Arayüz:** Konsol menüsü ve Win32 grafik arayüzü.
+- **Arayüz:** Konsol menüsü ve Win32 grafik arayüzü. Grafik arayüzde öğrenci bölümü (Yardım İste, Hesabım, Talepler, Tamamlanan Talepler, Kampüs Rotası) ve F9 ile açılan sunum bölümü bulunacaktır.
 
 **Bileşenlerin teslim çıktıları**
 
@@ -474,7 +475,9 @@ Kalite üç düzeyde ele alınacaktır. **Kesin doğruluk** bit düzeyinde eşit
 
 #### 1.5.1.2. KULLANILABİLİRLİK
 
-- Talep en fazla dört alanla açılacaktır (NG-09).
+- Talep tek cümleyle açılacaktır (NG-09).
+- Eşleştirme için kullanıcının bir düğmeye basması gerekmeyecektir (FG-21).
+- Öğrenci, kendisini ilgilendiren her şeyi tek ekranda, Hesabım'da bulacaktır (FG-23).
 - Öneriler, onları etkileyen temel bilgilerle birlikte gösterilecektir (FG-08).
 - Hatalı girişte hangi alanın düzeltileceği belirtilecektir.
 - Yapay zeka önerisi olduğu ekranda açıkça yazacaktır.
@@ -686,7 +689,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-16 | Aynı küçük matris işi KDA-S'de ve KDA-32'de (kaydır-topla yordamıyla) çevrim sayısıyla karşılaştırılacaktır. | Ö | H-5 |
 | FG-17 | Bekleme sırası ve nöbet sırası, kuyruk ve dairesel liste konularını göstermek için konsol menüsünde bulunacaktır. Öğrenci arayüzünde yer almayacaktır; işi yapay zeka dağıtacaktır. | Ö | H-6 |
 | FG-18 | Eğitim hatasının değişimi grafik arayüzde gösterilecektir. | E | H-4 |
-| FG-19 | Öğrenci ve talepler, kullanıcının seçtiği CSV dosyalarından toplu yüklenebilecektir. | Ö | H-1 |
+| FG-19 | Öğrenci ve talepler, kullanıcının seçtiği CSV dosyalarından toplu yüklenebilecek; `ornek_veri` klasöründeki dosyalar açılışta kendiliğinden eklenecektir. | Ö | H-1 |
 | FG-20 | Öğrenci ihtiyacını tek cümleyle yazabilecek; kategori, aciliyet ve bina, kelime kurallarıyla desteklenen Anlam Ağı ile çıkarılacaktır. Sistemin emin olmadığı alan işaretlenecek, kullanıcı düzeltebilecektir. | Z | H-3 |
 | FG-21 | Sistem bütün açık talepler için, düğmeye basılmadan, en uygun destekçiyi kendisi seçip teklif gönderecek, ret gelirse sıradaki adaya kendiliğinden geçecektir. Cevap bekleyen kişiye ikinci teklif gitmeyecektir. | Z | H-3 |
 | FG-22 | Yapay zeka kapatılabilecek; kapalıyken cümle anlaşılmayacak ve sistem hiçbir talebi eşleştirmeyecektir. | Ö | H-3 |
@@ -707,7 +710,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | NG-06 | Dayanıklılık | Kayıtlı ağırlıklar okunamazsa programla gelen başlangıç ağırlıkları yüklenecektir. |
 | NG-07 | Mahremiyet | Sağlık bilgisi ve gerçek öğrenci verisi saklanmayacaktır. |
 | NG-08 | Çevrimdışı çalışma | Program internet bağlantısı olmadan bütün işlevlerini yerine getirecektir. |
-| NG-09 | Kullanılabilirlik | Yeni talep en fazla dört alan doldurularak açılabilecektir. |
+| NG-09 | Kullanılabilirlik | Yeni talep tek cümle yazılarak açılabilecek, gerekirse en fazla üç alan düzeltilecektir. |
 
 #### 2.1.1.4. GEREKSİNİM İZLENEBİLİRLİĞİ
 
@@ -738,12 +741,12 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 
 | Alan | Açıklama |
 |---|---|
-| Aktör | Destekçi öğrenci |
+| Aktör | Öğrenci |
 | Ön koşul | Program açıktır |
-| Ana akış | 1. Bina, dönem, yetkinlikler ve boş saatler girilir. 2. Alanlar denetlenir. 3. Profil paketlenir ve hash tablosuna yazılır. 4. İlgili L1 satırı güncellenir. |
-| Alternatif | Numara zaten varsa eski profil forma yüklenir ve "Kayıtlı profil" uyarısı gösterilir; kaydetme profili günceller, geçmiş sayaçları korunur. |
-| Sonuç | Destekçi aday listelerinde yer alabilir. |
-| Gereksinim | FG-01, FG-03 |
+| Ana akış | 1. Öğrenci numarasını yazar; kayıtlı değilse "Kaydol" ile Hesabım ekranının Profilim sekmesi açılır. 2. Bina, dönem, yardım konuları, boş saatler ve sınav günleri girilir. 3. Profil paketlenir ve hash tablosuna yazılır. 4. İlgili L1 satırı güncellenir. 5. Öğrenci giriş yapmış olur ve geldiği ekrana döner. |
+| Alternatif | Kayıtlı öğrenci aynı sekmede profilini günceller; geçmiş sayaçları korunur. Başkasının profili değiştirilemez. "Vazgeç" hiçbir şey kaydetmez. |
+| Sonuç | Öğrenci talep açabilir; konu seçtiyse aday listelerinde yer alır. |
+| Gereksinim | FG-01, FG-03, FG-23 |
 
 **KS-2: Talep açma**
 
@@ -760,10 +763,10 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 
 | Alan | Açıklama |
 |---|---|
-| Aktör | Sistem; talep açılınca başlar |
+| Aktör | Sistem; talep açılınca kendiliğinden başlar |
 | Ön koşul | En az bir açık talep vardır ve yapay zeka açıktır |
-| Ana akış | 1. Heap tepesindeki talep alınır. 2. Bütün binalara uzaklık hesaplanır. 3. Boole kapısı ve görev sınırları uygulanır. 4. Kalan adayların öznitelikleri çıkarılır. 5. Uyum Ağı adayları puanlar. 6. En yüksek puanlı kişiye teklif gönderilir. 7. Seçimin gerekçesi ve sıradaki iki aday gösterilir. |
-| Alternatif | Aday yoksa talep AÇIK kalır ve neden gösterilir. Aday başka bir teklife cevap veriyorsa atlanır. |
+| Ana akış | 1. Heap tepesindeki talep alınır. 2. Bütün binalara uzaklık hesaplanır. 3. Boole kapısı ve görev sınırları uygulanır. 4. Kalan adayların öznitelikleri çıkarılır. 5. Uyum Ağı adayları puanlar. 6. En yüksek puanlı kişiye teklif gönderilir. 7. Teklif, seçilen kişinin hesabında görünür. |
+| Alternatif | Teklifi olmayan bütün açık talepler arka planda öncelik sırasıyla eşleştirilir (3.6.14). Aday yoksa talep AÇIK kalır ve neden gösterilir. Aday başka bir teklife cevap veriyorsa atlanır. |
 | Sonuç | Talep ÖNERİLDİ durumuna geçer. |
 | Gereksinim | FG-06 – FG-09, FG-21 |
 
@@ -774,9 +777,9 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Aktör | Teklif alan destekçi |
 | Ön koşul | Talep ÖNERİLDİ durumundadır |
 | Ana akış | 1. Destekçi numarasıyla giriş yapar, gelen teklifi görür ve kabul eder. 2. Talep EŞLEŞTİ olur. 3. Rota gösterilir. 4. Destekçinin aktif görev sayısı artar. |
-| Alternatif | Destekçi reddederse ret kaydedilir, kalan adaylar yeniden puanlanır ve teklif kendiliğinden sıradaki kişiye gider. Aday kalmadıysa talep AÇIK durumuna döner. Kişi, teklif gelmeyen bir talebi de Talepler ekranından üstlenebilir; başkasında bekleyen teklif geri çekilir. |
+| Alternatif | Destekçi reddederse ret kaydedilir, kalan adaylar yeniden puanlanır ve teklif kendiliğinden sıradaki kişiye gider. Aday kalmadıysa talep AÇIK durumuna döner. |
 | Sonuç | Kabul veya ret, geri bildirim olarak saklanır. |
-| Gereksinim | FG-09, FG-10, FG-21, FG-23, FG-24 |
+| Gereksinim | FG-09, FG-10, FG-21, FG-23 |
 
 **KS-5: Yardımı sonuçlandırma**
 
@@ -784,10 +787,10 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 |---|---|
 | Aktör | Talep açan öğrenci |
 | Ön koşul | Talep EŞLEŞTİ durumundadır |
-| Ana akış | 1. Öğrenci "tamamlandı" seçer. 2. Sayaçlar güncellenir. 3. Talep geçmiş listesine taşınır. 4. Geri bildirim kaydı tamamlanır. |
-| Alternatif | Yardım yarıda kaldıysa talep yeniden AÇIK olur ve sonuç olumsuz etiketlenir. |
+| Ana akış | 1. Öğrenci Hesabım ekranında "Tamamlandı" seçer. 2. Sayaçlar güncellenir. 3. Talep geçmiş listesine taşınır ve iki öğrencinin Tamamlanan Talepler ekranında görünür. 4. Geri bildirim kaydı tamamlanır. |
+| Alternatif | Öğrenci "Yarıda" seçerse veya yardım eden işi bırakırsa talep yeniden AÇIK olur, sonuç olumsuz etiketlenir ve sistem başka birini arar. |
 | Sonuç | Eğitim için etiketli bir örnek oluşur. |
-| Gereksinim | FG-10 |
+| Gereksinim | FG-10, FG-26 |
 
 **KS-6: Son işlemi geri alma**
 
@@ -819,7 +822,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Ön koşul | Veri klasörüne yazılabilir |
 | Ana akış | 1. Kayıtlar geçici dosyaya yazılır. 2. Sağlama toplamı eklenir. 3. Eski dosya yedeklenir. 4. Geçici dosya asıl dosyanın yerine geçer. |
 | Alternatif | Açılan dosya bozuksa bellekteki veri korunur ve yedek klasörü gösterilir. |
-| Sonuç | Dosya yeniden yüklendiğinde veri ve model aynıdır. Program örnek veriyle açılır; kayıt dosyasını kullanıcı yükler. |
+| Sonuç | Dosya yeniden yüklendiğinde veri ve model aynıdır. Bekleyen teklifler de korunur. Program örnek veriyle açılır; kayıt dosyasını kullanıcı yükler. |
 | Gereksinim | FG-14, NG-05, NG-06 |
 
 **KS-9: KDA-S çalışmasını izleme**
@@ -833,6 +836,17 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Sonuç | Dizinin sonucu C++ hesabıyla yan yana görülür. |
 | Gereksinim | FG-15, FG-16 |
 
+**KS-10: Kendi isteğiyle iş üstlenme**
+
+| Alan | Açıklama |
+|---|---|
+| Aktör | Yardım etmek isteyen öğrenci |
+| Ön koşul | Öğrenci giriş yapmıştır |
+| Ana akış | 1. Öğrenci, Hesabım'da ona uygun bulunan işlere veya Talepler ekranında bütün açık işlere bakar. 2. "Üstlen" seçer. 3. Talep EŞLEŞTİ olur ve üstlendiği yardımlara eklenir. |
+| Alternatif | Teklif başkasında bekliyorsa geri çekilir. Giriş yapılmamışsa giriş ekranı açılır. Talep kendisininse, eşleşmişse veya kişinin 5 aktif görevi varsa işlem yapılmaz ve neden yazılır. |
+| Sonuç | Kayıt, kabul edilmiş bir teklif gibi geri bildirime yazılır. |
+| Gereksinim | FG-24, FG-25 |
+
 #### 2.1.1.6. İŞ KURALLARI
 
 **Sistemin uyacağı iş kuralları**
@@ -841,7 +855,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 |---|---|
 | 1 | Bir talep aynı anda yalnızca bir destekçiyle eşleşebilir. |
 | 2 | Öğrenci kendi talebine destekçi olarak önerilmez. |
-| 3 | B = 0 olan aday hiçbir durumda önerilmez. |
+| 3 | Yapay zeka, B = 0 olan adaya hiçbir durumda teklif göndermez. |
 | 4 | Destekçinin sınavı varsa yalnızca aynı bölgede olması hâlinde aday olabilir (F fonksiyonu). |
 | 5 | Refakat talebinde yalnızca engelsiz yolla ulaşabilen adaylar listelenir. |
 | 6 | Aktif görev sayısı 5 olan destekçi aday listesine alınmaz. |
@@ -859,7 +873,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | 18 | Yardımın tamamlandığını yalnızca yardım isteyen işaretler; yardım eden işi bırakabilir. |
 | 19 | Yazılan cümle günlüğe ve dosyaya kaydedilmez; yalnızca çıkan alanlar talebe yazılır. |
 
-Yedinci kural bir tercihtir; 2–6 ve 8 numaralı kurallar ise kesin engeldir.
+Yedinci kural bir tercihtir; 2–6 ve 8 numaralı kurallar yapay zekanın seçimi için kesin engeldir. Kişinin kendi isteğiyle iş üstlenmesinde 17. kural geçerlidir.
 
 #### 2.1.2. YENİ SİSTEMDEN FARKLAR
 
@@ -871,7 +885,8 @@ Yedinci kural bir tercihtir; 2–6 ve 8 numaralı kurallar ise kesin engeldir.
 | Mesafe | Tahminî | Bina kodlarının farkı | Dijkstra yol mesafesi |
 | Geçmiş sonuçlar | Kullanılmaz | Yalnızca kayıt olarak tutulur | Sonraki önerileri değiştirir |
 | Hatalı işlem | Yeni mesajla düzeltilir | Geri alınır | Geri alınır ve eğitim verisinden çıkarılır |
-| Kimin yardım edeceği | Yazışarak | Öğrenci seçer | Yapay zeka seçer, destekçi kabul eder |
+| Kimin yardım edeceği | Yazışarak | Öğrenci seçer | Yapay zeka seçer, destekçi kabul eder; isteyen iş üstlenebilir |
+| Yardım edecek kişinin haberi | Gruba bakarsa | Yok | Giriş yapınca teklifini ve ona uygun işleri görür |
 
 Önceki tasarımın çekirdeği korunmaktadır. Değişiklik, talep-destekçi eşleşmesinin gerçekten yapılması ve bu seçimin sonuçlardan öğrenmesidir. Kullanıcının göreceği en belirgin fark, talebin yalnızca "uygun" olarak işaretlenmesi yerine doğrudan belirli bir kişiye teklif olarak gitmesidir.
 
@@ -902,10 +917,12 @@ Hedefler; mevcut süreçle, ders gereksinimleriyle, bütçeyle ve kalan süreyle
 
 | İşlev | Mevcut süreç | Yeni sistem | Gereksinim |
 |---|---|---|---|
-| Talep kaydı | Serbest mesaj, kaybolabilir | Standart alanlar ve 32 bitlik paket | FG-02, FG-03 |
+| Talep kaydı | Serbest mesaj, kaybolabilir | Cümleden çıkarılan alanlar ve 32 bitlik paket | FG-02, FG-03, FG-20 |
 | Sıralama | Mesaj sırası | Assembly öncelik puanı ve Max-Heap | FG-04, FG-05 |
 | Uygunluk | Elle sorulur | Boole kapısı | FG-06 |
 | Destekçi seçimi | İlk yanıt veren | Uyum Ağı seçer, teklifi sistem gönderir | FG-07, FG-21 |
+| Gönüllü olma | Mesajı görürse | İstediği işi listeden üstlenir | FG-24, FG-25 |
+| Takip | Mesajlar arasında aranır | Hesabım ve Tamamlanan Talepler ekranları | FG-23, FG-26 |
 | Rota | Yön sorularak | Dijkstra, gerekiyorsa engelsiz rota | FG-09 |
 | Hata düzeltme | Yeni mesaj | Yığın ile geri alma | FG-13 |
 | Deneyimden öğrenme | Yok | Kişi ve kampüs geçmişi, isteğe bağlı yeniden eğitim | FG-10, FG-11 |
@@ -919,7 +936,7 @@ Hedefler; mevcut süreçle, ders gereksinimleriyle, bütçeyle ve kalan süreyle
 | Donanım | Mevcut telefon | Bilgisayar ve internet | Mevcut bilgisayar |
 | Temel maliyet | Öğrencinin arama süresi | Servis bağımlılığı | Geliştirme emeği |
 
-Dış yapay zeka servisi daha güçlü bir model sunabilir. Buna karşılık internet bağlantısı, ücret ve öğrenci verisinin dışarı gönderilmesi gibi sonuçları vardır. Bu projedeki karar 16 sayısal girdiyle verildiğinden büyük bir dil modeline ihtiyaç yoktur.
+Dış yapay zeka servisi daha güçlü bir model sunabilir. Buna karşılık internet bağlantısı, ücret ve öğrenci verisinin dışarı gönderilmesi gibi sonuçları vardır. Bu projedeki eşleştirme kararı 32 sayısal girdiyle, cümle anlama ise küçük bir sınıflandırma ağıyla verildiğinden büyük bir dil modeline ihtiyaç yoktur.
 
 #### 2.2.2. YÖNETİCİLERİN ONAYI
 
@@ -1183,7 +1200,7 @@ Kararlar dört soruyla süzülmüştür: Ders gereksinimlerini karşılıyor mu?
 | Y3.4 | Yeniden eğitim ve model seçimi | 2 | YZ-7 |
 | Y3.5 | Bütünleştirme testi | 1 | YZ-6, YZ-10 |
 | Y4.1 | `.bin` sürüm 3 | 2 | T-21, YZ-4, YZ-9 |
-| Y4.2 | Öneriler ekranı | 2 | FG-08 |
+| Y4.2 | Yardım İste, Hesabım, Talepler ve eşleştirme ayrıntısı | 2 | FG-08, FG-23 – FG-26 |
 | Y4.3 | KDA-S ve model ekranları | 2 | FG-15 |
 | Y4.4 | Kabul testleri | 2 | Test raporu |
 | Y5 | Rapor düzeltmesi ve sunum provası | 3 | Teslim |
@@ -1289,6 +1306,7 @@ T-01 – T-16 önceki test listesidir; T-03 genişletilmiştir. Mevcut derlemeni
 | YZ-9 | Bir baytı değiştirilmiş dosya | Program açılır | Başlangıç ağırlıkları yüklenir, uyarı görünür |
 | YZ-10 | YZ-6 çalışması | En yoğun %10'un payı hesaplanır | En fazla %60 |
 | YZ-11 | En az 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler yalnız ağa ve yalnız kurallara da verilir | KDA-S ile x86 sonucu aynı; üç yöntemin oranları raporda |
+| Hesap ve üstlenme (FG-23 – FG-26) | Örnek veri, bekleyen teklif | Başka hesaptan ve giriş yapmadan cevap denenir; teklifi başkasında olan iş üstlenilir, bırakılır, tamamlanır; dosyaya kaydedilip açılır | Teklifi yalnızca sahibi cevaplar; bırakılan iş başkasına gider; tamamlanan iş iki tarafta görünür; düşük uyumlu iş listelenmez |
 | YZ-12 | 40 açık talep, 60 destekçi | Rastgele teklif, kabul, ret, sonuç ve geri alma; ayrıca yapay zeka kapatılır | Hiç kimsede iki bekleyen teklif yok; kapalıyken sistem eşleştirme yapmaz |
 
 YZ-1 için rastgele değerlerin yanında −128, 127 ve 0'dan oluşan uç matrisler de kullanılacaktır. YZ-7'de bozuk modelin reddedilmesi yeterli değildir; ret nedeninin günlükte görülmesi de beklenecektir.
@@ -1359,7 +1377,7 @@ Komut biçimi değişmeyecektir: `OPCODE [31–28] | OGRENCI_ID [27–16] | KAYN
 `ESLESTIR`, konsolda deneme amacıyla belirtilen uygun destekçiyi talebe atayacaktır; öğrenci arayüzünde kişiyi yalnızca ağ seçecektir. 11–15 arası kodlar geçersizdir. Komut kelimesindeki kimlikler 12 bittir. Talep numarası 1–4095 arasındadır. Öğrencinin tam numarası 32 bit saklanır, komutta son 12 biti kullanılır; iki öğrencinin son 12 biti aynıysa konsol komutu reddedilir ve işlem arayüzden tam numarayla yapılır.
 
 ```text
-         ONER            seçim             tamamlandı
+         ONER            kabul             tamamlandı
 AÇIK(00) ────► ÖNERİLDİ(11) ────► EŞLEŞTİ(01) ────► TAMAM(10)
   ▲                │                  │
   └──── ret ───────┴── yarıda kaldı ──┘
@@ -1377,7 +1395,9 @@ AÇIK(00) ────► ÖNERİLDİ(11) ────► EŞLEŞTİ(01) ──�
 | Model | 5.736 bayt | 312 sözcük tam sayı model ve yeniden eğitim için 1.122 kayan noktalı parametre |
 | Sonuç | 4 bayt | FNV-1a sağlama toplamı |
 
-Kalıcı kayıt `.bin` ile yapılacaktır. Öğrenci ve talepler ayrıca iki CSV dosyasından toplu eklenebilecektir: hatalı satırlar atlanıp satır numarasıyla bildirilecek, hiçbir kayıt eklenemezse önceki veri geri konacaktır.
+Kalıcı kayıt `.bin` ile yapılacaktır. Öğrenci ve talepler ayrıca iki CSV dosyasından toplu eklenebilecektir: hatalı satırlar atlanıp satır numarasıyla bildirilecek, hiçbir kayıt eklenemezse önceki veri geri konacaktır. Öğrenci dosyasında istenirse teklif, kabul, tamamlanan yardım sayıları ve konulara göre deneyim de bulunabilecektir; tutarsız geçmiş satırı reddedilecektir.
+
+Program açılırken `ornek_veri` klasöründeki iki dosyayı kendiliğinden ekleyecektir. Bu yolla gelen kayıtlar kullanıcının işlemi sayılmayacak, geri alma yığınına yazılmayacaktır. Örnek öğrencilerin geçmişi de sentetik olacaktır: her kişiye rastgele bir kabul ve tamamlama eğilimi verilecek, sayılar bundan üretilecektir.
 
 En fazla iki model saklanacaktır: kullanılan ve bir önceki. Sürüm 1 ve 2 dosyaları da okunabilecektir. Sürüm 2, 16-8-1 ağına göre düzenlenmiş ara biçimdir: kayıtları ve kişi geçmişi korunacak, modeli yeni yapıya uymadığı için başlangıç ağırlıkları kullanılacaktır. Bu dosyadaki geri bildirimlerde bütün girdiler bulunmadığından bunlar "eksik" işaretlenecek ve eğitime alınmayacaktır.
 
@@ -1460,11 +1480,11 @@ Modüller yalnızca alt katmandaki modülleri çağırır. KDA-S, öğrenci veya
 
 İşlevler başarısız olduğunda `false` veya hata kodu döndürür. Motorun hata metni kullanıcıya gösterilir.
 
-### 3.2.5. ÖNERİ İŞLEMİNİN SIRASI
+### 3.2.5. EŞLEŞTİRME İŞLEMİNİN SIRASI
 
 @@SEKIL sira
 
-Öneri işlemi sırasında hiçbir kalıcı kayıt değişmez. Destekçinin sayaçları ve geçmişi ancak cevap verdiğinde değişir. Bekleyen teklif, açık talebin kaydındaki destekçi alanında saklanır; program yeniden açıldığında kişinin girdileri güncel güne göre hesaplanır, kişi artık uygun değilse teklif düşer. Böylece program kapatılırsa veya puanlama başarısız olursa geri alınması gereken yarım bir işlem kalmaz.
+Şekil tek bir talebin eşleştirilmesini gösterir. Puanlama sırasında hiçbir kalıcı kayıt değişmez. Destekçinin sayaçları ve geçmişi ancak cevap verdiğinde değişir. Bekleyen teklif, açık talebin kaydındaki destekçi alanında saklanır; program yeniden açıldığında kişinin girdileri güncel güne göre hesaplanır, kişi artık uygun değilse teklif düşer. Böylece program kapatılırsa veya puanlama başarısız olursa geri alınması gereken yarım bir işlem kalmaz.
 
 ## 3.3. MYM205 DONANIM VE ASSEMBLY MODÜLLERİ TASARIMI
 
@@ -1760,6 +1780,7 @@ Sınır değerlerin seçimi bilgi kaybına yol açabilir. Örneğin 2000 m ile 3
 ADAYLARI_LISTELE(t, bugün):
     TUM_MESAFELER(t.bina, t.refakat, uzaklık, önceki)
     her destekçi d için
+        d başka bir teklife cevap vermediyse             → ele (başka teklifte)
         d talebi açan kişi ise veya t'yi reddettiyse      → ele
         uzaklık[d.bina] sonsuz ise                       → ele (yol yok)
         d.aktif_görev ≥ 5 ise                            → ele (görev sınırı)
@@ -1773,7 +1794,7 @@ ADAYLARI_LISTELE(t, bugün):
     aday dizisini döndür
 ```
 
-Her eleme nedeninin sayısı tutulacaktır. Aday bulunamadığında her nedenin sayısı ekranda gösterilir: reddeden, yolu olmayan, görev sınırı dolu, yetkin olmayan, Boole kapısından geçmeyen ve haftalık sınırdaki kişiler.
+Her eleme nedeninin sayısı tutulacaktır. Aday bulunamadığında her nedenin sayısı ekranda gösterilir: reddeden, yolu olmayan, görev sınırı dolu, yetkin olmayan, Boole kapısından geçmeyen, haftalık sınırdaki ve başka bir teklife henüz cevap vermemiş kişiler.
 
 Aday sayısı 255'i aşarsa liste birden çok yığın hâlinde puanlanacaktır. Yığınlar aynı ağırlıkları kullandığından sonuç değişmez.
 
@@ -2043,6 +2064,7 @@ Bu ayarlar YZ-7 testinde ve ayrı bir uyum deneyinde sınanacaktır. 32 sonuç y
 - Sağlık bilgisi tutulmayacak ve modele verilmeyecektir.
 - Kişiyi ağ seçecek, ancak kabul kararı her zaman teklif alan destekçide olacaktır.
 - Bir kişiye aynı anda en fazla bir teklif gönderilecektir.
+- Kendi isteğiyle iş üstlenen kişi de 5 aktif görev sınırına uyacaktır.
 
 Sınırlar modelin dışında, ayrı kod olarak uygulanacaktır. Ağa yalnızca "refakat talebini koru" biçiminde bir girdi vermek garanti sağlamaz; eğitim bu etkiyi zayıflatabilir. Boole kapısı, görev sınırı ve talep sırası bu nedenle model çıktısından bağımsızdır.
 
@@ -2401,12 +2423,44 @@ Yapay zeka **destekli** bir sistemde işi insan yapar, yapay zeka yardım eder; 
 | Uygunluk sınırları (sınav, görev sayısı, engelsiz yol) | Boole kapısı ve kurallar |
 | Kişiyi seçme ve teklifi gönderme | Uyum Ağı |
 | Ret sonrasında yeni kişiyi seçme | Uyum Ağı |
+| Kişiye uygun işleri sıralama | Uyum Ağı |
 | Teklifi kabul veya reddetme | Destekçi |
+| Teklif gelmemiş bir işi üstlenme | Öğrenci, isterse |
 | Sonuçlardan öğrenme | Uyum Ağı'nın geçmiş girdileri |
 
 **Kapatma testi.** Model ekranındaki düğme yapay zekayı kapatacaktır. Kapalıyken cümle anlaşılmayacak, kimse seçilmeyecek, teklif gönderilmeyecek ve kişiye uygun işler sıralanmayacaktır. Geriye yalnızca bir ilan panosu kalacaktır: öğrenciler listeye bakıp istedikleri işi kendileri üstlenebilir. Önceden gönderilmiş teklifler geçerliliğini korur.
 
 Talep sırasının ve güvenlik sınırlarının ağa bırakılmaması bilinçli bir karardır. Sıralamayı ağa vermek ön denemede refakat taleplerini geriletmiştir (3.6.7). Destekçinin onayı ise tasarımda kalacaktır: bir insanı, haberi olmadan görevlendirmek doğru değildir.
+
+### 3.6.14. KENDİLİĞİNDEN EŞLEŞTİRME VE İŞ ÜSTLENME
+
+Eşleştirme bir düğmeye bağlı olmayacaktır. Teklifi olmayan her açık talep sıraya alınacak ve arayüz kullanılırken arka planda işlenecektir:
+
+```text
+ARKA_PLANDA_EŞLEŞTİR():                    (kısa aralıklarla çağrılır)
+    yapay zeka kapalıysa → çık
+    süre dolana kadar
+        t = teklifi olmayan en öncelikli açık talep; yoksa çık
+        adaylar = ADAYLARI_LISTELE(t)
+        aday varsa → Uyum Ağı ile puanla, birinciye teklif gönder
+        aday yoksa → t açık kalır
+```
+
+Her çağrı kısa tutulacak, böylece binlerce talep işlenirken arayüz donmayacaktır. Kabul, ret, yeni kayıt veya geri alma gibi her değişiklikten sonra teklifi olmayan talepler yeniden denenecektir, çünkü boşa çıkan veya yeni kaydolan biri uygun olabilir.
+
+**Hangi hesap nerede yapılacak?** Yeni açılan talep ve ret sonrasındaki eşleştirme KDA-S'de puanlanacaktır. Açılışta bekleyen binlerce talebin toplu eşleştirmesinde ve kişiye uygun işlerin sıralanmasında aynı ağ, x86 Assembly nöron yordamıyla hesaplanacaktır; yazılım benzetimi bu miktar için yavaştır. İki yol aynı tam sayı ağırlıkları kullandığından aynı sonucu vermelidir ve bu testle denetlenecektir.
+
+**Kişiye uygun işler.** Eşleştirmede bir talep için bütün kişiler puanlanır. Hesabım ekranında ise tersi yapılacaktır: giriş yapan kişi için bütün açık talepler puanlanacak ve en iyi sekizi gösterilecektir. Puan 0–255 arasındadır.
+
+| Puan | Ekrandaki ifade | Listelenir mi? |
+|---|---|---|
+| 170 ve üstü | Uyum yüksek | Evet |
+| 100–169 | Uyum orta | Evet |
+| 100'ün altı | Uyum düşük | Hayır |
+
+Liste boşsa nedeni yazılacaktır: konu seçilmemiştir, boş saat girilmemiştir veya uygun iş yoktur. Boş saat özellikle önemlidir; girilmediğinde kimseyle ortak saat bulunmaz ve bütün puanlar düşer.
+
+**İş üstlenme.** Öğrenci teklif beklemeden de yardım edebilecektir. Bu durumda yetkinlik ve Boole kapısı aranmayacaktır, çünkü kişi kendi kararıyla gönüllü olmaktadır. Kayıt aynı geri bildirim defterine yazılacak ve kişinin sonraki puanlarını etkileyecektir.
 
 ## 3.7. KULLANICI ARAYÜZÜ VE CANLI SUNUM TASARIMI
 
@@ -2426,6 +2480,8 @@ Talep sırasının ve güvenlik sınırlarının ağa bırakılmaması bilinçli
 
 Program 500 sentetik destekçi ve birkaç açık taleple açılacaktır. `ornek_veri` klasöründe öğrenci ve talep dosyaları varsa bunlar açılışta kendiliğinden eklenecek; böylece sistem binlerce kayıtla gösterilebilecektir. Destekçilerin yetkinliği, haftalık programı, sınav günleri ve geçmişi birbirinden farklı olacak, bir bölümü hiç görev almamış yeni gönüllülerden oluşacaktır.
 
+Nöbet, bekleme sırası, ayrı talep formu ve ayrı eşleştirme ekranı öğrenci arayüzünde bulunmayacaktır: işi yapay zeka dağıtacak, talep cümleyle açılacak, profil Hesabım'ın içinde olacaktır.
+
 Aşağıdaki çizimler yerleşim taslağıdır, tamamlanmış ekran görüntüsü değildir.
 
 @@SEKIL ekran0
@@ -2440,6 +2496,12 @@ Taslakta teklif gönderilen kişi en uzaktaki adaydır. Bu bilinçli bir örnekt
 
 @@SEKIL ekran4
 
+Hesabım ekranı iki sekmeden oluşacaktır. **İşlerim** sekmesinde gelen teklif, uygun işler, üstlenilen yardımlar ve kendi talepleri yer alacaktır. **Profilim** sekmesinde bina, dönem, yardım konuları, boş saatler, sınav günleri ve laboratuvar yetkisi düzenlenecektir. Yeni öğrenci "Kaydol" dediğinde doğrudan bu sekme açılacak, kayıt bitmeden İşlerim açılmayacaktır.
+
+@@SEKIL ekran5
+
+Talepler ekranında her talebin eşleştirme durumu görünecektir. Öğrenci, başkasına teklif edilmiş bir işi de üstlenebilecektir. Tamamlanan Talepler ekranında giriş yapan öğrencinin yardım ettiği ve yardım aldığı bitmiş işler ile konulara göre geçmişi gösterilecektir.
+
 @@SEKIL ekran2
 
 KDA-S ekranında kullanıcı çevrimleri tek tek ilerletebilecektir. O anda çalışan PE'ler koyu gösterilecek, seçilen PE'nin ağırlığı, girdisi ve toplamı yan panelde okunacaktır. Alt bölümde KDA-S sonucu ile C++ sonucu karşılaştırılacaktır.
@@ -2453,10 +2515,14 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 | Durum | Mesaj |
 |---|---|
 | Aday yok | "Şu anda uygun destekçi yok. Talebin sırada bekliyor." |
-| Engelsiz yol yok | "Bu binaya engelsiz yol bulunamadı. Başka bir buluşma yeri seçebilirsin." |
+| Engelsiz yol yok | "Uygun destekçi yok; bazı destekçilere engelsiz yol bulunamadı. Buluşma binasını değiştirebilirsin." |
 | Destekçi reddetti | "Destekçi #… teklifi reddetti; yapay zeka teklifi #… numaraya gönderdi." |
 | Yardım isteği bulunamadı | "Bunu yardım isteği olarak anlayamadım. Daha açık yaz veya ne lazım olduğunu oklarla seç." |
 | Yapay zeka kapalı | "Yapay zeka kapalı: cümle anlaşılamaz, destekçi seçilemez." |
+| Numara kayıtlı değil | "Bu numara kayıtlı değil. Kaydol'a bas; kaydedince cümlene geri dönersin." |
+| Boş saat girilmemiş | "Boş saatin girilmemiş; kimseyle ortak saatin olmadığı için uygun iş bulunamadı." |
+| Giriş yapmadan üstlenme | "İş üstlenmek için önce giriş yap." |
+| Teklif reddedildi (reddedene) | "Reddettin. Teklif, varsa sıradaki uygun kişiye geçti." |
 | Dosya bozuk | "Kayıt dosyası açılamadı. Mevcut verilerin korunuyor." Ardından neden ve yedek klasörü yazılır. |
 | Yeni model reddedildi | "Yeni model daha iyi sonuç vermedi. Mevcut model kullanılmaya devam ediyor." |
 
@@ -2464,9 +2530,9 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 
 1. İhtiyaç cümleyle yazılacak, ağın anladığı alanlar gösterilecek; paket onaltılık gösterilecek ve talep Max-Heap'e eklenecektir.
 2. L1 ve hash sorgusunda isabet/ıska sayaçları izlenecektir.
-3. En öncelikli talep çekilecek, uygun olmayan adaylar Boole kapısında elenecektir.
-4. Kalan adaylar KDA-S'de çevrim çevrim puanlanacak, en yüksek puanlı kişiye teklif gidecek ve rota gösterilecektir.
-5. Teklif alan kişinin hesabına girilip teklif reddedilecek; sonucun geri bildirime eklendiği ve teklifin kendiliğinden sıradaki kişiye geçtiği gösterilecektir. Ardından yapay zeka kapatılıp hiçbir talebin eşleşmediği gösterilecektir.
+3. Sunum modundaki Eşleştirme Ayrıntısı ekranında talebin kendiliğinden eşleştiği ve uygun olmayan adayların neden elendiği gösterilecektir.
+4. Adayların KDA-S'de çevrim çevrim puanlanması izlenecek, teklifin en yüksek puanlı kişiye gittiği ve rota gösterilecektir.
+5. Teklif alan kişinin hesabına girilip teklif reddedilecek; sonucun geri bildirime eklendiği ve teklifin kendiliğinden sıradaki kişiye geçtiği gösterilecektir. Bir iş de listeden üstlenilecektir. Ardından yapay zeka kapatılacak; cümlenin anlaşılmadığı, uygun işlerin sıralanmadığı ve geriye yalnızca bir ilan panosu kaldığı gösterilecektir.
 6. Son işlem geri alınacak, veriler ve model `.bin` dosyasına kaydedilecektir.
 
 1, 2, 3–4 ve 6. adımlar, ortak proje dokümanındaki dört adımlı senaryoyu karşılamaktadır.
@@ -2561,7 +2627,11 @@ Sunumda ağın eğitilmesi beklenmeyecek, önceden eğitilmiş ağırlıklar kul
 
 **17. Cümle anlama için anahtar kelime aramak yetmez miydi?** Kurallar "haftaya", "acil" gibi açık ifadelerde güçlüdür, listede olmayan sözcükte ise yanıt veremez. Ağ yeni ifadeleri tanıyabilir, ama açık bir kelimeyi kaçırabilir. Bu nedenle ikisi birlikte kullanılacaktır. Yalnız ağ, yalnız kural ve birleşik yöntem aynı cümlelerle ölçülecek, sonuç hangisinin lehine olursa olsun yazılacaktır.
 
-**18. Yapay zeka araçları kullanılıyor mu?** Evet. Bu analizin hazırlanmasında kullanılmıştır, kodlama ve testte de kullanılacaktır. Kullanım beyan edilecek; tasarım kararları, varsayımlar ve bilinen sınırlar belgelerde açıklanacaktır.
+**18. Öğrenci işi kendisi seçebiliyorsa yapay zekaya ne gerek var?** Binlerce talep arasından kendine uygun olanı bulmak zordur ve çoğu öğrenci listeye bakmaz. Yapay zeka işi doğru kişinin önüne getirir. Üstlenme ise yardım etmek isteyeni engellememek için vardır.
+
+**19. Girişte neden şifre yok?** Ders sürümü tek bilgisayarda, sentetik veriyle çalışacaktır. Numara yalnızca kimin adına işlem yapıldığını belirler. Gerçek kullanımda üniversitenin kimlik doğrulama sistemi gerekir (6.3.6).
+
+**20. Yapay zeka araçları kullanılıyor mu?** Evet. Bu analizin hazırlanmasında kullanılmıştır, kodlama ve testte de kullanılacaktır. Kullanım beyan edilecek; tasarım kararları, varsayımlar ve bilinen sınırlar belgelerde açıklanacaktır.
 
 ## 4. GERÇEKLEŞTİRME AŞAMASI
 
@@ -2760,7 +2830,8 @@ Talep açma süresi, hatalı giriş sayısı ve ilk teklifin kabul edilme oranı
 | Görev | Başarılı sayılma koşulu |
 |---|---|
 | Not talebi aç | Yardımsız tamamlanır |
-| Üç öneriden birini seç | Seçim nedenini söyleyebilir |
+| Gelen teklifi bul ve cevapla | Yardımsız tamamlanır |
+| Kendine uygun bir iş üstlen | Neden uygun bulunduğunu söyleyebilir |
 | Yanlış talebi geri al | İşlevi bir dakika içinde bulur |
 | Engelsiz rotayı göster | Normal rotadan farkını anlar |
 
@@ -3089,18 +3160,19 @@ Program dışarıya API sunmamaktadır. Modül başlık dosyalarındaki açıkla
 
 #### 6.8.3. KULLANICI KILAVUZLARININ GÖZDEN GEÇİRİLMESİ
 
-Kısa kılavuz; talep açma, öneri seçme, sonuç bildirme, geri alma ve kaydetme adımlarını içerecektir.
+Kısa kılavuz; kayıt ve giriş, cümleyle talep açma, teklife cevap verme, iş üstlenme, sonuç bildirme, geri alma ve kaydetme adımlarını içerecektir.
 
 **Kullanıcı kılavuzunun taslağı**
 
 | Bölüm | İçerik |
 |---|---|
-| Başlangıç | Programı açma ve örnek veriyi yükleme |
-| Profil | Bina, yetkinlik ve boş saatleri girme |
-| Talep | Kategori ve aciliyet seçme |
-| Öneri | Gerekçeyi okuma, seçme, reddetme |
+| Başlangıç | Programı açma; örnek verinin kendiliğinden gelmesi |
+| Hesabım | Kaydolma, giriş, bina, konu ve boş saatleri girme |
+| Yardım İste | Cümleyi yazma, anlaşılan alanları denetleme |
+| Teklif | Gelen teklifi kabul etme veya reddetme |
+| Talepler | Listeden iş üstlenme |
 | Rota | Normal ve engelsiz yol |
-| Sonuç | Tamamlandı veya yarıda kaldı bildirimi |
+| Sonuç | Tamamlandı veya yarıda bildirimi, tamamlananları görme |
 | Geri alma | Hangi işlemlerin geri alınabildiği |
 | Kayıt | Kaydetme ve yedekten açma |
 
