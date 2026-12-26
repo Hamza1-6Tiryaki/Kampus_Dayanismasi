@@ -70,9 +70,10 @@ void FormProfilYukle(GuiDurum& d) {
 void EkranOgrenciFormCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D1_RECT_F alan, HitListesi& hitler) {
     const float sol = alan.left + 18.0f, sag = alan.right - 18.0f, ust = alan.top + 14.0f;
     const bool kayit = d.kayitDonusu >= 0;
-    c.Yazi((kayit ? L"Kaydol: Öğrenci #" : L"Hesabım: Öğrenci #") + Utf8ToWide(d.formOgrNo), R(sol, ust, sag - 360.0f, ust + 30.0f), c.baslik20, tema.yaziAna);
-    c.Yazi(L"Boş saatlerin, sana yardım edecek kişiyi bulmakta da kullanılır. Yardım etmek istersen konu da seç.", R(sol, ust + 32.0f, sag, ust + 54.0f), c.govde13, tema.yaziIkincil);
-    if (!kayit) HesapSekmeleriCiz(c, tema, d, sag, ust, hitler);
+    c.Yazi(L"Hesabım: Öğrenci #" + Utf8ToWide(d.formOgrNo), R(sol, ust, sag - 360.0f, ust + 30.0f), c.baslik20, tema.yaziAna);
+    c.Yazi(kayit ? L"Yeni kayıt: binanı, dönemini ve boş saatlerini işaretle, sonra kaydet. Yardım etmek istersen konu da seç."
+                 : L"Boş saatlerin, sana yardım edecek kişiyi bulmakta da kullanılır. Yardım etmek istersen konu da seç.", R(sol, ust + 32.0f, sag, ust + 54.0f), c.govde13, tema.yaziIkincil);
+    HesapSekmeleriCiz(c, tema, d, sag, ust, hitler);
 
     const float ky = ust + 66.0f, kAlt = ky + 440.0f, orta = sol + (sag - sol) * 0.46f;
     const D2D1_RECT_F a = R(sol, ky, orta - 6.0f, kAlt), b = R(orta + 6.0f, ky, sag, kAlt);
@@ -146,6 +147,10 @@ void EkranOgrenciFormCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
 bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool sagTik) {
     if (sagTik) return false;
     if (d.kayitDonusu < 0 && EkranHesapTikla(d, hitId, false)) return true;            // sekmeler ve cikis
+    if (hitId == HIT_HESAP_BASE + 8 && d.kayitDonusu >= 0) {      // Islerim: kayit bitmeden acilmaz
+        d.formHataMesaji = "İşlerini görmek için önce profilini kaydet.";
+        return true;
+    }
     if (hitId == HIT_FORM_VAZGEC && d.kayitDonusu >= 0) {
         d.aktifEkran = d.kayitDonusu;
         d.kayitDonusu = -1;

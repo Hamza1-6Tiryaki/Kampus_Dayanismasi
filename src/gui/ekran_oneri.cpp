@@ -50,14 +50,14 @@ D2D1_COLOR_F TalepDurumRengi(kampus::yz::TalepDurumu durum, const TemaPaleti& te
 }
 
 const wchar_t* UyumEtiketi(int puan) {
-    if (puan >= 170) return L"Uyum: Yüksek";
-    if (puan >= 100) return L"Uyum: Orta";
+    if (puan >= UYUM_YUKSEK) return L"Uyum: Yüksek";
+    if (puan >= UYUM_ORTA) return L"Uyum: Orta";
     return L"Uyum: Düşük";
 }
 
 D2D1_COLOR_F UyumRengi(int puan, const TemaPaleti& tema) {
-    if (puan >= 170) return tema.yesil;
-    if (puan >= 100) return tema.amber;
+    if (puan >= UYUM_YUKSEK) return tema.yesil;
+    if (puan >= UYUM_ORTA) return tema.amber;
     return tema.kirmizi;
 }
 

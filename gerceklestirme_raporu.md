@@ -42,7 +42,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
 | `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma, dosyadan dönen teklif ve kapatma testi | 32 | 0 |
-| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, üstlenme, otomatik eşleştirme, açılış verisi, günlük, 40.000 rastgele tıklama | 85 | 0 |
+| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, üstlenme, otomatik eşleştirme, açılış verisi, günlük, 40.000 rastgele tıklama | 87 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
@@ -267,7 +267,7 @@ Görüntüdeki talepte 500 öğrenciden 363'ü elenmiştir: 313'ünde yetkinlik 
 
 @@RESIM 00d_hesap_teklif_aydinlik|Hesabım ekranı: teklifi alan öğrencinin gördüğü
 
-Öğrenci numarasıyla giriş yapar. Kendisine gelen teklifi, yapay zekanın ona uygun bulduğu diğer işleri, üstlendiği yardımları ve kendi taleplerinin durumunu görür. Teklif gelmemiş bir işi de üstlenebilir. Teklif başka bir hesaptan veya giriş yapılmadan cevaplanamaz. Bekleyen teklif `.bin` dosyasında saklanır. Girişte şifre yoktur; numarayı bilen herkes hesaba girebilir. Bu bir ders sürümü sınırıdır.
+Öğrenci numarasıyla giriş yapar. Kendisine gelen teklifi, yapay zekanın ona orta veya yüksek uyumlu bulduğu diğer işleri, üstlendiği yardımları ve kendi taleplerinin durumunu görür. Teklif gelmemiş bir işi de üstlenebilir. Teklif başka bir hesaptan veya giriş yapılmadan cevaplanamaz. Bekleyen teklif `.bin` dosyasında saklanır. Girişte şifre yoktur; numarayı bilen herkes hesaba girebilir. Bu bir ders sürümü sınırıdır.
 
 @@RESIM 05f_oneriler_sonra_aydinlik|Geçmişten öğrenme: dört hafta sonra aynı türden talep
 

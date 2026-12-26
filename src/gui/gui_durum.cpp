@@ -236,6 +236,7 @@ void CanliOzetYenile(GuiDurum& d) {
 
 void UygunIsleriYenile(GuiDurum& d) {
     d.uygunIsSayisi = d.oturumNo == 0u ? 0 : d.sistem.Motor().uygunIsler(d.oturumNo, d.uygunIsler, 8);
+    while (d.uygunIsSayisi > 0 && d.uygunIsler[d.uygunIsSayisi - 1].puan < UYUM_ORTA) --d.uygunIsSayisi;      // puana gore sirali
 }
 
 bool OtoEslestir(GuiDurum& d, double ms) {

@@ -219,7 +219,8 @@ void DemoBaslat(GuiDurum& d, int ekDestekci = DEMO_EK_DESTEKCI);
 // Canli veri metriklerini (Ekran 0, 3, 5) gunceller.
 void CanliVeriMetrikleriniGuncelle(GuiDurum& d);
 void CanliOzetYenile(GuiDurum& d);
-void UygunIsleriYenile(GuiDurum& d);
+constexpr int UYUM_YUKSEK = 170, UYUM_ORTA = 100;   // 0..255 puan esikleri
+void UygunIsleriYenile(GuiDurum& d);                // yalnizca orta ve yuksek uyumlu isler
 // Teklifi olmayan talepleri en cok ms sure boyunca eslestirir. Arayuz bosken zamanlayiciyla cagrilir; is kalmadiysa false.
 bool OtoEslestir(GuiDurum& d, double ms);
 void OgrenilenleriYenile(GuiDurum& d);   // model veya sonuclar degisince

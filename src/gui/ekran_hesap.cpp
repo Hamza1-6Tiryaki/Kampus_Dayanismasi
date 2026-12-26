@@ -90,12 +90,14 @@ void ListeCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, HitListes
         c.TintButon(R(r.right - 86.0f, r.top + 7.0f, r.right - 8.0f, r.bottom - 7.0f), gorev ? L"Bırak" : L"Yarıda", tema.kirmizi, false, hitler.HoverMi(b), hitler, b);
     }
 }
-void UygunIslerCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, HitListesi& hitler, D2D1_RECT_F k, bool konuVar) {
+void UygunIslerCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, HitListesi& hitler, D2D1_RECT_F k, bool konuVar, bool saatVar) {
     c.Kutu(k, 12.0f, tema.yuzey1, AlfaIle(tema.mor, 0.45f), 1.0f);
     c.Yazi(L"Yapay zekanın sana uygun bulduğu işler", R(k.left + 16.0f, k.top + 8.0f, k.right - 16.0f, k.top + 32.0f), c.altBaslik15, tema.yaziAna);
     if (d.uygunIsSayisi == 0) {
         c.Yazi(!d.sistem.Motor().yzAcik() ? L"Yapay zeka kapalı. Talepler ekranından istediğin işi yine de üstlenebilirsin."
-               : (konuVar ? L"Şu anda sana uygun açık iş yok. Boş saatlerini ve konularını Profilim sekmesinden genişletebilirsin." : L"Profilim sekmesinde yardım edebileceğin konuları işaretle; sana uygun işler burada sıralansın."),
+               : (!konuVar ? L"Profilim sekmesinde yardım edebileceğin konuları işaretle; sana uygun işler burada sıralansın."
+                  : (!saatVar ? L"Boş saatin girilmemiş; kimseyle ortak saatin olmadığı için uygun iş bulunamadı. Profilim sekmesinden boş saatlerini işaretle."
+                              : L"Şu anda sana orta veya yüksek uyumlu iş yok. Boş saatlerini ve konularını genişletebilir ya da Talepler ekranından istediğin işi üstlenebilirsin.")),
                R(k.left + 16.0f, k.top + 38.0f, k.right - 16.0f, k.top + 98.0f), c.govde13, tema.yaziSoluk, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
         return;
     }
@@ -106,9 +108,10 @@ void UygunIslerCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, HitL
         if (t == nullptr) continue;
         const float y = k.top + 38.0f + static_cast<float>(i) * SATIR_H;
         const D2D1_RECT_F r = R(k.left + 12.0f, y, k.right - 12.0f, y + 44.0f);
-        const std::wstring uyum = u.puan >= 170 ? L"uyum yüksek" : (u.puan >= 100 ? L"uyum orta" : L"uyum düşük");
+        const bool yuksek = u.puan >= UYUM_YUKSEK;
+        const std::wstring uyum = yuksek ? L"uyum yüksek" : L"uyum orta";
         SatirCiz(c, tema, r, *t, uyum + (d.sunumModu ? L" (" + std::to_wstring(u.puan) + L")" : L"") + L" • " + std::to_wstring(u.mesafe) + L" m • " + std::to_wstring(u.ortakSaat) + L" ortak saat",
-                 u.puan >= 170 ? tema.yesil : (u.puan >= 100 ? tema.amber : tema.kirmizi), 96.0f);
+                 yuksek ? tema.yesil : tema.amber, 96.0f);
         const int id = HIT_HESAP_USTLEN + i;
         c.TintButon(R(r.right - 88.0f, r.top + 7.0f, r.right - 8.0f, r.bottom - 7.0f), L"Üstlen", tema.mor, false, hitler.HoverMi(id), hitler, id);
     }
@@ -178,11 +181,11 @@ bool TalebiUstlen(GuiDurum& d, std::uint32_t talepNo) {
 }
 
 void HesapSekmeleriCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, float sag, float ust, HitListesi& hitler) {
-    if (d.oturumNo == 0u) return;
-    const bool profil = d.aktifEkran == EKRAN_FORM;
+    const bool profil = d.aktifEkran == EKRAN_FORM, kayit = d.kayitDonusu >= 0;
+    if (d.oturumNo == 0u && !kayit) return;
     c.TintButon(R(sag - 352.0f, ust, sag - 242.0f, ust + 32.0f), L"İşlerim", tema.mavi, !profil, hitler.HoverMi(HIT_HESAP_ISLER), hitler, HIT_HESAP_ISLER);
     c.TintButon(R(sag - 236.0f, ust, sag - 126.0f, ust + 32.0f), L"Profilim", tema.mavi, profil, hitler.HoverMi(HIT_HESAP_PROFIL), hitler, HIT_HESAP_PROFIL);
-    c.TintButon(R(sag - 110.0f, ust, sag, ust + 32.0f), L"Çıkış Yap", tema.kirmizi, false, hitler.HoverMi(HIT_HESAP_CIKIS), hitler, HIT_HESAP_CIKIS);
+    if (!kayit) c.TintButon(R(sag - 110.0f, ust, sag, ust + 32.0f), L"Çıkış Yap", tema.kirmizi, false, hitler.HoverMi(HIT_HESAP_CIKIS), hitler, HIT_HESAP_CIKIS);
 }
 
 void EkranHesapCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D1_RECT_F alan, HitListesi& hitler) {
@@ -231,7 +234,7 @@ void EkranHesapCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D1
                R(g.left + 16.0f, g.top + 44.0f, g.right - 16.0f, g.top + 74.0f), c.govde13, d.hesapMesaji.empty() ? tema.yaziSoluk : tema.yesil);
     }
     const float ly = g.bottom + 12.0f, orta = sol + (sag - sol) * 0.5f, alt = alan.bottom - 6.0f, yari = (alt - ly - 12.0f) * 0.5f;
-    UygunIslerCiz(c, tema, d, hitler, R(sol, ly, orta - 6.0f, alt), k.yetkinlik != 0u);
+    UygunIslerCiz(c, tema, d, hitler, R(sol, ly, orta - 6.0f, alt), k.yetkinlik != 0u, (k.saat[0] | k.saat[1] | k.saat[2]) != 0u);
     ListeCiz(c, tema, d, hitler, R(orta + 6.0f, ly, sag, ly + yari), true);
     ListeCiz(c, tema, d, hitler, R(orta + 6.0f, ly + yari + 12.0f, sag, alt), false);
 }

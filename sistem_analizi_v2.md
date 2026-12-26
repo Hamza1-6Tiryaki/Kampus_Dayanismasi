@@ -692,7 +692,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-22 | Yapay zeka kapatılabilecek; kapalıyken cümle anlaşılmayacak ve sistem hiçbir talebi eşleştirmeyecektir. | Ö | H-3 |
 | FG-23 | Öğrenci numarasıyla giriş yapacak; kendisine gelen teklifi, üstlendiği yardımları ve taleplerini kendi hesabında görecektir. Bir teklifi yalnızca gönderildiği kişi cevaplayabilecektir. Profil de aynı hesabın içinde düzenlenecektir. | Z | H-1, H-3 |
 | FG-24 | Öğrenci, kendisine teklif gelmemiş bir talebi de kendi isteğiyle üstlenebilecektir. | Z | H-1 |
-| FG-25 | Giriş yapan öğrenciye, Uyum Ağı'nın onun için en yüksek puanı verdiği açık işler sıralanacaktır. | Z | H-3 |
+| FG-25 | Giriş yapan öğrenciye, Uyum Ağı'nın onun için en yüksek puanı verdiği açık işler sıralanacaktır. Düşük uyumlu işler listelenmeyecek, liste boşsa nedeni yazılacaktır. | Z | H-3 |
 | FG-26 | Tamamlanan talepler, giriş yapan öğrencinin yardım ettikleri ve aldığı yardımlar olarak gösterilecektir. | Ö | H-1 |
 
 #### 2.1.1.3. İŞLEVSEL OLMAYAN GEREKSİNİMLER
@@ -752,7 +752,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Aktör | Talep açan öğrenci |
 | Ön koşul | Öğrencinin profili kayıtlıdır |
 | Ana akış | 1. Öğrenci ihtiyacını cümleyle yazar; Anlam Ağı kategori, aciliyet ve binayı çıkarır. 2. Öğrenci sonucu onaylar ve paket oluşturulur. 3. Öncelik puanı hesaplanır. 4. Talep Max-Heap'e ve açık talepler listesine eklenir. 5. İşlem yığına yazılır. |
-| Alternatif | Yanlış anlaşılan alan oklarla düzeltilir. Cümle yardım isteği değilse talep açılmaz. Öğrenci kayıtlı değilse profil ekranına yönlendirilir, kayıttan sonra cümlesine döner. Alan geçersizse kayıt yapılmaz, hatalı alan gösterilir. Refakat kategorisi seçilirse refakat bayrağı otomatik açılır. |
+| Alternatif | Yanlış anlaşılan alan oklarla düzeltilir. Cümle yardım isteği değilse talep açılmaz. Öğrenci kayıtlı değilse Hesabım ekranının Profilim sekmesine yönlendirilir, kayıttan sonra cümlesine döner. Alan geçersizse kayıt yapılmaz, hatalı alan gösterilir. Refakat kategorisi seçilirse refakat bayrağı otomatik açılır. |
 | Sonuç | Talep AÇIK durumundadır. |
 | Gereksinim | FG-02 – FG-05, FG-20 |
 

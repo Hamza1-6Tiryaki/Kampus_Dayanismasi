@@ -88,7 +88,7 @@ static void YardimIste() {
     K(d.oturumNo == 1001u, "talebi acan kisi giris yapmis olur"); OturumKapat(d); d.yardimOgrStr = "4000000"; EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); K(!EkranYardimTikla(d, AC, false), "kayitsiz ogrenci talep acamaz");
     {   // Kaydol: numara dolu profil ekrani, kayittan sonra ayni cumleye donus
         const int KAYDOL = HIT_YARDIM_BASE + 13; const std::wstring metin = d.yardimMetin; const int kat = d.yardimAnlam.kategori; const int kisi = m.destekciSayisi(); const std::size_t talep = d.canliTalepler.size();
-        K(EkranYardimTikla(d, KAYDOL, false) && d.aktifEkran == EKRAN_FORM && d.formOgrNo == "4000000" && d.formBina == static_cast<std::uint32_t>(d.yardimAnlam.bina) && d.formYetkinlik == 0u && d.formSaat[0] == 0u, "Kaydol numara dolu ve ornek bilgiler bos olarak profil ekranini acar");
+        K(EkranYardimTikla(d, KAYDOL, false) && d.aktifEkran == EKRAN_FORM && d.formOgrNo == "4000000" && d.formBina == static_cast<std::uint32_t>(d.yardimAnlam.bina) && d.formYetkinlik == 0u && d.formSaat[0] == 0u, "Kaydol numara dolu ve ornek bilgiler bos olarak profil ekranini acar"); K(EkranOgrenciFormTikla(d, HIT_HESAP_BASE + 8, false) && d.aktifEkran == EKRAN_FORM && !d.formHataMesaji.empty(), "kayit bitmeden Islerim acilmaz");
         K(EkranOgrenciFormTikla(d, HIT_FORM_YAYINLA, false) && d.aktifEkran == EKRAN_YARDIM && m.destekciSayisi() == kisi && d.canliTalepler.size() == talep && d.yardimVar, "Vazgec kaydetmeden ve talep acmadan doner");
         EkranYardimTikla(d, KAYDOL, false); EkranOgrenciFormTikla(d, HIT_FORM_KAYDET, false);
         K(d.aktifEkran == EKRAN_YARDIM && m.destekciSayisi() == kisi + 1 && d.yardimMetin == metin && d.yardimVar && d.yardimAnlam.kategori == kat && d.yardimOgrStr == "4000000" && !EkranYardimTikla(d, KAYDOL, false), "kayittan sonra cumleye doner");
@@ -138,6 +138,10 @@ static void Ustlenme() {
     std::uint32_t aday = 0u; for (std::uint32_t n = 1001u; n <= 1014u && !aday; ++n) if (OturumAc(d, n) && d.uygunIsSayisi > 1) aday = n;
     bool sirali = aday != 0u; for (int i = 0; i < d.uygunIsSayisi; ++i) { m.talepGetir(d.uygunIsler[i].talepNo, b); sirali = sirali && b.ogrNo != aday && b.teklifNo != aday && b.durum != yz::TalepDurumu::ESLESTI && (i == 0 || d.uygunIsler[i].puan <= d.uygunIsler[i - 1].puan); } K(sirali, "uygun isler puana gore sirali");
     const std::uint32_t is = d.uygunIsler[0].talepNo; K(EkranHesapTikla(d, ONERI, false) && m.talepGetir(is, b) && b.destekciNo == aday, "onerilen is hesaptan ustlenilir"); const std::uint32_t isteyen = b.ogrNo;
+    {   // Dusuk uyumlu is listelenmez: bos saati olmayan kisi (ortak saat 0)
+        static GuiDurum e; DemoBaslat(e); auto& n = e.sistem.Motor(); yz::DestekciKaydi x; x.ogrNo = 250710060u; x.yetkinlik = 63u; n.destekciKaydet(x, asm_cekirdek::Paketle_ASM(0u, 1u, 0u, 4u, 0u)); uygulama::UygunIs ham[8]; const int hepsi = n.uygunIsler(x.ogrNo, ham, 8); OturumAc(e, x.ogrNo); int dusuk = 0, beklenen = 0; for (int i = 0; i < hepsi; ++i) beklenen += ham[i].puan >= UYUM_ORTA; for (int i = 0; i < e.uygunIsSayisi; ++i) dusuk += e.uygunIsler[i].puan < UYUM_ORTA;
+        std::printf("  bos saatsiz kisi: %d is, orta ve ustu %d\n", hepsi, beklenen); K(hepsi > beklenen && dusuk == 0 && e.uygunIsSayisi == beklenen, "yalniz orta ve yuksek uyumlu isler listelenir");
+    }
     // Tamamlama yalniz isteyenin hesabinda
     const std::size_t biten = d.canliGecmis.size(); EkranHesapTikla(d, TAMAM, false); m.talepGetir(is, b); K(b.durum == yz::TalepDurumu::ESLESTI, "yardim eden tamamlandi diyemez"); OturumAc(d, isteyen);
     for (int i = 0; i < 3; ++i) { m.talepGetir(is, b); if (b.durum == yz::TalepDurumu::ESLESTI) EkranHesapTikla(d, TAMAM + i, false); } m.talepGetir(is, b); K(b.durum == yz::TalepDurumu::TAMAM && d.canliGecmis.size() == biten + 1u && d.canliGecmis[0].no == is && d.canliGecmis[0].destekciNo == aday, "isteyen tamamlar, is tamamlananlara gecer");
