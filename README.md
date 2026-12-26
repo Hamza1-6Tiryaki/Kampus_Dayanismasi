@@ -48,6 +48,7 @@ Visual Studio'da `KampusDayanisma.sln` dosyasını açıp platformu **Win32** se
 | `src/gui` | Direct2D arayüz |
 | `test` | Testler ve ölçüm programları |
 | `ornek_veri` | Toplu yükleme için örnek CSV dosyaları ve üretici |
+| `eski_surum` | Kasım 2026'daki ilk sürüm ve sprint raporları; derlemeye katılmaz |
 
 Tasarım: `sistem_analizi_v2.md`. Test ve ölçüm sonuçları: `gerceklestirme_raporu.md`. İkisinin PDF'ini `python -X utf8 rapor_olustur.py` üretir.
 
