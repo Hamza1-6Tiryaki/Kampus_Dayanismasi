@@ -58,7 +58,7 @@ void EkranYardimCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D
     const float sol = alan.left + 18.0f, sag = alan.right - 18.0f, ust = alan.top + 14.0f;
     const bool acik = d.sistem.Motor().yzAcik();
     c.Yazi(L"Ne lazım? Yaz, yapay zeka doğru kişiyi bulsun", R(sol, ust, sag, ust + 30.0f), c.baslik20, tema.yaziAna);
-    c.Yazi(L"Cümleni anlar, kategoriyi, aciliyeti ve binayı çıkarır; sonra en uygun destekçiye teklifi kendisi gönderir.",
+    c.Yazi(L"Cümleni anlar, kategoriyi, aciliyeti ve binayı çıkarır; sonra işi en uygun kişiye kendisi gönderir.",
            R(sol, ust + 32.0f, sag, ust + 54.0f), c.govde13, tema.yaziIkincil);
     float y = ust + 64.0f;
     if (!acik) {
@@ -182,7 +182,9 @@ bool EkranYardimTikla(GuiDurum& d, int hitId, bool sagTik) {
         d.yardimMetin.clear();
         d.yardimVar = false;
         d.yardimMesaj.clear();
-        OneriEkraniAc(d, talep);
+        OneriEkraniAc(d, talep);                     // puanlama KDA-S'de yapilir; ayrinti sunum modunda gorulur
+        d.aktifEkran = EKRAN_HESAP;
+        d.hesapMesaji = "Talep #" + std::to_string(talep) + " açıldı. " + (d.seciliTalep.teklifNo != 0u ? "Yapay zeka işi #" + std::to_string(d.seciliTalep.teklifNo) + " numaraya gönderdi." : d.oneriDurumMesaji);
         return true;
     }
     return false;

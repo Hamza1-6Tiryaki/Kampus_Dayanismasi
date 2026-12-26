@@ -37,9 +37,9 @@ void GecmiseYaz(Gecmis& g, std::int8_t ozMesafe, bool kabul);     // bir onerini
 void KisiOznitelikleri(std::int8_t* oz, const DestekciKaydi& d, int kategori, const Gecmis& kisi, const Gecmis& kampus);
 int SonYediGunKabul(const DestekciKaydi& d, std::uint32_t gun);
 
-// mesafe < 0: yol yok. Uygunsa aday doldurulur.
+// mesafe < 0: yol yok. Uygunsa aday doldurulur. gonullu: kisi isi kendi istegiyle aliyor; yetkinlik ve Boole kapisi aranmaz.
 Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const PaketVerisi& dPaket, int dBolge,
-                       int mesafe, std::uint32_t gun, Aday& aday, const Gecmis* kisi = nullptr);
+                       int mesafe, std::uint32_t gun, Aday& aday, const Gecmis* kisi = nullptr, bool gonullu = false);
 // Sinirda olmayan aday varsa sinirdakileri cikarir ve cikarilan sayiyi doner. Hepsi sinirdaysa listeye dokunmaz,
 // hepsiSinirda = true yapar; bu durumda once en az gorevi olan onerilir.
 int HaftalikSinirUygula(Aday* adaylar, int& sayi, bool& hepsiSinirda);

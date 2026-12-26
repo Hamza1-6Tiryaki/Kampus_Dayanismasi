@@ -64,19 +64,19 @@ int SonYediGunKabul(const DestekciKaydi& d, std::uint32_t gun) {
 }
 
 Elenme AdayDegerlendir(const TalepGirdisi& t, const DestekciKaydi& d, const PaketVerisi& dp, int dBolge,
-                       int mesafe, std::uint32_t gun, Aday& a, const Gecmis* kisi) {
+                       int mesafe, std::uint32_t gun, Aday& a, const Gecmis* kisi, bool gonullu) {
     if (mesafe < 0) return Elenme::YOL_YOK;
     if (d.aktifGorev >= AKTIF_GOREV_SINIRI) return Elenme::GOREV_SINIRI;
     a = Aday{};
     a.B = ((d.yetkinlik >> (t.paket.kategori & 0x0Fu)) & 1u) != 0u;
-    if (!a.B) return Elenme::YETKINLIK;
+    if (!a.B && !gonullu) return Elenme::YETKINLIK;
     std::uint32_t ortak = 0u;
     for (int i = 0; i < 3; ++i) ortak += asm_cekirdek::OrtakSaat_ASM(t.saat[i], d.saat[i]);
     a.A = dBolge == t.bolge;
     a.C = ortak > 0u;
     a.D = ((d.sinavGun >> (gun % 7u)) & 1u) != 0u;
-    const std::uint8_t bayrak = static_cast<std::uint8_t>((a.A ? BAYRAK_A : 0u) | BAYRAK_B | (a.C ? BAYRAK_C : 0u) | (a.D ? BAYRAK_D : 0u));
-    if (!asm_cekirdek::EslesmeUygunMu_ASM(bayrak)) return Elenme::UYGUNLUK;
+    const std::uint8_t bayrak = static_cast<std::uint8_t>((a.A ? BAYRAK_A : 0u) | (a.B ? BAYRAK_B : 0u) | (a.C ? BAYRAK_C : 0u) | (a.D ? BAYRAK_D : 0u));
+    if (!asm_cekirdek::EslesmeUygunMu_ASM(bayrak) && !gonullu) return Elenme::UYGUNLUK;
 
     a.mesafe = mesafe;
     a.ortakSaat = static_cast<int>(ortak);

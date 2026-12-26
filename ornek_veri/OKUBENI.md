@@ -15,6 +15,8 @@ Bu klasördeki `ogrenciler.csv` ve `talepler.csv` sentetik örnektir. Kendi veri
 | `bos_saat` | `Pzt 08-12 \| Çar 13-17`; günler Pzt–Cum, saatler 8–24; `hepsi`; boş bırakılırsa boş saati yok sayılır | Evet |
 | `sinav_gunu` | `Sal` veya `Sal \| Per` | Hayır |
 | `lab_yetkisi` | `evet` / `hayır` | Hayır |
+| `teklif`, `kabul`, `tamamlanan` | Geçmiş sayıları; tamamlanan ≤ kabul ≤ teklif | Hayır |
+| `deneyim` | Tamamlananların konusu: `not:3 \| lab:1` | Hayır |
 
 Kayıtlı bir öğrenci dosyada yeniden geçerse profili güncellenir, geçmişi korunur.
 
@@ -36,6 +38,6 @@ Aynı talep dosyası iki kez eklenirse talepler de iki kez açılır.
 - Ayırıcı noktalı virgül, virgül veya sekme olabilir. Sütun sırası önemli değildir.
 - Hatalı satır atlanır; sonuç penceresi satır numarasını ve nedenini gösterir.
 - En fazla 4.095 talep tutulabilir (12 bitlik talep numarası).
-- Örnekler 10.000 öğrenci ve 4.000 talep içerir. Başka sayıda üretmek için (mevcut örneklerin üzerine yazar): `python -X utf8 uret.py 500 300`
+- Örnekler 20.000 öğrenci ve 4.000 talep içerir; geçmişler uydurmadır. Yalnız geçmişi yeniden yazmak için: `python -X utf8 uret.py gecmis`. Başka sayıda üretmek için (mevcut örneklerin üzerine yazar): `python -X utf8 uret.py 500 300`
 
 **Açılışta yükleme:** Grafik program açılırken bu klasördeki `ogrenciler.csv` ve `talepler.csv` dosyalarını kendiliğinden ekler. Klasör programın yanında veya en çok üç üst klasörde aranır. Programı başka bilgisayara taşırken `ornek_veri` klasörünü de yanına koy.

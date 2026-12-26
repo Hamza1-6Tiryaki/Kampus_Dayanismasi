@@ -35,11 +35,6 @@ constexpr int EKRAN_TEST     = 12;
 constexpr int EKRAN_SAYISI   = 13;
 
 // Ortak metin kutusu odak ID'leri (KlavyeKarakterIsle + ogrenci ekranlari paylasir)
-constexpr int HIT_INPUT_ARAMA_OGR  = HIT_OGR_AKIS_BASE + 1;     // 7001
-constexpr int HIT_INPUT_FORM_OGR   = HIT_OGR_FORM_BASE + 1;     // 8001
-constexpr int HIT_INPUT_FORM_BEK   = HIT_OGR_FORM_BASE + 2;     // 8002
-constexpr int HIT_INPUT_KUYRUK_OGR = HIT_OGR_TOPLULUK_BASE + 1; // 9001
-constexpr int HIT_INPUT_NOBET_OGR  = HIT_OGR_TOPLULUK_BASE + 2; // 9002
 constexpr int HIT_INPUT_METIN      = HIT_YARDIM_BASE + 1;       // serbest cumle
 constexpr int HIT_INPUT_YARDIM_OGR = HIT_YARDIM_BASE + 2;
 
@@ -103,8 +98,8 @@ struct GuiDurum {
 
     bool koyuTema = true;
     bool sunumModu = false; // VARSAYILAN FALSE: Acilista saf ogrenci uygulamasi (0..4)
-    // Ogrenci (0..6): Yardim Iste, Hesabim, Aktif Talepler, Profil & Yeni Talep, Kampus Rotasi, Sira/Nobet/Gecmis, Eslestirme
-    // Sunum   (7..12): 32-Bit & Karnaugh, L1 & Veri Yapilari, KDA-32, KDA-S, Model, Test & Demo
+    // Ogrenci menusu: Yardim Iste, Hesabim (Profilim sekmesi EKRAN_FORM), Talepler, Tamamlanan Talepler, Kampus Rotasi
+    // Sunum menusu: Eslestirme Ayrintisi ve donanim ekranlari
     int aktifEkran = EKRAN_YARDIM;
     int hoverHitId = -1;
     int odakliGirdiId = -1;
@@ -123,25 +118,18 @@ struct GuiDurum {
     int kayitDonusu = -1;                // profil ekrani Kaydol'dan acildiysa kayittan sonra donulecek ekran
 
     // Ogrenci Uygulamasi (Ekran 0, 1, 3) durumlari
-    std::string aramaOgrNoStr;
-    std::string aramaSonucMetni;
     int kategoriFiltre = -1; // -1=Tumu, 0..5 kategori
-    int talepSayfa = 0;      // aktif talep listesi, sayfa basina 6
+    int talepSayfa = 0;      // talep listesinin sayfasi
     std::string sonEslesmeOzeti;
 
     std::string formOgrNo = "1001";
-    std::uint32_t formKat = 0u;
-    std::uint32_t formAcil = 10u;
     std::uint32_t formBina = 0u;
     std::uint32_t formDonem = 4u;
-    std::uint32_t formBayrak = 0u;
     std::uint16_t formYetkinlik = 0x2Du;
     std::uint32_t formSaat[3] = {0x0F0F0F0Fu, 0x00FF00FFu, 0x00FFu};
     std::uint8_t  formSinavGun = 0x01u;
     bool          formLabYetki = false;
-    bool          formRefakat = false;
     bool          formProfilKayitli = false;
-    std::string formBeklemeStr = "1";
     std::string formHataMesaji;
 
     // Oneriler ekrani durumu
@@ -163,15 +151,15 @@ struct GuiDurum {
     bool modelGeriOnayBekliyor = false;
     std::string modelDurumMesaji;
 
-    std::string kuyrukOgrNoStr = "2026105";
-    std::string nobetOgrNoStr = "2026110";
-    int gecmisSeciliIndeks = 0;
 
     std::vector<AktifTalepKart> canliTalepler;
-    std::vector<std::uint32_t> canliKuyruk;
-    std::vector<std::uint32_t> canliNobetListesi;
-    std::uint32_t aktifNobetci = 0u;
-    std::vector<std::string> canliGecmis;
+    std::vector<kampus::uygulama::TalepBilgisi> canliGecmis;   // tamamlanan talepler, yeniden eskiye
+    // Otomatik eslestirme: teklifi olmayan acik taleplerin canliTalepler'deki siralari
+    std::vector<std::size_t> otoKuyruk;
+    std::size_t otoSira = 0u;
+    int otoGonderilen = 0;
+    kampus::uygulama::UygunIs uygunIsler[8]{};     // giren ogrenciye en uygun acik isler
+    int uygunIsSayisi = 0;
 
     // Sunum Modu — EAX & Karnaugh
     std::uint32_t kat = 3u;
@@ -223,7 +211,7 @@ struct GuiDurum {
     GuiDurum();
 };
 
-// Baslangicta 12 profil, Sekil 3.4 (9 bina B0..B8), 6 talep, kuyruk ve nobet yukler.
+// Baslangicta 12 profil, Sekil 3.4 (9 bina B0..B8) ve 6 talep yukler.
 // Elle yazilmis 14 destekciye ekDestekci kadar sentetik destekci eklenir (numara 1015'ten baslar, her acilista ayni).
 constexpr int DEMO_EK_DESTEKCI = 486;            // toplam 500
 void DemoBaslat(GuiDurum& d, int ekDestekci = DEMO_EK_DESTEKCI);
@@ -231,6 +219,9 @@ void DemoBaslat(GuiDurum& d, int ekDestekci = DEMO_EK_DESTEKCI);
 // Canli veri metriklerini (Ekran 0, 3, 5) gunceller.
 void CanliVeriMetrikleriniGuncelle(GuiDurum& d);
 void CanliOzetYenile(GuiDurum& d);
+void UygunIsleriYenile(GuiDurum& d);
+// Teklifi olmayan talepleri en cok ms sure boyunca eslestirir. Arayuz bosken zamanlayiciyla cagrilir; is kalmadiysa false.
+bool OtoEslestir(GuiDurum& d, double ms);
 void OgrenilenleriYenile(GuiDurum& d);   // model veya sonuclar degisince
 
 // Ekran 6 (KDA-32) icin secili demo + 4 senaryo CPI onbellegini tek seferde hesaplar.

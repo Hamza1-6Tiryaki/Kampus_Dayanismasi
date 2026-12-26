@@ -10,18 +10,19 @@ Uygulama tamamlanmıştır. Aşağıdaki sonuçlar çalışan C++ sürümünden 
 
 | Gereksinim | Durum | Kanıt |
 |---|---|---|
-| FG-01 – FG-03 | Tamam | Profil ve talep formu, `test_gui` |
+| FG-01 – FG-03 | Tamam | Hesabım ve Yardım İste ekranları, `test_gui` |
 | FG-04, FG-05 | Tamam | T-03, T-10, T-22 |
 | FG-06 – FG-09 | Tamam | T-17, T-18, `test_motor` |
 | FG-10, FG-13 | Tamam | YZ-8: 297 geri almanın tamamı önceki duruma bayt bayt döndü |
 | FG-11, FG-12 | Tamam; yeniden eğitimin ek kazancı yok | YZ-7 ve bölüm 4 |
 | FG-14 | Tamam | T-21, YZ-4, YZ-9 |
 | FG-15, FG-16 | Tamam | YZ-1, KDA-S ekranı, bölüm 5 |
-| FG-17 | Tamam | Bekleme sırası ve nöbet ekranı |
+| FG-17 | Tamam | Konsol menüsü; öğrenci arayüzünden kaldırıldı |
 | FG-19 | Tamam | Dosya seçme penceresi, `test_gui` |
 | FG-20 | Tamam; gerçek öğrenci mesajıyla denenmedi | YZ-11, bölüm 3 |
 | FG-21, FG-22 | Tamam | YZ-12: `test_anlam`, `test_gui` |
 | FG-23 | Tamam; şifre yok | `test_gui`: başkasının teklifi cevaplanamıyor |
+| FG-24 – FG-26 | Tamam | `test_gui`: üstlenme, uygun işler, tamamlananlar |
 | FG-18 | Yapılmadı | İsteğe bağlıydı; eğitim grafiği arayüze eklenmedi |
 
 Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; sürüm 3, hesap çekirdeği, simülatör, Anlam Ağı ve eşleştirme motoru Claude Code yardımıyla geliştirilmiştir. Anlam Ağı'nın doğal eğitim ve sınav cümleleri, kod gösterilmeden Antigravity üzerinden farklı modellere yazdırılmıştır. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
@@ -41,7 +42,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
 | `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma, dosyadan dönen teklif ve kapatma testi | 32 | 0 |
-| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, açılış verisi, günlük, 40.000 rastgele tıklama | 70 | 0 |
+| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, üstlenme, otomatik eşleştirme, açılış verisi, günlük, 40.000 rastgele tıklama | 85 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
@@ -133,7 +134,9 @@ Uyum Ağı on durumun hepsinde iki sabit yöntemi geçmiştir. Son satırda üç
 
 Bir cümle KDA-S'de 23.816 çevrim sürmüş, analizdeki hesapla aynı çıkmıştır. Rastgele 40 girdide KDA-S ve x86 sonuçları aynıdır. Yazılım benzetimi bir cümleyi yaklaşık 3,5 ms'de, x86 yordamı 0,07 ms'de çözer.
 
-**YZ-12: Kendiliğinden eşleştirme.** 40 talebe tek işlemde 40 farklı kişi seçilmiştir. 4.000 rastgele teklif, kabul, ret, sonuç ve geri alma adımının hiçbirinde bir kişide iki bekleyen teklif oluşmamıştır. Yapay zeka kapatıldığında hiçbir cümle çözülmemiş, hiçbir talep eşleşmemiştir.
+**YZ-12: Kendiliğinden eşleştirme.** 40 talebe tek işlemde 40 farklı kişi seçilmiştir. 4.000 rastgele teklif, kabul, ret, sonuç ve geri alma adımının hiçbirinde bir kişide iki bekleyen teklif oluşmamıştır. Yapay zeka kapatıldığında hiçbir cümle çözülmemiş, sistem hiçbir talebi eşleştirmemiştir.
+
+Eşleştirme için düğmeye basılmaz. Program açılınca bütün açık talepler arka planda sırayla eşleştirilir. 20.500 öğrenci ve 4.006 talepte bu iş arayüz kullanılırken yaklaşık 80 saniyede bitmiş, her talebe bir teklif gitmiştir (Release). KDA-S benzetimi bu miktarda talep için yavaş kaldığından (talep başına yaklaşık 35 ms) toplu eşleştirmede aynı hesabı yapan x86 yordamı kullanılır; talep başına 13 ms sürer. İki yolun aynı kişileri aynı puanla seçtiği beş örnek talepte sınanmıştır. Yeni açılan talep ve ret sonrasındaki eşleştirme KDA-S'de yapılır.
 
 ## 4. KULLANIRKEN ÖĞRENME
 
@@ -244,7 +247,7 @@ Kod incelemesi, kodu yazandan farklı bir yapay zeka aracına yaptırılmıştı
 
 ## 7. ÇALIŞAN PROGRAMIN EKRANLARI
 
-Program açılırken `ornek_veri` klasöründeki sentetik dosyaları yükler: 20.000 öğrenci ve 4.000 talep. Bunlar, geçmişi olan 500 destekçinin ve 6 talebin üzerine eklenir; toplam 20.500 öğrenci ve 4.006 açık talep olur. Yükleme Release sürümünde yaklaşık 0,3 saniye sürer. Klasör bulunamazsa program yalnızca 500 destekçiyle açılır. Aşağıdaki görüntüler okunaklı olması için bu küçük veriyle alınmıştır.
+Program açılırken `ornek_veri` klasöründeki sentetik dosyaları yükler: 20.000 öğrenci ve 4.000 talep. Yardım edebileceği konu olan 18.429 öğrenciye sentetik bir yardım geçmişi yazılmıştır; konusu olmayan 1.571 öğrencinin geçmişi boştur. Bu veriler elle hazırlanan 500 destekçinin ve 6 talebin üzerine eklenir; toplam 20.500 öğrenci ve 4.006 açık talep olur. Yükleme Release sürümünde yaklaşık 0,5 saniye sürer. Klasör bulunamazsa program yalnızca 500 destekçiyle açılır. Aşağıdaki görüntüler okunaklı olması için bu küçük veriyle alınmıştır.
 
 500 destekçinin 14'ü elle yazılmış, 486'sı farklı yetkinlik, haftalık program, sınav günü ve geçmişle üretilmiştir; yaklaşık beşte biri hiç görev almamış yeni gönüllüdür. Görüntüler bu veriyle çalışan programdan alınmıştır.
 
@@ -252,11 +255,11 @@ Program açılırken `ornek_veri` klasöründeki sentetik dosyaları yükler: 20
 
 Program bu ekranla açılır. Öğrenci ihtiyacını yazar, Anlam Ağı üç alanı güven yüzdesiyle gösterir. Yanlış alan oklarla düzeltilir. Numarası kayıtlı olmayan öğrenci aynı yerdeki "Kaydol" düğmesiyle profilini açar ve cümlesine geri döner. Düğmeye basılınca talep açılır ve teklif, seçilen kişiye kendiliğinden gider.
 
-@@RESIM 02_profil_talep_aydinlik|Profil ve talep ekranı
+@@RESIM 02_profil_aydinlik|Hesabım ekranı, Profilim sekmesi
 
-Profil ekranında yetkinlikler, haftalık boş saatler ve sınav günleri girilir. A, B, C ve D bayrakları bu bilgilerden her aday için ayrı hesaplanır.
+Profilim sekmesinde bina, dönem, yardım konuları, haftalık boş saatler ve sınav günleri girilir. A, B, C ve D bayrakları bu bilgilerden her aday için ayrı hesaplanır.
 
-@@RESIM 05b_oneriler_sunum_aydinlik|Yapay zekanın eşleştirmesi (sunum modu)
+@@RESIM 05b_oneriler_sunum_aydinlik|Eşleştirme Ayrıntısı ekranı (yalnızca sunum modunda)
 
 Görüntüdeki talepte 500 öğrenciden 363'ü elenmiştir: 313'ünde yetkinlik yoktur, 38'i haftalık sınırdadır, 10'u Boole kapısından geçmemiştir, 1'i görev sınırındadır, 1'i talebin sahibidir. Uyum Ağı kalan 137 adayı puanlamıştır. Teklif #1353'e gönderilmiştir. Bu kişi 480 metre uzaktadır; 100 metredeki #1026 üçüncüdür. #1353'ün 12 ortak saati ve %100 kabul geçmişi, #1026'nın 4 ortak saati ve %85 kabul geçmişi vardır. En yakın aday her zaman en uygun aday değildir.
 
@@ -264,7 +267,7 @@ Görüntüdeki talepte 500 öğrenciden 363'ü elenmiştir: 313'ünde yetkinlik 
 
 @@RESIM 00d_hesap_teklif_aydinlik|Hesabım ekranı: teklifi alan öğrencinin gördüğü
 
-Öğrenci numarasıyla giriş yapar. Kendisine gelen teklifi, üstlendiği yardımları ve kendi taleplerinin durumunu görür. Teklif başka bir hesaptan veya giriş yapılmadan cevaplanamaz. Bekleyen teklif `.bin` dosyasında saklanır. Girişte şifre yoktur; numarayı bilen herkes hesaba girebilir. Bu bir ders sürümü sınırıdır.
+Öğrenci numarasıyla giriş yapar. Kendisine gelen teklifi, yapay zekanın ona uygun bulduğu diğer işleri, üstlendiği yardımları ve kendi taleplerinin durumunu görür. Teklif gelmemiş bir işi de üstlenebilir. Teklif başka bir hesaptan veya giriş yapılmadan cevaplanamaz. Bekleyen teklif `.bin` dosyasında saklanır. Girişte şifre yoktur; numarayı bilen herkes hesaba girebilir. Bu bir ders sürümü sınırıdır.
 
 @@RESIM 05f_oneriler_sonra_aydinlik|Geçmişten öğrenme: dört hafta sonra aynı türden talep
 
@@ -296,7 +299,7 @@ H-4 karşılanmıştır: sistem her sonuçtan sonra kişi ve kampüs geçmişini
 
 ## 9. SONUÇLARLA İLGİLİ SORULAR
 
-**Sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. Cümleyi Anlam Ağı, kelime kurallarının desteğiyle çözer; kişiyi Uyum Ağı seçer, teklifi ve ret sonrasındaki yeni teklifi sistem gönderir. Yapay zeka kapatıldığında hiçbir talep eşleşmez. Talep sırası ve güvenlik sınırları bilerek formül ve kurallarda, kabul kararı destekçide bırakılmıştır.
+**Sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. Cümleyi Anlam Ağı, kelime kurallarının desteğiyle çözer; kişiyi Uyum Ağı seçer, teklifi ve ret sonrasındaki yeni teklifi sistem gönderir. Yapay zeka kapatıldığında sistem kimseyi eşleştirmez; geriye, öğrencilerin listeden kendi istekleriyle iş aldığı bir ilan panosu kalır. Talep sırası ve güvenlik sınırları bilerek formül ve kurallarda, kabul kararı destekçide bırakılmıştır.
 
 **Cümleyi ağ mı anlıyor, kelime araması mı?** İkisi birlikte, ama asıl iş ağdadır. Kapalı sınavda yalnız ağ %79,0, yalnız kelime araması %67,7, ikisi birlikte %87,7 doğru talep vermiştir. Kişi seçimini ise yalnızca Uyum Ağı yapar; ilk seçimde en yakın yöntemden 19,4 puan daha başarılıdır.
 

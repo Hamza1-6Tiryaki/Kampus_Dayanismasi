@@ -106,7 +106,7 @@ Tablo Oku(const std::string& metin) {
         const bool bos = std::all_of(s.begin(), s.end(), [](const std::string& x) { return Sade(x).empty(); });
         if (!bos && baslik) {
             static const std::map<std::string, std::string> ESLER = {{"no", "ogrenci no"}, {"numara", "ogrenci no"}, {"ogrenci", "ogrenci no"}, {"ogrenci numarasi", "ogrenci no"}, {"ogr no", "ogrenci no"},
-                {"bos saatler", "bos saat"}, {"saat", "bos saat"}, {"yetkinlikler", "yetkinlik"}, {"sinav gunleri", "sinav gunu"}, {"sinav", "sinav gunu"}, {"lab", "lab yetkisi"}, {"bekleme", "bekleme gunu"}};
+                {"bos saatler", "bos saat"}, {"saat", "bos saat"}, {"yetkinlikler", "yetkinlik"}, {"sinav gunleri", "sinav gunu"}, {"sinav", "sinav gunu"}, {"lab", "lab yetkisi"}, {"bekleme", "bekleme gunu"}, {"gelen teklif", "teklif"}, {"tamam", "tamamlanan"}};
             for (std::size_t k = 0u; k < s.size(); ++k) {
                 std::string ad = Sade(s[k]);
                 const auto e = ESLER.find(ad);
@@ -219,6 +219,23 @@ TopluSonuc CsvYukle(KontrolBirimi& kontrol, const std::string& icerik, int binaS
             if (lab == "evet" || lab == "1" || lab == "var" || lab == "x") p.bayrak = static_cast<std::uint8_t>(p.bayrak | BAYRAK_LAB_YETKI);
             else if (!lab.empty() && lab != "hayir" && lab != "0" && lab != "yok" && lab != "-") neden = "lab yetkisi evet veya hayır olmalı";
             if (neden.empty()) BosSaat(al("bos saat"), k.saat, neden);
+            // Istege bagli gecmis sutunlari; programda gecmisi olan ogrencinin sayaclari korunur.
+            if (neden.empty() && t.sutun.count("teklif") != 0u && k.oneri == 0u) {
+                std::uint32_t o = 0u, ka = 0u, ta = 0u, toplam = 0u;
+                const auto say = [&](const char* ad, std::uint32_t& n) { return Sade(al(ad)).empty() || Sayi(al(ad), n); };
+                bool ok = say("teklif", o) && say("kabul", ka) && say("tamamlanan", ta) && ta <= ka && ka <= o && o <= 1000u;
+                for (const std::string& y : Parcala(al("deneyim"))) {      // "not:3 | lab:1"
+                    const std::size_t i = y.find(':');
+                    std::uint32_t n = 0u;
+                    const int kat = i == std::string::npos ? -1 : Kategori(Sade(y.substr(0u, i)));
+                    ok = ok && kat >= 0 && Sayi(y.substr(i + 1u), n) && n <= 15u;
+                    if (!ok) break;
+                    k.deneyim[kat] = static_cast<std::uint8_t>(n);
+                    toplam += n;
+                }
+                if (!ok || toplam > ta) neden = "geçmiş geçersiz (tamamlanan ≤ kabul ≤ teklif; deneyim örneği: not:3 | lab:1)";
+                k.oneri = o; k.kabul = ka; k.tamam = ta;
+            }
             if (neden.empty()) {
                 const std::uint32_t paket = asm_cekirdek::Paketle_ASM(p);
                 kontrol.ProfilEkleVeyaGuncelle(ogr, paket);

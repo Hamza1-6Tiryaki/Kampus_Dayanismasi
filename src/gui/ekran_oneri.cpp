@@ -172,7 +172,7 @@ void EkranOneriCiz(D2dCizici& c,
     const float gen = sag - sol;
 
     // Baslik + "Yapay zeka onerisi" etiketi + sag dugmeler
-    c.Yazi(L"Yapay Zeka Eşleştirmesi", OneriRect(sol, ust, sol + 270.0f, ust + 30.0f),
+    c.Yazi(L"Eşleştirme Ayrıntısı", OneriRect(sol, ust, sol + 270.0f, ust + 30.0f),
            c.baslik20, tema.yaziAna);
     RozetCiz(c, OneriRect(sol + 276.0f, ust + 2.0f, sol + 416.0f, ust + 28.0f),
              d.sistem.Motor().yzAcik() ? L"Yapay zeka açık" : L"Yapay zeka kapalı", d.sistem.Motor().yzAcik() ? tema.mor : tema.kirmizi);
@@ -609,6 +609,19 @@ bool EkranOneriTikla(GuiDurum& d, int hitId, bool sagTik) {
     }
 
     return false;
+}
+
+void SonIslemiGeriAl(GuiDurum& d) {
+    std::string ozet;
+    if (d.sistem.Motor().geriAl(ozet)) {
+        CanliOzetYenile(d);
+        OneriEkraniGuncelle(d);
+        d.hesapMesaji.clear();
+        OlayEkle(d, "Geri alındı: " + ozet);
+    } else {
+        const std::string& h = d.sistem.Motor().hata();
+        GunlukEkle(d, h.empty() ? "Geri alınacak işlem yok." : ("Geri alma: " + h));
+    }
 }
 
 // Teklifin cevabi. Ret gelirse ag kalan adaylari yeniden puanlar ve teklifi kendisi gonderir.

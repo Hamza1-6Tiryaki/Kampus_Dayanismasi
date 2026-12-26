@@ -65,6 +65,12 @@ struct OgrenmeSatiri {
     int oneri = 0, kabul = 0, tamam = 0;   // yalnizca defterdeki sonuclar
 };
 
+// Bir ogrencinin gozunden acik talep: Uyum Agi'nin o kisi icin verdigi puan.
+struct UygunIs {
+    std::uint32_t talepNo = 0u;
+    int puan = 0, mesafe = 0, ortakSaat = 0;
+};
+
 struct EgitimSonucu {
     bool calisti = false;        // yeterli sonuc yoksa false
     bool kabulEdildi = false;
@@ -91,15 +97,21 @@ public:
     std::uint32_t numaraBul(std::uint32_t kimlik12) const;
     int kimlikAdedi(std::uint32_t kimlik12) const;
     // talepNo 0 ise heap tepesindeki ACIK talep. Kalici kayit degismez; yalnizca durum ONERILDI olur.
-    bool oner(OneriSonucu& sonuc, std::uint32_t talepNo = 0u);
+    // hizli: puanlar KDA-S benzetimi yerine ayni sonucu veren x86 yordamiyla hesaplanir (binlerce talebin toplu eslestirmesi icin).
+    bool oner(OneriSonucu& sonuc, std::uint32_t talepNo = 0u, bool hizli = false);
     bool sec(std::uint32_t talepNo, std::uint32_t destekciNo);     // ONERILDI -> ESLESTI
     bool reddet(std::uint32_t talepNo, std::uint32_t destekciNo);  // ret kaydi; talep ACIK olur
     bool sonuclandir(std::uint32_t talepNo, bool tamamlandi);      // ESLESTI -> TAMAM veya ACIK
     // Yapay zekanin kendi eslestirmesi: kisiyi Uyum Agi secer, insan yalnizca kendisine gelen teklifi cevaplar.
     // talepNo 0: teklifi olmayan en oncelikli talep. Cevap bekleyen kisiye ikinci teklif gitmez.
-    bool teklifGonder(OneriSonucu& sonuc, std::uint32_t talepNo = 0u);
+    bool teklifGonder(OneriSonucu& sonuc, std::uint32_t talepNo = 0u, bool hizli = false);
     // Kabul: eslesir. Ret: kaydedilir ve teklif kendiliginden siradaki adaya gider (sonuc.kartSayisi 0: aday kalmadi).
     bool teklifCevap(std::uint32_t talepNo, bool kabul, OneriSonucu& sonuc);
+    // Kisi, kendisine teklif gelmemis bir talebi de alabilir; baskasinda bekleyen teklif varsa geri cekilir.
+    // Kendi talebi, eslesmis talep, 5 aktif gorev ve ulasilamayan bina disinda sinir yoktur.
+    bool ustlen(std::uint32_t talepNo, std::uint32_t ogrNo);
+    // Kisiye en uygun acik talepler, puana gore. Kendi talepleri, eslesenler, daha once reddettikleri ve zaten ona teklif edilmis is listelenmez.
+    int uygunIsler(std::uint32_t ogrNo, UygunIs* dizi, int kapasite);
     int topluTeklif(int enCok);                      // oncelik sirasinda; gonderilen teklif sayisi
     void yzAyarla(bool acik) { yzAcik_ = acik; }     // kapaliyken destekci secilemez (sunum icin)
     bool yzAcik() const { return yzAcik_; }
@@ -128,6 +140,7 @@ public:
     const std::string& hata() const { return hata_; }
 
 private:
+    bool esle(std::uint32_t talepNo, std::uint32_t destekciNo, const std::int8_t* oz);   // denetimler yapildiktan sonra
     struct Ic;               // gerceklemesi dayanisma_motoru.cpp icinde
     Ic* ic_;
     std::uint32_t gun_ = 0u;

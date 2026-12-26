@@ -374,7 +374,7 @@ int DayanismaMotoru::tamamlananSayisi() const { return static_cast<int>(ic_->gec
 std::size_t DayanismaMotoru::geriAlDerinligi() const { return ic_->undo.boyut(); }
 void DayanismaMotoru::geriAlTemizle() { ic_->undo.temizle(); }
 
-bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
+bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo, bool hizli) {
     Ic& s = *ic_;
     r = OneriSonucu{};
     if (!yzAcik_) { hata_ = r.mesaj = "Yapay zeka kapalı: destekçi seçilemiyor."; return false; }
@@ -419,6 +419,7 @@ bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
     std::vector<std::uint8_t> puan(a.size());
     for (int bas = 0; bas < n; bas += yz::MAKS_ADAY) {          // 255'ten cok aday birden cok yiginda puanlanir
         kda_s::Olcum o;
+        if (hizli) { yz::AgPuanla_ASM(s.model, oz.data() + bas * yz::OZNITELIK_SAYISI, (std::min)(yz::MAKS_ADAY, n - bas), z.data() + bas, puan.data() + bas); continue; }
         if (!yz::AgPuanla(s.model, oz.data() + bas * yz::OZNITELIK_SAYISI, (std::min)(yz::MAKS_ADAY, n - bas), z.data() + bas, puan.data() + bas, s.dizi, &o)) {
             hata_ = r.mesaj = "Uyum puanı hesaplanamadı.";
             return false;
@@ -476,12 +477,19 @@ bool DayanismaMotoru::sec(std::uint32_t talepNo, std::uint32_t destekciNo) {
     const yz::Aday* guncel = nullptr;
     for (int i = 0; i < n; ++i) if (no[static_cast<std::size_t>(i)] == destekciNo) guncel = &a[static_cast<std::size_t>(i)];
     if (guncel == nullptr) { hata_ = "Bu destekçi artık uygun değil; öneriyi yenile."; return false; }
+    return esle(talepNo, destekciNo, guncel->oz);
+}
+
+bool DayanismaMotoru::esle(std::uint32_t talepNo, std::uint32_t destekciNo, const std::int8_t* oz) {
+    Ic& s = *ic_;
+    Talep* t = s.talepler.bul(talepNo);
+    Destekci* d = s.destekciler.bul(destekciNo);
     Undo u;
     u.tur = Is::ESLESTIR; u.talepNo = talepNo; u.destekci = destekciNo; u.talep = *t; u.kayit = d->k; u.gbEklendi = true;
     GeriBildirim g;
     g.talepNo = talepNo; g.ogrNo = destekciNo; g.sonuc = Sonuc::BEKLIYOR;
     g.kategori = asm_cekirdek::Coz_ASM(t->paket).kategori;
-    std::copy(guncel->oz, guncel->oz + yz::OZNITELIK_SAYISI, g.oz);
+    std::copy(oz, oz + yz::OZNITELIK_SAYISI, g.oz);
     const std::uint32_t id = s.gbEkle(g);
     if (id == YOK) { hata_ = "Geri bildirim defteri dolu."; return false; }
     u.gbId = id;
@@ -497,6 +505,61 @@ bool DayanismaMotoru::sec(std::uint32_t talepNo, std::uint32_t destekciNo) {
     t->kartSayisi = 0;
     hata_.clear();
     return true;
+}
+
+bool DayanismaMotoru::ustlen(std::uint32_t talepNo, std::uint32_t ogrNo) {
+    Ic& s = *ic_;
+    const Talep* t = s.talepler.bul(talepNo);
+    const Destekci* d = s.destekciler.bul(ogrNo);
+    if (d == nullptr) { hata_ = "Önce öğrenci profili kaydedilmeli."; return false; }
+    if (t == nullptr) { hata_ = "Talep bulunamadı."; return false; }
+    if (t->durum != TalepDurumu::ACIK && t->durum != TalepDurumu::ONERILDI) { hata_ = "Bu talebi başka biri üstlenmiş."; return false; }
+    if (t->ogrNo == ogrNo) { hata_ = "Kendi talebini üstlenemezsin."; return false; }
+    const yz::TalepGirdisi g = s.girdi(*t, gun_);
+    const PaketVerisi p = asm_cekirdek::Coz_ASM(d->paket);
+    const int m = s.uzakliklar(g.paket.bina, (g.paket.bayrak & BAYRAK_REFAKAT) != 0u)[p.bina];
+    yz::Aday a;
+    switch (yz::AdayDegerlendir(g, d->k, p, s.bolge[p.bina], m, gun_, a, &d->gecmis, true)) {
+        case yz::Elenme::GOREV_SINIRI: hata_ = "Aynı anda en fazla 5 yardım üstlenebilirsin."; return false;
+        case yz::Elenme::YOL_YOK: hata_ = "Bulunduğun binadan bu talebe uygun yol yok."; return false;
+        default: break;
+    }
+    return esle(talepNo, ogrNo, a.oz);
+}
+
+int DayanismaMotoru::uygunIsler(std::uint32_t ogrNo, UygunIs* dizi, int kapasite) {
+    Ic& s = *ic_;
+    const Destekci* d = s.destekciler.bul(ogrNo);
+    if (d == nullptr || !yzAcik_ || kapasite <= 0) return 0;
+    const PaketVerisi p = asm_cekirdek::Coz_ASM(d->paket);
+    std::vector<UygunIs> l;
+    std::vector<std::int8_t> oz;
+    for (std::uint32_t no : s.kimlikler(s.acik)) {
+        const Talep* t = s.talepler.bul(no);
+        if (t == nullptr || t->durum == TalepDurumu::ESLESTI || t->ogrNo == ogrNo || t->teklif == ogrNo || t->denenen.bul(ogrNo) != nullptr) continue;
+        const yz::TalepGirdisi g = s.girdi(*t, gun_);
+        const int m = s.uzakliklar(g.paket.bina, (g.paket.bayrak & BAYRAK_REFAKAT) != 0u)[p.bina];
+        yz::Aday a;
+        if (yz::AdayDegerlendir(g, d->k, p, s.bolge[p.bina], m, gun_, a, &d->gecmis) != yz::Elenme::UYGUN) continue;
+        UygunIs u;
+        u.talepNo = no; u.mesafe = a.mesafe; u.ortakSaat = a.ortakSaat;
+        l.push_back(u);
+        oz.insert(oz.end(), a.oz, a.oz + yz::OZNITELIK_SAYISI);
+    }
+    const int n = static_cast<int>(l.size());
+    std::vector<std::int32_t> z(l.size());
+    std::vector<std::uint8_t> puan(l.size());
+    for (int bas = 0; bas < n; bas += yz::MAKS_ADAY)
+        yz::AgPuanla_ASM(s.model, oz.data() + bas * yz::OZNITELIK_SAYISI, (std::min)(yz::MAKS_ADAY, n - bas), z.data() + bas, puan.data() + bas);
+    std::vector<int> sira(l.size());
+    for (int i = 0; i < n; ++i) { sira[static_cast<std::size_t>(i)] = i; l[static_cast<std::size_t>(i)].puan = puan[static_cast<std::size_t>(i)]; }
+    const int k = (std::min)(n, kapasite);
+    std::partial_sort(sira.begin(), sira.begin() + k, sira.end(), [&](int x, int y) {
+        const std::size_t a = static_cast<std::size_t>(x), b = static_cast<std::size_t>(y);
+        return z[a] != z[b] ? z[a] > z[b] : x < y;
+    });
+    for (int i = 0; i < k; ++i) dizi[i] = l[static_cast<std::size_t>(sira[static_cast<std::size_t>(i)])];
+    return k;
 }
 
 bool DayanismaMotoru::reddet(std::uint32_t talepNo, std::uint32_t destekciNo) {
@@ -558,7 +621,7 @@ bool DayanismaMotoru::sonuclandir(std::uint32_t talepNo, bool tamam) {
     return true;
 }
 
-bool DayanismaMotoru::teklifGonder(OneriSonucu& r, std::uint32_t talepNo) {
+bool DayanismaMotoru::teklifGonder(OneriSonucu& r, std::uint32_t talepNo, bool hizli) {
     Ic& s = *ic_;
     if (talepNo == 0u) {
         std::vector<TalepBilgisi> l(s.acik.boyut());
@@ -568,7 +631,7 @@ bool DayanismaMotoru::teklifGonder(OneriSonucu& r, std::uint32_t talepNo) {
         for (int i = 0; i < n; ++i) {
             const TalepBilgisi& b = l[static_cast<std::size_t>(i)];
             if (b.durum == TalepDurumu::ESLESTI || b.teklifNo != 0u) continue;
-            if (teklifGonder(r, b.no)) return true;
+            if (teklifGonder(r, b.no, hizli)) return true;
             if (!ilkVar) { ilk = r; ilkVar = true; }
         }
         r = ilk;
@@ -577,7 +640,7 @@ bool DayanismaMotoru::teklifGonder(OneriSonucu& r, std::uint32_t talepNo) {
     }
     const Talep* eski = s.talepler.bul(talepNo);
     const std::uint32_t bekleyen = eski != nullptr ? eski->teklif : 0u;
-    if (!oner(r, talepNo)) return false;
+    if (!oner(r, talepNo, hizli)) return false;
     // Gonderilmis teklif, kisi hala ilk uc adaydaysa yer degistirmez: ekrani yeniden acmak teklifi baskasina kaydirmasin.
     for (int i = 1; bekleyen != 0u && i < r.kartSayisi; ++i) if (r.kartlar[i].ogrNo == bekleyen) std::rotate(r.kartlar, r.kartlar + i, r.kartlar + i + 1);
     s.talepler.bul(talepNo)->teklif = r.kartlar[0].ogrNo;

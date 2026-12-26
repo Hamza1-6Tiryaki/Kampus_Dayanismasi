@@ -89,11 +89,6 @@ std::vector<std::uint32_t> DemoProgramUret(int seciliDemo, bool ozelKomutYok) {
 std::string* OdakliMetinAl(GuiDurum& d, std::size_t& maksUzunluk) {
     maksUzunluk = 9u;
     switch (d.odakliGirdiId) {
-        case HIT_INPUT_ARAMA_OGR:  maksUzunluk = 9u; return &d.aramaOgrNoStr;
-        case HIT_INPUT_FORM_OGR:   maksUzunluk = 9u; return &d.formOgrNo;
-        case HIT_INPUT_FORM_BEK:   maksUzunluk = 3u; return &d.formBeklemeStr;
-        case HIT_INPUT_KUYRUK_OGR: maksUzunluk = 9u; return &d.kuyrukOgrNoStr;
-        case HIT_INPUT_NOBET_OGR:  maksUzunluk = 9u; return &d.nobetOgrNoStr;
         case HIT_INPUT_YARDIM_OGR: maksUzunluk = 9u; return &d.yardimOgrStr;
         default: return nullptr;
     }
@@ -224,32 +219,43 @@ void CanliOzetYenile(GuiDurum& d) {
     }
 
     // Gercegin tek kaynagi: Motor().gecmis
-    kampus::uygulama::TalepBilgisi gecmisDizi[64]{};
-    const int gecmisAdet = motor.gecmis(gecmisDizi, 64);
-    d.canliGecmis.clear();
-    for (int i = 0; i < gecmisAdet; ++i) {
-        const auto& g = gecmisDizi[i];
-        const kampus::PaketVerisi pv = kampus::asm_cekirdek::Coz_ASM(g.paket32);
-        std::ostringstream oss;
-        oss << "Talep #" << g.no << " • Ögr #" << g.ogrNo;
-        if (g.destekciNo != 0u) {
-            oss << " -> Destekçi #" << g.destekciNo;
-        }
-        oss << " • " << WideToUtf8(KategoriAdi(pv.kategori))
-            << " (" << WideToUtf8(BinaAdi(pv.bina)) << ")";
-        d.canliGecmis.push_back(oss.str());
-    }
-    if (d.canliGecmis.empty()) {
-        d.gecmisSeciliIndeks = 0;
-    } else if (d.gecmisSeciliIndeks >= static_cast<int>(d.canliGecmis.size())) {
-        d.gecmisSeciliIndeks = static_cast<int>(d.canliGecmis.size()) - 1;
-    }
+    d.canliGecmis.assign(static_cast<std::size_t>((std::max)(0, motor.tamamlananSayisi())), {});
+    if (!d.canliGecmis.empty()) d.canliGecmis.resize(static_cast<std::size_t>(motor.gecmis(d.canliGecmis.data(), static_cast<int>(d.canliGecmis.size()))));
     OgrenilenleriYenile(d);
     kampus::yz::DestekciKaydi hesap;
     std::uint32_t hesapPaket = 0u;
     if (d.oturumNo != 0u && !d.sistem.Motor().destekciGetir(d.oturumNo, hesap, hesapPaket)) d.oturumNo = 0u;   // baska veri yuklendi
+    UygunIsleriYenile(d);
+    // Her degisiklikten sonra teklifi olmayan talepler yeniden denenir: bosa cikan veya yeni kaydolan biri uygun olabilir.
+    d.otoKuyruk.clear();
+    d.otoSira = 0u;
+    for (std::size_t i = 0u; i < d.canliTalepler.size(); ++i) if (d.canliTalepler[i].durum == kampus::yz::TalepDurumu::ACIK) d.otoKuyruk.push_back(i);
 
     CanliVeriMetrikleriniGuncelle(d);
+}
+
+void UygunIsleriYenile(GuiDurum& d) {
+    d.uygunIsSayisi = d.oturumNo == 0u ? 0 : d.sistem.Motor().uygunIsler(d.oturumNo, d.uygunIsler, 8);
+}
+
+bool OtoEslestir(GuiDurum& d, double ms) {
+    auto& motor = d.sistem.Motor();
+    if (!motor.yzAcik() || d.otoSira >= d.otoKuyruk.size()) return false;
+    const auto bas = std::chrono::steady_clock::now();
+    do {
+        AktifTalepKart& k = d.canliTalepler[d.otoKuyruk[d.otoSira++]];
+        kampus::uygulama::OneriSonucu r;
+        if (!motor.teklifGonder(r, k.kaynakId, true)) continue;       // uygun kisi yok: talep acik kalir
+        k.teklifNo = r.kartlar[0].ogrNo;
+        k.durum = kampus::yz::TalepDurumu::ONERILDI;
+        ++d.otoGonderilen;
+        if (k.teklifNo == d.oturumNo) d.hesapMesaji.clear();
+    } while (d.otoSira < d.otoKuyruk.size() && std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - bas).count() < ms);
+    if (d.otoSira >= d.otoKuyruk.size() && d.otoGonderilen > 0) {
+        OlayEkle(d, "Yapay zeka " + std::to_string(d.otoGonderilen) + " talep için teklif gönderdi.");
+        d.otoGonderilen = 0;
+    }
+    return true;
 }
 
 bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
@@ -283,35 +289,20 @@ bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
     if (ch == L'\b') {
         if (!hedef->empty()) {
             hedef->pop_back();
-            if (d.odakliGirdiId == HIT_INPUT_FORM_OGR) {
-                FormProfilYukle(d);
-            }
             return true;
         }
         return false;
     }
     if (ch == L'\r') {
         // Enter: ilgili ekranin birincil aksiyonunu tetikle
-        if (d.odakliGirdiId == HIT_INPUT_ARAMA_OGR) {
-            return EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 2, false);
-        }
         if (d.odakliGirdiId == HIT_INPUT_YARDIM_OGR && d.aktifEkran == EKRAN_HESAP) {
             return EkranHesapTikla(d, HIT_HESAP_GIRIS, false);
-        }
-        if (d.odakliGirdiId == HIT_INPUT_KUYRUK_OGR) {
-            return EkranOgrenciToplulukTikla(d, HIT_OGR_TOPLULUK_BASE + 10, false);
-        }
-        if (d.odakliGirdiId == HIT_INPUT_NOBET_OGR) {
-            return EkranOgrenciToplulukTikla(d, HIT_OGR_TOPLULUK_BASE + 20, false);
         }
         return false;
     }
     if (ch >= L'0' && ch <= L'9') {
         if (hedef->size() < maksUz) {
             hedef->push_back(static_cast<char>(ch));
-            if (d.odakliGirdiId == HIT_INPUT_FORM_OGR) {
-                FormProfilYukle(d);
-            }
             return true;
         }
     }
@@ -478,12 +469,6 @@ void DemoBaslat(GuiDurum& d, int ekDestekci) {
     motor.gunAyarla(10u);
     EkDestekcileriOlustur(d, ekDestekci);
 
-    // Bekleme sirasi ve gonullu nobet
-    d.canliKuyruk = { 1001u, 1004u, 1008u };
-    d.canliNobetListesi = { 1001u, 1002u, 1004u, 1005u };
-    d.aktifNobetci = 1001u;
-    d.gecmisSeciliIndeks = 0;
-
     // Yeni ekran durumlarini temizle
     d.seciliTalepNo = 0u;
     d.seciliTalepVar = false;
@@ -498,6 +483,8 @@ void DemoBaslat(GuiDurum& d, int ekDestekci) {
     d.oturumNo = 0u;
     d.yardimOgrStr.clear();
     d.hesapMesaji.clear();
+    d.otoGonderilen = 0;
+    d.talepSayfa = 0;
     d.yardimMetin.clear();
     d.yardimVar = false;
     d.yardimMesaj.clear();

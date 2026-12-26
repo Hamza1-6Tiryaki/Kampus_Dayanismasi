@@ -81,7 +81,7 @@ Görüşmeye başlamadan önce katılımcıya amaç açıklanacak, katılımın 
 | Paydaş | Sorulacak konu |
 |---|---|
 | Engelli öğrenci temsilcisi | Rota bilgisi, öncelik ve mahremiyet beklentisi |
-| Öğrenci kulübü temsilcisi | Gönüllülerin iş yükü ve nöbet sırası |
+| Öğrenci kulübü temsilcisi | Gönüllülerin iş yükü |
 | Laboratuvar öğrenci sorumlusu | Ekipman yetkisi ve teslim takibi |
 
 Paydaş görüşmelerinde yalnızca süreç ve beklentiler sorulacaktır. Kişisel sağlık bilgisi istenmeyecektir. Engelli öğrenci temsilcisinin görüşü özellikle şu üç kararı etkileyecektir: 30 ek puanın yeterli olup olmadığı, refakat bayrağının destekçiye ne zaman gösterileceği ve engelsiz yol bulunamadığında kullanıcıya hangi seçeneğin sunulacağı.
@@ -321,7 +321,7 @@ Geri bildirimle birlikte öneri anındaki 32 öznitelik de saklanacaktır. Deste
 
 **Mevcut problem:** Yük aynı gönüllülerde toplanabilir.
 
-**Planlanan iyileştirme:** Aktif görev sınırı ve nöbet sırası uygulanacaktır.
+**Planlanan iyileştirme:** Aktif görev ve haftalık sınır uygulanacak, yapay zeka işi uygun kişiler arasında dağıtacaktır.
 
 Ön deneyde sınır konmadığında işlerin %89'u destekçilerin %10'unda toplanmıştır. Haftalık 2 görev sınırıyla bu pay %55'e inmiştir (3.6.7).
 
@@ -669,7 +669,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Kod | Gereksinim | Öncelik | Hedef |
 |---|---|---|---|
 | FG-01 | Kullanıcı öğrenci profili ekleyebilecek ve güncelleyebilecektir. | Z | H-1 |
-| FG-02 | Kullanıcı kategori, aciliyet ve bina seçerek talep açabilecektir. | Z | H-1 |
+| FG-02 | Kullanıcı kategori, aciliyet ve bina bilgisiyle talep açabilecektir; bilgiler cümleden çıkarılacak, düzeltilebilecektir. | Z | H-1 |
 | FG-03 | Talep ve profiller Assembly ile 32 bitlik pakete dönüştürülecektir. | Z | H-6 |
 | FG-04 | Her açık talebin öncelik puanı `OncelikPuani_ASM` ile hesaplanacaktır. | Z | H-2 |
 | FG-05 | Açık talepler öncelik puanına, eşitlikte açılış sırasına göre Max-Heap'te sıralanacaktır. | Z | H-2 |
@@ -684,13 +684,16 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-14 | Profiller, talepler, geri bildirimler ve model ağırlıkları `.bin` dosyasında saklanacaktır. | Z | H-1, H-4 |
 | FG-15 | KDA-S'nin çalışması çevrim çevrim izlenebilecektir. | Z | H-5 |
 | FG-16 | Aynı küçük matris işi KDA-S'de ve KDA-32'de (kaydır-topla yordamıyla) çevrim sayısıyla karşılaştırılacaktır. | Ö | H-5 |
-| FG-17 | Popüler kaynaklar için bekleme sırası ve gönüllüler için nöbet sırası tutulacaktır. | Ö | H-6 |
+| FG-17 | Bekleme sırası ve nöbet sırası, kuyruk ve dairesel liste konularını göstermek için konsol menüsünde bulunacaktır. Öğrenci arayüzünde yer almayacaktır; işi yapay zeka dağıtacaktır. | Ö | H-6 |
 | FG-18 | Eğitim hatasının değişimi grafik arayüzde gösterilecektir. | E | H-4 |
 | FG-19 | Öğrenci ve talepler, kullanıcının seçtiği CSV dosyalarından toplu yüklenebilecektir. | Ö | H-1 |
 | FG-20 | Öğrenci ihtiyacını tek cümleyle yazabilecek; kategori, aciliyet ve bina, kelime kurallarıyla desteklenen Anlam Ağı ile çıkarılacaktır. Sistemin emin olmadığı alan işaretlenecek, kullanıcı düzeltebilecektir. | Z | H-3 |
-| FG-21 | Sistem en uygun destekçiyi kendisi seçip teklif gönderecek, ret gelirse sıradaki adaya kendiliğinden geçecektir. Cevap bekleyen kişiye ikinci teklif gitmeyecektir. | Z | H-3 |
-| FG-22 | Yapay zeka kapatılabilecek; kapalıyken cümle anlaşılmayacak ve hiçbir talep eşleşmeyecektir. | Ö | H-3 |
-| FG-23 | Öğrenci numarasıyla giriş yapacak; kendisine gelen teklifi, üstlendiği yardımları ve taleplerini kendi hesabında görecektir. Bir teklifi yalnızca gönderildiği kişi cevaplayabilecektir. | Z | H-1, H-3 |
+| FG-21 | Sistem bütün açık talepler için, düğmeye basılmadan, en uygun destekçiyi kendisi seçip teklif gönderecek, ret gelirse sıradaki adaya kendiliğinden geçecektir. Cevap bekleyen kişiye ikinci teklif gitmeyecektir. | Z | H-3 |
+| FG-22 | Yapay zeka kapatılabilecek; kapalıyken cümle anlaşılmayacak ve sistem hiçbir talebi eşleştirmeyecektir. | Ö | H-3 |
+| FG-23 | Öğrenci numarasıyla giriş yapacak; kendisine gelen teklifi, üstlendiği yardımları ve taleplerini kendi hesabında görecektir. Bir teklifi yalnızca gönderildiği kişi cevaplayabilecektir. Profil de aynı hesabın içinde düzenlenecektir. | Z | H-1, H-3 |
+| FG-24 | Öğrenci, kendisine teklif gelmemiş bir talebi de kendi isteğiyle üstlenebilecektir. | Z | H-1 |
+| FG-25 | Giriş yapan öğrenciye, Uyum Ağı'nın onun için en yüksek puanı verdiği açık işler sıralanacaktır. | Z | H-3 |
+| FG-26 | Tamamlanan talepler, giriş yapan öğrencinin yardım ettikleri ve aldığı yardımlar olarak gösterilecektir. | Ö | H-1 |
 
 #### 2.1.1.3. İŞLEVSEL OLMAYAN GEREKSİNİMLER
 
@@ -723,7 +726,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Dosyadan yükleme testi | FG-19 |
 | YZ-11: Anlam Ağı'nın bağımsız cümlelerle sınanması | FG-20 |
 | YZ-12: Teklif, ret ve kapatma testi | FG-21, FG-22 |
-| Hesap ve yetki testi | FG-23 |
+| Hesap, üstlenme ve yetki testi | FG-23 – FG-26 |
 | Süre ölçümü ve arayüz kontrolü | FG-08, FG-16, FG-18, NG-04, NG-09 |
 | Kod ve veri incelemesi | NG-07, NG-08 |
 
@@ -749,7 +752,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Aktör | Talep açan öğrenci |
 | Ön koşul | Öğrencinin profili kayıtlıdır |
 | Ana akış | 1. Öğrenci ihtiyacını cümleyle yazar; Anlam Ağı kategori, aciliyet ve binayı çıkarır. 2. Öğrenci sonucu onaylar ve paket oluşturulur. 3. Öncelik puanı hesaplanır. 4. Talep Max-Heap'e ve açık talepler listesine eklenir. 5. İşlem yığına yazılır. |
-| Alternatif | Yanlış anlaşılan alan oklarla düzeltilir veya talep formdan girilir. Cümle yardım isteği değilse talep açılmaz. Öğrenci kayıtlı değilse profil ekranına yönlendirilir, kayıttan sonra cümlesine döner. Alan geçersizse kayıt yapılmaz, hatalı alan gösterilir. Refakat kategorisi seçilirse refakat bayrağı otomatik açılır. |
+| Alternatif | Yanlış anlaşılan alan oklarla düzeltilir. Cümle yardım isteği değilse talep açılmaz. Öğrenci kayıtlı değilse profil ekranına yönlendirilir, kayıttan sonra cümlesine döner. Alan geçersizse kayıt yapılmaz, hatalı alan gösterilir. Refakat kategorisi seçilirse refakat bayrağı otomatik açılır. |
 | Sonuç | Talep AÇIK durumundadır. |
 | Gereksinim | FG-02 – FG-05, FG-20 |
 
@@ -771,9 +774,9 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Aktör | Teklif alan destekçi |
 | Ön koşul | Talep ÖNERİLDİ durumundadır |
 | Ana akış | 1. Destekçi numarasıyla giriş yapar, gelen teklifi görür ve kabul eder. 2. Talep EŞLEŞTİ olur. 3. Rota gösterilir. 4. Destekçinin aktif görev sayısı artar. |
-| Alternatif | Destekçi reddederse ret kaydedilir, kalan adaylar yeniden puanlanır ve teklif kendiliğinden sıradaki kişiye gider. Aday kalmadıysa talep AÇIK durumuna döner. |
+| Alternatif | Destekçi reddederse ret kaydedilir, kalan adaylar yeniden puanlanır ve teklif kendiliğinden sıradaki kişiye gider. Aday kalmadıysa talep AÇIK durumuna döner. Kişi, teklif gelmeyen bir talebi de Talepler ekranından üstlenebilir; başkasında bekleyen teklif geri çekilir. |
 | Sonuç | Kabul veya ret, geri bildirim olarak saklanır. |
-| Gereksinim | FG-09, FG-10, FG-21, FG-23 |
+| Gereksinim | FG-09, FG-10, FG-21, FG-23, FG-24 |
 
 **KS-5: Yardımı sonuçlandırma**
 
@@ -852,7 +855,9 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | 14 | Bir kişide aynı anda en fazla bir teklif cevap bekler. |
 | 15 | Hiç kimse kendi onayı olmadan görevlendirilmez. |
 | 16 | Bir teklifi yalnızca gönderildiği kişi, kendi hesabından cevaplayabilir. |
-| 17 | Yazılan cümle günlüğe ve dosyaya kaydedilmez; yalnızca çıkan alanlar talebe yazılır. |
+| 17 | Kendi isteğiyle iş üstlenen kişide yetkinlik, saat ve haftalık sınır aranmaz. Kendi talebi, eşleşmiş talep, 5 aktif görev ve ulaşılamayan bina kesin engeldir. |
+| 18 | Yardımın tamamlandığını yalnızca yardım isteyen işaretler; yardım eden işi bırakabilir. |
+| 19 | Yazılan cümle günlüğe ve dosyaya kaydedilmez; yalnızca çıkan alanlar talebe yazılır. |
 
 Yedinci kural bir tercihtir; 2–6 ve 8 numaralı kurallar ise kesin engeldir.
 
@@ -1284,7 +1289,7 @@ T-01 – T-16 önceki test listesidir; T-03 genişletilmiştir. Mevcut derlemeni
 | YZ-9 | Bir baytı değiştirilmiş dosya | Program açılır | Başlangıç ağırlıkları yüklenir, uyarı görünür |
 | YZ-10 | YZ-6 çalışması | En yoğun %10'un payı hesaplanır | En fazla %60 |
 | YZ-11 | En az 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler yalnız ağa ve yalnız kurallara da verilir | KDA-S ile x86 sonucu aynı; üç yöntemin oranları raporda |
-| YZ-12 | 40 açık talep, 60 destekçi | Rastgele teklif, kabul, ret, sonuç ve geri alma; ayrıca yapay zeka kapatılır | Hiç kimsede iki bekleyen teklif yok; kapalıyken eşleşme yok |
+| YZ-12 | 40 açık talep, 60 destekçi | Rastgele teklif, kabul, ret, sonuç ve geri alma; ayrıca yapay zeka kapatılır | Hiç kimsede iki bekleyen teklif yok; kapalıyken sistem eşleştirme yapmaz |
 
 YZ-1 için rastgele değerlerin yanında −128, 127 ve 0'dan oluşan uç matrisler de kullanılacaktır. YZ-7'de bozuk modelin reddedilmesi yeterli değildir; ret nedeninin günlükte görülmesi de beklenecektir.
 
@@ -1449,6 +1454,8 @@ Modüller yalnızca alt katmandaki modülleri çağırır. KDA-S, öğrenci veya
 | `DayanismaMotoru::teklifGonder` | Talep no (0: teklifi olmayan en öncelikli) | Seçilen kişi, sıradaki adaylar |
 | `DayanismaMotoru::teklifCevap` | Talep no, kabul veya ret | Eşleşme ya da yeni teklif |
 | `AnlamCikar` | Cümle | Kategori, aciliyet, bina, üç güven yüzdesi, KDA-S ölçümü |
+| `DayanismaMotoru::ustlen` | Talep no, öğrenci | Eşleşme veya neden yapılamadığı |
+| `DayanismaMotoru::uygunIsler` | Öğrenci | O kişi için puana göre sıralı açık işler |
 | `CsvYukle` | Dosya içeriği | Eklenen, güncellenen ve atlanan satırlar |
 
 İşlevler başarısız olduğunda `false` veya hata kodu döndürür. Motorun hata metni kullanıcıya gösterilir.
@@ -1597,10 +1604,10 @@ dongu:
 |---|---|---|
 | Dizi | L1, ağırlıklar, PE dizisi, sigmoid tablosu, geri bildirim defteri | Erişim O(1) |
 | Yığın | Geri alma | O(1) |
-| Dairesel kuyruk | Kaynak bekleme sırası | O(1) |
+| Dairesel kuyruk | Kaynak bekleme sırası (konsol) | O(1) |
 | Tek yönlü liste | Açık talepler | Arama O(n) |
 | Çift yönlü liste | Tamamlanan paylaşımlar | Düğümden iki yöne geçiş O(1) |
-| Dairesel liste | Gönüllü nöbeti | Sonrakine geçiş O(1) |
+| Dairesel liste | Gönüllü nöbeti (konsol) | Sonrakine geçiş O(1) |
 | Hiyerarşik ağaç | Fakülte, bölüm, ders, materyal | Dolaşma O(n) |
 | BST | AVL ile karşılaştırma | En kötü O(n) |
 | AVL | Kaynak kataloğu | O(log n) |
@@ -2063,7 +2070,7 @@ Sınırlar modelin dışında, ayrı kod olarak uygulanacaktır. Ağa yalnızca 
 | YZ-9 | Bozuk ağırlık dosyasında program başlangıç ağırlıklarıyla açılacaktır. |
 | YZ-10 | En yoğun %10 destekçinin tamamlanan işlerdeki payı %60'ı geçmeyecektir. |
 | YZ-11 | Anlam Ağı KDA-S'de ve x86'da aynı int32 sonuçları verecektir. Başarısı, eğitimde ve geliştirmede kullanılmayan cümlelerle ölçülecek; birleşik yöntem, yalnız ağ ve yalnız kurallar yan yana raporlanacaktır. |
-| YZ-12 | Ret sonrasında teklif kendiliğinden sıradaki adaya geçecek, hiç kimsede iki bekleyen teklif olmayacak, yapay zeka kapalıyken hiçbir talep eşleşmeyecektir. |
+| YZ-12 | Ret sonrasında teklif kendiliğinden sıradaki adaya geçecek, hiç kimsede iki bekleyen teklif olmayacak, yapay zeka kapalıyken sistem hiçbir talebi eşleştirmeyecektir. |
 
 Sabit destekçi seçme yöntemleri yalnızca kıyas için kullanılacaktır.
 
@@ -2072,7 +2079,7 @@ Sabit destekçi seçme yöntemleri yalnızca kıyas için kullanılacaktır.
 | Yapı | Ders | Projedeki yeri |
 |---|---|---|
 | Dizi | MYM203 | Ağırlık matrisleri, PE dizisi |
-| Kuyruk | MYM203 | Kaynak bekleme sırası |
+| Kuyruk | MYM203 | Kaynak bekleme sırası (konsol) |
 | Max-Heap | MYM203 | Assembly öncelik puanına göre talep sırası |
 | Hash tablosu | MYM203 | Destekçi özniteliklerine erişim |
 | Graf | MYM203 | Dijkstra mesafesinin modele girmesi |
@@ -2397,7 +2404,7 @@ Yapay zeka **destekli** bir sistemde işi insan yapar, yapay zeka yardım eder; 
 | Teklifi kabul veya reddetme | Destekçi |
 | Sonuçlardan öğrenme | Uyum Ağı'nın geçmiş girdileri |
 
-**Kapatma testi.** Model ekranındaki düğme yapay zekayı kapatacaktır. Kapalıyken cümle anlaşılmayacak, destekçi seçilemeyecek ve talepler açık kalacaktır. Yerine geçen elle seçme yolu bilerek konmayacaktır. Kayıt, harita ve listeler çalışmaya devam edecektir.
+**Kapatma testi.** Model ekranındaki düğme yapay zekayı kapatacaktır. Kapalıyken cümle anlaşılmayacak, kimse seçilmeyecek, teklif gönderilmeyecek ve kişiye uygun işler sıralanmayacaktır. Geriye yalnızca bir ilan panosu kalacaktır: öğrenciler listeye bakıp istedikleri işi kendileri üstlenebilir. Önceden gönderilmiş teklifler geçerliliğini korur.
 
 Talep sırasının ve güvenlik sınırlarının ağa bırakılmaması bilinçli bir karardır. Sıralamayı ağa vermek ön denemede refakat taleplerini geriletmiştir (3.6.7). Destekçinin onayı ise tasarımda kalacaktır: bir insanı, haberi olmadan görevlendirmek doğru değildir.
 
@@ -2408,9 +2415,10 @@ Talep sırasının ve güvenlik sınırlarının ağa bırakılmaması bilinçli
 | Ekran | İçerik | Durum |
 |---|---|---|
 | Yardım İste | Serbest cümle, anlaşılan üç alan, güven yüzdeleri, düzeltme | Yeni |
-| Hesabım | Numarayla giriş, gelen teklif, kabul/ret, üstlenilen yardımlar, kendi talepleri | Yeni |
-| Talep ve profil | Giriş alanları, 32 bitlik paket | Var |
-| Eşleştirme | Teklif gönderilen kişi, gerekçe, sıradaki iki aday | Yeni |
+| Hesabım | Numarayla giriş; İşlerim sekmesinde gelen teklif, uygun işler, üstlenilenler ve kendi talepleri; Profilim sekmesinde profil | Yeni |
+| Talepler | Bütün açık talepler, eşleştirme durumu, üstlenme | Yeni |
+| Tamamlanan Talepler | Giren öğrencinin yardım ettikleri ve aldığı yardımlar | Yeni |
+| Eşleştirme Ayrıntısı (sunum) | Teklif gönderilen kişi, gerekçe, sıradaki iki aday | Yeni |
 | Harita | Normal ve engelsiz rota | Var; D-2 düzeltilecek |
 | KDA-S | PE dizisi, girdi ve toplam akışı, çevrim sayacı | Yeni |
 | Model | Kişilerin öğrenilen puan değişimi, ağırlıklar, yeniden eğitim, önceki sürüm, yapay zekayı kapatma | Yeni |
@@ -2426,7 +2434,7 @@ Program bu ekranla açılacaktır. Ağın anladığı alanlar talep açılmadan 
 
 @@SEKIL ekran1
 
-Eşleştirme ekranında ilk kart teklif gönderilen kişidir; yanındaki en fazla iki kart sıradaki adayları gösterir. Talep sahibi burada yalnızca kimin cevabının beklendiğini görecektir. Kabul ve ret düğmeleri, teklifi alan kişi kendi numarasıyla giriş yaptığında Hesabım ekranında çıkacaktır. Sunum modunda bu kişinin hesabına tek düğmeyle geçilebilecektir. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alacaktır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilecektir. Sayısal puan yalnızca sunum modunda görünecektir. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
+Eşleştirme kendiliğinden yapılacağı için öğrenci menüsünde ayrı bir eşleştirme ekranı bulunmayacaktır. Yapay zekanın kararını açıklayan ekran yalnızca sunum modunda açılacaktır. Bu ekranda ilk kart teklif gönderilen kişidir; yanındaki en fazla iki kart sıradaki adayları gösterir. Talep sahibi burada yalnızca kimin cevabının beklendiğini görecektir. Kabul ve ret düğmeleri, teklifi alan kişi kendi numarasıyla giriş yaptığında Hesabım ekranında çıkacaktır. Sunum modunda bu kişinin hesabına tek düğmeyle geçilebilecektir. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alacaktır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilecektir. Sayısal puan yalnızca sunum modunda görünecektir. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
 
 Taslakta teklif gönderilen kişi en uzaktaki adaydır. Bu bilinçli bir örnektir: ortak saati ve geçmişi iyi olan uzak bir aday, yakın ama uygun olmayan bir adayın önüne geçebilir.
 
@@ -2486,9 +2494,9 @@ Sunumda ağın eğitilmesi beklenmeyecek, önceden eğitilmiş ağırlıklar kul
 | 1 | Temel kavramlar | Talep, profil ve kaynak veri tipleri |
 | 2 | Diziler, özyineleme | Ağırlıklar, L1, ağaç dolaşmaları |
 | 3 | Yığın | Geri alma |
-| 4 | Kuyruk | Kaynak bekleme sırası |
+| 4 | Kuyruk | Kaynak bekleme sırası (konsol) |
 | 5 | Bağlı liste | Açık talepler |
-| 6 | Liste çeşitleri | Geçmiş ve gönüllü nöbeti |
+| 6 | Liste çeşitleri | Tamamlanan talepler; gönüllü nöbeti (konsol) |
 | 7 | Ağaçlar | Fakülte, bölüm, ders, materyal |
 | 8 | Dolaşma, BST | Kaynak listeleme |
 | 9 | Algoritma ilişkileri | Big-O karşılaştırması |
@@ -2519,7 +2527,7 @@ Sunumda ağın eğitilmesi beklenmeyecek, önceden eğitilmiş ağırlıklar kul
 
 ### 3.7.4. BEKLENEN SORULAR VE YANITLARI
 
-**1. Bu sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. İhtiyacı cümleden bir sinir ağı anlar, yardım edecek kişiyi ikinci bir sinir ağı seçer ve teklifi sistem gönderir. İnsan yalnızca kendisine gelen teklifi cevaplar. Yapay zeka kapatıldığında hiçbir talep eşleşmez (3.6.13).
+**1. Bu sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. İhtiyacı cümleden bir sinir ağı anlar, yardım edecek kişiyi ikinci bir sinir ağı seçer ve teklifi sistem gönderir. İnsan kendisine gelen teklifi cevaplar, isterse başka bir işi de üstlenir. Yapay zeka kapatıldığında geriye yalnızca bir ilan panosu kalır; cümle anlaşılmaz ve sistem kimseyi eşleştirmez (3.6.13).
 
 **2. Talep sırasını neden yapay zeka belirlemiyor?** Denenmiştir. Karşılanan talep oranında anlamlı artış sağlanmamış, refakat taleplerinin karşılanma oranı 8,2 puan düşmüştür.
 

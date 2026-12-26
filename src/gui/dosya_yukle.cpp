@@ -38,16 +38,11 @@ bool Oku(const std::wstring& yol, std::string& icerik) {
     return !f.bad();
 }
 void EkraniYenile(GuiDurum& d) {
-    const auto& m = d.sistem.Motor();
-    const auto yok = [&m](std::uint32_t no) { kampus::yz::DestekciKaydi k; std::uint32_t p = 0u; return !m.destekciGetir(no, k, p); };
-    for (auto* l : {&d.canliKuyruk, &d.canliNobetListesi}) l->erase(std::remove_if(l->begin(), l->end(), yok), l->end());
-    if (yok(d.aktifNobetci)) d.aktifNobetci = d.canliNobetListesi.empty() ? 0u : d.canliNobetListesi.front();
     d.seciliTalepNo = 0u;
     d.seciliTalepVar = false;
     d.sonOneriVar = false;
     d.sonOneri = {};
     d.oneriDurumMesaji.clear();
-    d.aramaSonucMetni.clear();
     d.talepSayfa = 0;
     CanliOzetYenile(d);
     FormProfilYukle(d);

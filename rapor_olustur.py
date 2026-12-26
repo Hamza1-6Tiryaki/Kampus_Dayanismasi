@@ -133,7 +133,7 @@ def ekran4():
     s=yz(16,48,"Öğrenci #1298",12,1,"start")+dg(520,34,104,"Çıkış Yap")
     s+=dk(16,62,608,76,"#fafafa",q=4)+yz(28,80,"Sana bir teklif geldi",11,1,"start")+yz(28,100,"Ders Notu  •  Kütüphane  •  İsteyen: #1001  •  190 m",10.5,0,"start")+yz(28,124,"Seni yapay zeka seçti.",10,0,"start")
     s+=dg(388,110,60,"Rota")+dg(456,110,80,"Kabul Et",1)+dg(544,110,70,"Reddet")
-    for x,a,b in ((16,"Üstlendiğin yardımlar","#5  Lab Malzemesi  •  isteyen #1003"),(324,"Taleplerin","#9  Mentörlük  •  #1007 cevabı bekleniyor")): s+=dk(x,150,300,66,"#fafafa",q=4)+yz(x+12,168,a,11,1,"start")+yz(x+12,194,b,10.5,0,"start")
+    for x,a,b in ((16,"Yapay zekanın sana uygun bulduğu işler","#12  Mentörlük  •  uyum yüksek  •  0 m  [Üstlen]"),(324,"Taleplerin","#9  Mentörlük  •  #1007 cevabı bekleniyor")): s+=dk(x,150,300,66,"#fafafa",q=4)+yz(x+12,168,a,11,1,"start")+yz(x+12,194,b,10.5,0,"start")
     return svg(640,232,pencere(640,232,"Hesabım",s))
 def ekran2():
     s=yz(16,46,"Gizli katman, iş 1/4   Aday: 4   Karo: 1/4   Çevrim: 6",11,0,"start")
