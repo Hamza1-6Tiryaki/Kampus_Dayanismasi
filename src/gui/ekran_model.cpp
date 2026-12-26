@@ -1,5 +1,7 @@
 #include "ekran_model.h"
 
+#include "../yapay_zeka/anlam_agi.h"
+
 #include <algorithm>
 #include <cstdio>
 #include <sstream>
@@ -188,16 +190,23 @@ void EkranModelCiz(D2dCizici& c,
 
     ozetSatir(L"Katman Yapısı", L"32 → 32 (ReLU) → 2 (Sigmoid)", tema.mavi);
     ozetSatir(L"Toplam Parametre", L"1.122 (1.088 ağırlık + 34 bias)", tema.yaziAna);
-    ozetSatir(L"Ölçek Çarpanı",
-              L"[" + std::to_wstring(model.carpan[0]) + L", " + std::to_wstring(model.carpan[1]) + L"]",
-              tema.turkuaz);
-    ozetSatir(L"Bit Kaydırma",
-              L"[" + std::to_wstring(model.kaydirma[0]) + L", " + std::to_wstring(model.kaydirma[1]) + L"]",
+    ozetSatir(L"Çarpan / Kaydırma",
+              L"[" + std::to_wstring(model.carpan[0]) + L", " + std::to_wstring(model.carpan[1]) + L"] / [" + std::to_wstring(model.kaydirma[0]) + L", " + std::to_wstring(model.kaydirma[1]) + L"]",
               tema.turkuaz);
     ozetSatir(L"Çıkış Biası (q2)", L"[" + std::to_wstring(model.q2[0]) + L", " + std::to_wstring(model.q2[1]) + L"]", tema.amber);
 
+    // Ikinci ag: agirliklari programla gelir, bu ekrandaki yeniden egitim onu degistirmez
+    constexpr int anlamParametre = (kampus::yz::ANLAM_GIRIS + 1) * kampus::yz::ANLAM_GIZLI + (kampus::yz::ANLAM_GIZLI + 1) * kampus::yz::ANLAM_CIKTI;
+    const D2D1_RECT_F anlam = ModelRect(sagKart.left + 16.0f, sy, sagKart.right - 16.0f, sy + 42.0f);
+    c.Kutu(anlam, 6.0f, AlfaIle(tema.mor, 0.10f), AlfaIle(tema.mor, 0.55f), 1.0f);
+    c.Yazi(L"Anlam Ağı: cümleden tür, aciliyet, bina", ModelRect(anlam.left + 10.0f, anlam.top + 3.0f, anlam.right - 10.0f, anlam.top + 22.0f), c.govde12Kalin, tema.mor);
+    c.Yazi(std::to_wstring(kampus::yz::ANLAM_GIRIS) + L" → " + std::to_wstring(kampus::yz::ANLAM_GIZLI) + L" → " + std::to_wstring(kampus::yz::ANLAM_CIKTI) + L"  •  " +
+               std::to_wstring(anlamParametre / 1000) + L"." + std::to_wstring(anlamParametre % 1000) + L" parametre  •  int8",
+           ModelRect(anlam.left + 10.0f, anlam.top + 21.0f, anlam.right - 10.0f, anlam.bottom - 3.0f), c.mono11, tema.yaziAna);
+    sy += 48.0f;
+
     // Gizli katman w2 agirliklari ve q1 biaslari
-    c.Yazi(L"Çıkış int8 ağırlıkları, 32 nöron (üst: kabul, alt: tamamlama):",
+    c.Yazi(L"Uyum Ağı çıkış ağırlıkları (üst: kabul, alt: tamamlama):",
            ModelRect(sagKart.left + 16.0f, sy + 2.0f, sagKart.right - 16.0f, sy + 22.0f),
            c.govde12Kalin, tema.yaziIkincil);
     sy += 26.0f;

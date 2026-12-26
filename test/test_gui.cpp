@@ -183,7 +183,7 @@ static void AcilisVerisi() {
     const int o = satir("ogrenciler.csv"), t = satir("talepler.csv"); const auto a = std::chrono::steady_clock::now();
     const bool ok = AcilisVerisiYukle(d, {(kok / "build" / "release").wstring()}); const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count();
     std::printf("  acilis verisi: %d ogrenci, %zu talep, %.0f ms; %s\n", m.destekciSayisi(), d.canliTalepler.size(), ms, d.sonBildirim.c_str());
-    K(ok && m.destekciSayisi() == 500 + o && static_cast<int>(d.canliTalepler.size()) == (std::min)(4095, 6 + t), "ornek_veri ust klasorde bulunur, demo ustune eksiksiz eklenir");
+    K(ok && m.destekciSayisi() == 500 + o && static_cast<int>(d.canliTalepler.size()) == (std::min)(4095, 6 + t), "ornek_veri ust klasorde bulunur, demo ustune eksiksiz eklenir"); std::printf("  hash: %zu profil, %zu kova, doluluk %.2f\n", d.canliProfilSayisi, d.canliHashKova, d.canliHashYuk); K(d.canliHashKova == m.destekciKovaSayisi() && d.canliHashYuk <= 1.0, "20.000 kayitta tablo buyumus, doluluk 1'i asmaz");
     yz::DestekciKaydi k; std::uint32_t p = 0u; std::string oz; K(m.geriAlDerinligi() == 0u && !m.geriAl(oz) && m.destekciGetir(1001u, k, p) && k.oneri > 0u && m.destekciGetir(2026001u, k, p) && k.oneri == 5u && k.kabul == 3u && k.tamam == 3u && k.deneyim[4] == 2u && k.deneyim[3] == 1u, "yuklenen kayitlar geri alinmaz, iki grup da kayitli");
     int gecmisli = 0, bozuk = 0, dosyadan = 0, konulu = 0; for (int i = 1; i <= o; ++i) { m.destekciGetir(2026000u + static_cast<std::uint32_t>(i), k, p); gecmisli += k.oneri > 0u; konulu += k.yetkinlik != 0u; int is = 0; for (auto x : k.deneyim) is += x; bozuk += k.tamam > k.kabul || k.kabul > k.oneri || is > static_cast<int>(k.tamam) || (k.yetkinlik != 0u) != (k.oneri > 0u); }
     K(bozuk == 0 && gecmisli == konulu && gecmisli > 0.9 * o, "konusu olan her ogrencinin tutarli bir gecmisi var");
@@ -194,7 +194,7 @@ static void AcilisVerisi() {
 }
 static void AcilisDestekcileri() {
     static GuiDurum d; auto& m = d.sistem.Motor(); int yeni = 0, saatsiz = 0, tutarsiz = 0, sinirda = 0; int kat[6] = {}, bina[9] = {};
-    K(m.destekciSayisi() == 500 && d.canliTalepler.size() == 6u, "program 500 destekciyle acilir");
+    K(m.destekciSayisi() == 500 && d.canliTalepler.size() == 6u, "program 500 destekciyle acilir"); K(d.canliHashKova == m.destekciKovaSayisi() && d.canliHashKova > 101u && d.canliHashYuk > 0.0 && d.canliHashYuk <= 1.0, "ekran gercek kova sayisini gosterir");
     for (std::uint32_t no = 1015u; no <= 1500u; ++no) {
         yz::DestekciKaydi k; std::uint32_t p = 0u; if (!m.destekciGetir(no, k, p)) { ++tutarsiz; continue; }
         yeni += k.oneri == 0u; saatsiz += (k.saat[0] | k.saat[1] | k.saat[2]) == 0u; sinirda += k.aktifGorev >= 5u; for (int c = 0; c < 6; ++c) kat[c] += (k.yetkinlik >> c) & 1; ++bina[asm_cekirdek::Coz_ASM(p).bina];

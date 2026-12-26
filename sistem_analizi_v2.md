@@ -1636,7 +1636,7 @@ dongu:
 | BST | AVL ile karşılaştırma | En kötü O(n) |
 | AVL | Kaynak kataloğu | O(log n) |
 | Max-Heap | Talep sırası | Tepe O(1), ekleme/çıkarma O(log n) |
-| Hash (N = 101) | Profil ve destekçi kayıtları | Ortalama O(1) |
+| Hash (başlangıçta N = 101, doldukça büyür) | Profil ve destekçi kayıtları | Ortalama O(1) |
 | Graf | Kampüs yolları | Dijkstra O(V²), BFS O(V + E) |
 
 ### 3.4.1. DOĞRUSAL VERİ YAPILARI, DİZİLER VE ÖZYİNELEME TASARIMI
@@ -2480,10 +2480,10 @@ Liste boşsa nedeni yazılacaktır: konu seçilmemiş olması, boş saat girilme
 | Tamamlanan Talepler | Giren öğrencinin yardım ettikleri ve aldığı yardımlar | Öğrenci |
 | Kampüs Rotası | Normal ve engelsiz rota | Öğrenci |
 | Eşleştirme Ayrıntısı | Teklif gönderilen kişi, gerekçe, sıradaki iki aday | Donanım inceleme |
-| Paket, L1 ve veri yapıları | 32 bitlik paket, Karnaugh haritası, ön bellek, hash ve ağaçlar | Donanım inceleme |
+| Paket, L1 ve veri yapıları | 32 bitlik paket, Karnaugh haritası, ön bellek, hash doluluğu ve ağaçlar | Donanım inceleme |
 | KDA-32 | Boru hattı ve CPI | Donanım inceleme |
 | KDA-S | PE dizisi, girdi ve toplam akışı, çevrim sayacı | Donanım inceleme |
-| Model | Kişilerin öğrenilen puan değişimi, ağırlıklar, yeniden eğitim, önceki sürüm, yapay zekayı kapatma | Donanım inceleme |
+| Model | Kişilerin öğrenilen puan değişimi, Uyum Ağı'nın ağırlıkları, Anlam Ağı'nın yapısı, yeniden eğitim, önceki sürüm, yapay zekayı kapatma | Donanım inceleme |
 
 Öğrenci bölümü varsayılan olarak açılacak, donanım inceleme bölümü F9 ile eklenecektir. Böylece öğrenci teknik ayrıntı görmeyecek, sistemin iç çalışması ise ayrı ekranlarda izlenebilecektir.
 
@@ -3019,7 +3019,7 @@ Projede veri tabanı yoktur. Bu başlıklar bellek içi yapılar ve `.bin` dosya
 
 #### 6.5.1. DİZİNLERİN YENİDEN OLUŞTURULMASI VE EN İYİLENMESİ
 
-Hash tablosu, doluluk oranı 1'i aştığında otomatik genişleyecektir. AVL her ekleme ve silmede dengelenecektir. Dosya açıldığında bütün dizinler kayıtlardan yeniden kurulacaktır.
+Hash tablosu, doluluk oranı 1'i aştığında otomatik genişleyecek; veri yapıları ekranı o anki kova sayısını ve doluluğu gösterecektir. AVL her ekleme ve silmede dengelenecektir. Dosya açıldığında bütün dizinler kayıtlardan yeniden kurulacaktır.
 
 #### 6.5.2. VERİ TABANI PARÇALANMASININ GİDERİLMESİ
 

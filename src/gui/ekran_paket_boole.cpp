@@ -419,7 +419,7 @@ bool EkranPaketBooleTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
         } else {
             d.bayrak ^= (1u << static_cast<unsigned>(bit));
         }
-        GunlukEkle(d, "EAX Bit " + std::to_string(bit) + " degistirildi.");
+        GunlukEkle(d, "EAX Bit " + std::to_string(bit) + " değiştirildi.");
         return true;
     }
 
@@ -434,7 +434,7 @@ bool EkranPaketBooleTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
         const std::uint32_t cv = static_cast<std::uint32_t>((cd >> 1) & 1);
         const std::uint32_t dv = static_cast<std::uint32_t>(cd & 1);
         d.bayrak = (d.bayrak & ~0x0Fu) | (a << 0) | (b << 1) | (cv << 2) | (dv << 3);
-        GunlukEkle(d, "Karnaugh hucresi secildi (A=" + std::to_string(a) +
+        GunlukEkle(d, "Karnaugh hücresi seçildi (A=" + std::to_string(a) +
                       ",B=" + std::to_string(b) + ",C=" + std::to_string(cv) +
                       ",D=" + std::to_string(dv) + ").");
         return true;
@@ -444,7 +444,7 @@ bool EkranPaketBooleTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
     if (hitId >= HIT_BAYRAK_BASE && hitId < HIT_BAYRAK_BASE + 8) {
         const unsigned bit = static_cast<unsigned>(hitId - HIT_BAYRAK_BASE);
         d.bayrak ^= (1u << bit);
-        GunlukEkle(d, "Bayrak Bit " + std::to_string(bit) + " degistirildi.");
+        GunlukEkle(d, "Bayrak Bit " + std::to_string(bit) + " değiştirildi.");
         return true;
     }
 
@@ -464,7 +464,7 @@ bool EkranPaketBooleTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
         case HIT_ORNEK_SIFIRLA:
             d.kat = 3u; d.acil = 12u; d.bina = 45u; d.donem = 6u; d.bayrak = 5u;
             d.destekciBina = 40; d.beklemeGunu = 3;
-            GunlukEkle(d, "Referans ornek (0x3C2D0605, puan=118) yuklendi.");
+            GunlukEkle(d, "Referans örnek (0x3C2D0605, puan=118) yüklendi.");
             return true;
         default:
             return false;

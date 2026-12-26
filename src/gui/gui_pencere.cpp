@@ -265,7 +265,7 @@ void SunumModuDegistir(GuiDurum& d) {
     if (!d.sunumModu && d.aktifEkran >= EKRAN_ONERI) {
         d.aktifEkran = EKRAN_TALEPLER;
     }
-    GunlukEkle(d, d.sunumModu ? "Sunum / Donanım Modu açıldı (ek 6 teknik sekme aktif)."
+    GunlukEkle(d, d.sunumModu ? "Sunum / Donanım Modu açıldı (ek 7 teknik sekme aktif)."
                               : "Öğrenci Moduna dönüldü (5 öğrenci sekmesi).");
 }
 

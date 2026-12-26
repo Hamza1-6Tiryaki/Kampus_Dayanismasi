@@ -362,6 +362,7 @@ bool DayanismaMotoru::talepGetir(std::uint32_t no, TalepBilgisi& b) const {
     ic_->bilgi(*t, gun_, b);
     return true;
 }
+std::size_t DayanismaMotoru::destekciKovaSayisi() const { return ic_->destekciler.kovaSayisi(); }
 int DayanismaMotoru::destekciSayisi() const { return static_cast<int>(ic_->destekciler.boyut()); }
 int DayanismaMotoru::eslesenSayisi() const {
     int n = 0;

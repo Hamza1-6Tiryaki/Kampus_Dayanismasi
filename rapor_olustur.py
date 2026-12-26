@@ -156,7 +156,7 @@ def ekran3():
         if i: s+=ln(28,64+i*28,376,64+i*28,0,"#ccc")
         for x,v in zip((28,90,250),q): s+=yz(x,82+i*28,v,10.5,i==0,"start")
     s+=dk(400,38,224,150,"#fafafa")+yz(412,56,"Model",11,1,"start")
-    for i,(a,b) in enumerate([("Katmanlar","32 → 32 → 2"),("Parametre","1.122"),("Sürüm","…"),("Kayıtlı sonuç","…"),("int8 ağırlıklar","…")]): s+=yz(412,80+i*21,a,10.5,0,"start")+yz(612,80+i*21,b,10.5,0,"end")
+    for i,(a,b) in enumerate([("Uyum Ağı","32 → 32 → 2"),("Anlam Ağı","2048 → 32 → 21"),("Sürüm","…"),("Kayıtlı sonuç","…"),("int8 ağırlıklar","…")]): s+=yz(412,80+i*21,a,10.5,0,"start")+yz(612,80+i*21,b,10.5,0,"end")
     return svg(640,236,pencere(640,236,"Öğrenme ve model",s+yz(16,214,"Yeniden eğitim (isteğe bağlı)",10.5,0,"start")+dg(370,200,110,"Yeniden eğit")+dg(490,200,134,"Önceki sürüme dön")))
 def ogrenme():
     import math

@@ -550,12 +550,12 @@ void EkranVeriL1Ciz(D2dCizici& c,
                                              sagX + sagW - 16.0f, altY + altH - 12.0f);
     c.Kutu(hashKutu, 6.0f, tema.yuzey2, tema.kenarlik, 0.9f);
     char hashSatir1[96]{};
-    std::snprintf(hashSatir1, sizeof(hashSatir1), "Hash (N=%zu asal): %zu profil  |  Yük: %%%.1f",
-                  d.canliHashKova, d.canliProfilSayisi, d.canliHashYuk * 100.0);
+    std::snprintf(hashSatir1, sizeof(hashSatir1), "Hash: %zu profil, %zu kova  |  Doluluk: %%%.1f",
+                  d.canliProfilSayisi, d.canliHashKova, d.canliHashYuk * 100.0);
     c.Yazi(Utf8ToWide(hashSatir1),
            D2D1::RectF(hashKutu.left + 10.0f, hashKutu.top + 4.0f, hashKutu.right - 10.0f, hashKutu.top + 22.0f),
            c.mono11, tema.yaziAna);
-    c.Yazi(L"Zincirleme örneği: 1001 % 101 == 1102 % 101 == 92  →  O(1)",
+    c.Yazi(L"%100'ü aşınca kova sayısı büyür  →  ortalama O(1)",
            D2D1::RectF(hashKutu.left + 10.0f, hashKutu.top + 24.0f, hashKutu.right - 10.0f, hashKutu.bottom - 4.0f),
            c.mono11, tema.yaziIkincil);
 }
@@ -581,12 +581,12 @@ bool EkranGrafVeriTikla(GuiDurum& d, int hitId, bool sagTik) {
         if (sagTik) {
             if (secilen != d.baslangicBina) {
                 d.hedefBina = secilen;
-                GunlukEkle(d, "Hedef bina B" + std::to_string(secilen) + " secildi (sag tik).");
+                GunlukEkle(d, "Hedef bina B" + std::to_string(secilen) + " seçildi (sağ tık).");
             }
         } else {
             if (secilen != d.hedefBina) {
                 d.baslangicBina = secilen;
-                GunlukEkle(d, "Baslangic bina B" + std::to_string(secilen) + " secildi (sol tik).");
+                GunlukEkle(d, "Başlangıç bina B" + std::to_string(secilen) + " seçildi (sol tık).");
             }
         }
         return true;
@@ -608,8 +608,8 @@ bool EkranGrafVeriTikla(GuiDurum& d, int hitId, bool sagTik) {
         case HIT_ENGELSIZ_TOGGLE:
             d.sadeceEngelsiz = !d.sadeceEngelsiz;
             GunlukEkle(d, d.sadeceEngelsiz
-                ? "Sadece engelsiz [E] rota modu acildi."
-                : "Tum yollar (merdivenli dahil) acildi.");
+                ? "Sadece engelsiz [E] rota modu açıldı."
+                : "Tüm yollar (merdivenli dahil) açıldı.");
             return true;
         case HIT_ALGO_TOGGLE:
             d.bfsModu = !d.bfsModu;
@@ -638,10 +638,10 @@ bool EkranGrafVeriTikla(GuiDurum& d, int hitId, bool sagTik) {
                 d.sistem.ProfilBul(ogr, paket, hit);
                 CanliVeriMetrikleriniGuncelle(d);
             }
-            d.l1DurumMesaji = "Ogr #" + std::to_string(ogr) +
-                              " (Satir " + std::to_string(ogr & 0x0Fu) +
+            d.l1DurumMesaji = "Öğr. #" + std::to_string(ogr) +
+                              " (Satır " + std::to_string(ogr & 0x0Fu) +
                               ", Etiket " + std::to_string(ogr >> 4u) + ") -> " +
-                              (hit ? "L1 HIT" : "L1 MISS (Hash'ten yuklendi)");
+                              (hit ? "L1 HIT" : "L1 MISS (Hash'ten yüklendi)");
             GunlukEkle(d, d.l1DurumMesaji);
             return true;
         }

@@ -173,7 +173,7 @@ void CanliVeriMetrikleriniGuncelle(GuiDurum& d) {
         d.canliHeapOgeleri.push_back({d.canliTalepler[i].oncelik, d.canliTalepler[i].kaynakId});
     }
     d.canliTalepSayisi = d.canliTalepler.size();
-    d.canliHashKova = kampus::HASH_TABLO_BOYUTU;
+    d.canliHashKova = d.sistem.Motor().destekciKovaSayisi();
     d.canliHashYuk = static_cast<double>(d.canliProfilSayisi) /
                      static_cast<double>(d.canliHashKova);
 }
@@ -531,8 +531,8 @@ void DemoBaslat(GuiDurum& d, int ekDestekci) {
     std::uint32_t pkt = 0u;
     bool hit = false;
     if (d.sistem.ProfilBul(d.sonArananOgr, pkt, hit)) {
-        d.l1DurumMesaji = "Ogr #" + std::to_string(d.sonArananOgr) +
-                          (hit ? " -> L1 HIT" : " -> L1 MISS (Hash'ten yuklendi)");
+        d.l1DurumMesaji = "Öğr. #" + std::to_string(d.sonArananOgr) +
+                          (hit ? " -> L1 HIT" : " -> L1 MISS (Hash'ten yüklendi)");
     }
 
     Kda32YenidenHesapla(d);
@@ -573,7 +573,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
     }
     ekle("T-02", "Boole 16/16 ASM == C++",
          kampus::asm_cekirdek::Boole16DurumDogrula());
-    ekle("T-03", "Oncelik 118/+30 & ADD/ADC",
+    ekle("T-03", "Öncelik 118/+30 & ADD/ADC",
          kampus::asm_cekirdek::OncelikPuani_ASM(12, 3, false, 45, 40) == 118 &&
          kampus::asm_cekirdek::OncelikPuani_ASM(12, 3, true, 45, 40) == 148 &&
          kampus::asm_cekirdek::OncelikPuani_ASM(1, 0, false, 0, 200) == 0 &&
@@ -592,7 +592,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         const bool h1 = l1.Oku(1001u, v) && v == 111u;
         l1.Yaz(1017u, 222u);
         const bool m1 = !l1.Oku(1001u, v);
-        ekle("T-05", "L1 16 Satir & Mod-16 Cakisma", h1 && m1);
+        ekle("T-05", "L1 16 Satır & Mod-16 Çakışma", h1 && m1);
     }
     {
         kampus::veri::Yigin<int> y;
@@ -614,7 +614,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         kampus::veri::TekYonluListe sll; sll.sonaEkle({1u, 10u}); sll.sonaEkle({2u, 20u}); sll.sil(1u);
         kampus::veri::CiftYonluListe dll; dll.sonaEkle({1u, 10u}); dll.sonaEkle({2u, 20u});
         kampus::veri::DaireselListe cll; cll.sonaEkle({7u, 70u});
-        ekle("T-08", "Tek/Cift/Dairesel Listeler",
+        ekle("T-08", "Tek/Çift/Dairesel Listeler",
              sll.boyut() == 1u && dll.boyut() == 2u && cll.boyut() == 1u);
     }
     ekle("T-09", "BST(100) vs AVL(7) 1..100",
@@ -656,7 +656,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         const std::vector<std::uint32_t> sonsuz = { kda32::KodlaJ(kda32::Op::J, 0u) };
         const bool wd = !pw.Calistir(sonsuz) && pw.watchdogTetiklendi;
         const int* rs1 = der.degiskenTablosu.bul("s1");
-        ekle("T-14", "KDA-32 Ozel & Watchdog",
+        ekle("T-14", "KDA-32 Özel & Watchdog",
              der.basarili && rs1 != nullptr && p.R[*rs1] == 118u && wd);
     }
     {
@@ -673,7 +673,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         kda32::BoruHattiSimulatoru sim;
         const auto b0 = sim.Calistir(z, false);
         const auto b1 = sim.Calistir(opt, true);
-        ekle("T-16", "Boru Hatti 16/6 -> 10/0",
+        ekle("T-16", "Boru Hattı 16/6 -> 10/0",
              b0.toplamCevrim == 16u && b0.beklemeSayisi == 6u &&
              b1.toplamCevrim == 10u && b1.beklemeSayisi == 0u);
     }
@@ -701,7 +701,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         const bool onerYok = !m.oner(on, tno) && on.kartSayisi == 0 && on.elenen.yetkinlik == 1;
         const bool kuyrukta = (m.acikTalepler(tb, 4) == 1) && (tb[0].no == tno) &&
                               (tb[0].durum == kampus::yz::TalepDurumu::ACIK) && (m.gecmis(tb, 4) == 0);
-        ekle("T-17", "Adaysiz talep kuyrukta", tno != 0u && onerYok && kuyrukta);
+        ekle("T-17", "Adaysız talep kuyrukta", tno != 0u && onerYok && kuyrukta);
     }
     {
         // T-18: Dijkstra en kisa mesafe, BFS en az durak
@@ -714,7 +714,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         const bool okD = g.dijkstra(0, 3, yd, false) && yd.toplamMesafe == 30 && yd.yolUzunlugu == 4;
         const bool okB = g.bfs(0, 3, yb, false) && yb.yolUzunlugu == 2 && yb.toplamMesafe == 500;
         const bool okE = g.dijkstra(0, 3, ye, true) && ye.toplamMesafe == 500;
-        ekle("T-18", "Dijkstra / BFS farki", okD && okB && okE);
+        ekle("T-18", "Dijkstra / BFS farkı", okD && okB && okE);
     }
     {
         // T-19: NoronTopla ASM == CPP
@@ -758,7 +758,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         const int n = m.acikTalepler(tb, 4);
         const bool ok = (n == 3) && (tb[0].no == t3) && (tb[1].no == t1) &&
                         (tb[2].no == t2) && (tb[1].oncelik == tb[2].oncelik);
-        ekle("T-22", "Esit puanda once acilan", ok);
+        ekle("T-22", "Eşit puanda önce açılan", ok);
     }
     {
         // YZ-1: KDA-S sistolik dizi ciktisi == MatrisCarp_CPP

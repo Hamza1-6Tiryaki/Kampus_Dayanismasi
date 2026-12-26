@@ -42,7 +42,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
 | `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma, dosyadan dönen teklif ve kapatma testi | 32 | 0 |
-| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, üstlenme, talep arama, otomatik eşleştirme, açılış verisi, günlük, 40.000 rastgele tıklama | 109 | 0 |
+| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, üstlenme, talep arama, otomatik eşleştirme, açılış verisi, günlük, 40.000 rastgele tıklama | 111 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
