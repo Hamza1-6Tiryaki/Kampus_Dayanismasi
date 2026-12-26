@@ -83,9 +83,10 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
 
     // Ogrenci Modu: her zaman gorunen sekmeler
     struct Sekme { int ekran; const wchar_t* ad; };
+    const std::wstring uyari = HesapUyarisi(d), hesapAd = uyari.empty() ? L"Hesabım" : L"Hesabım  •  " + uyari;
     const Sekme ogrenci[5] = {
         {EKRAN_YARDIM, L"Yardım İste"},
-        {EKRAN_HESAP, d.oturumNo == 0u ? L"Hesabım (Giriş Yap)" : (GelenTeklifSayisi(d) > 0 ? L"Hesabım  •  1 teklif" : L"Hesabım")},
+        {EKRAN_HESAP, d.oturumNo == 0u ? L"Hesabım (Giriş Yap)" : hesapAd.c_str()},
         {EKRAN_TALEPLER, L"Talepler"},
         {EKRAN_TOPLULUK, L"Tamamlanan Talepler"},
         {EKRAN_ROTA, L"Kampüs Rotası"}
@@ -192,9 +193,10 @@ void UstCubukCiz(D2dCizici& c, float w, const GuiDurum& d, const TemaPaleti& tem
            D2D1::RectF(YAN_MENU_GENISLIK + 20.0f, 0.0f, w - 470.0f, UST_CUBUK_YUKSEKLIK),
            c.govde13, d.sunumModu ? tema.mor : tema.yaziIkincil);
 
-    const bool teklifVar = GelenTeklifSayisi(d) > 0;
+    const std::wstring uyari = HesapUyarisi(d);
+    const bool teklifVar = !uyari.empty();
     c.TintButon(D2D1::RectF(w - 456.0f, 7.0f, w - 258.0f, UST_CUBUK_YUKSEKLIK - 7.0f),
-                d.oturumNo == 0u ? std::wstring(L"Giriş Yap") : L"#" + std::to_wstring(d.oturumNo) + (teklifVar ? L"  •  1 teklif" : L""),
+                d.oturumNo == 0u ? std::wstring(L"Giriş Yap") : L"#" + std::to_wstring(d.oturumNo) + (teklifVar ? L"  •  " + uyari : std::wstring()),
                 teklifVar ? tema.yesil : tema.mavi, teklifVar, hitler.HoverMi(HIT_NAV_0 + EKRAN_HESAP), hitler, HIT_NAV_0 + EKRAN_HESAP, false);
 
     const D2D1_RECT_F modBtn = D2D1::RectF(w - 248.0f, 7.0f, w - 16.0f, UST_CUBUK_YUKSEKLIK - 7.0f);
@@ -860,6 +862,19 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
             durum.sistem.Motor().sec(durum.sonOneri.talepNo, durum.sonOneri.kartlar[0].ogrNo);
             OneriEkraniGuncelle(durum);
             CanliOzetYenile(durum);
+            // Yardim eden bildirir, isteyen onaylar
+            const std::uint32_t is = durum.sonOneri.talepNo, eden = durum.sonOneri.kartlar[0].ogrNo;
+            kampus::uygulama::TalepBilgisi tb;
+            if (OturumAc(durum, eden)) kareCizVeKaydet(EKRAN_HESAP, false, L"00e_hesap_ustlenilen_aydinlik.png");
+            if (durum.sistem.Motor().bildir(is, eden) && durum.sistem.Motor().talepGetir(is, tb)) {
+                CanliOzetYenile(durum);
+                kareCizVeKaydet(EKRAN_HESAP, false, L"00f_hesap_bildirildi_aydinlik.png");
+                if (OturumAc(durum, tb.ogrNo)) kareCizVeKaydet(EKRAN_HESAP, false, L"00g_hesap_onay_aydinlik.png");
+                std::string geri;
+                durum.sistem.Motor().geriAl(geri);
+                CanliOzetYenile(durum);
+            }
+            OturumKapat(durum);
             for (int t = 0; t < 2; ++t) {
                 durum.koyuTema = (t == 0);
                 kareCizVeKaydet(EKRAN_ONERI, false, std::wstring(L"05c_oneriler_eslesti_") + temaAdlari[t] + L".png");

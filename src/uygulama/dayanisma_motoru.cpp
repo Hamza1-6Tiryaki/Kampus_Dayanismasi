@@ -32,10 +32,11 @@ struct Talep {
     TalepDurumu durum = TalepDurumu::ACIK;
     veri::TekYonluListe denenen;       // reddeden veya yarida birakanlar
     std::uint32_t teklif = 0u;         // cevabi beklenen destekci
+    bool bildirildi = false;           // yardim eden bitirdigini bildirdi
     int kartSayisi = 0;
     Kart kart[3];
 };
-enum class Is : std::uint8_t { EKLE, ESLESTIR, RET, SONUC };
+enum class Is : std::uint8_t { EKLE, ESLESTIR, RET, SONUC, BILDIR };
 struct Undo {
     Is tur = Is::EKLE;
     std::uint32_t talepNo = 0u, destekci = 0u, gbId = YOK;
@@ -243,7 +244,7 @@ struct DayanismaMotoru::Ic {
     }
     void bilgi(const Talep& t, std::uint32_t gun, TalepBilgisi& b) {
         b.no = t.no; b.ogrNo = t.ogrNo; b.paket32 = t.paket; b.acilisGun = t.acilis;
-        b.destekciNo = t.destekci; b.durum = t.durum; b.oncelik = oncelik(t, gun); b.teklifNo = t.teklif;
+        b.destekciNo = t.destekci; b.durum = t.durum; b.oncelik = oncelik(t, gun); b.teklifNo = t.teklif; b.bildirildi = t.bildirildi;
     }
     void undoYaz(Is tur, const Talep& t, std::uint32_t destekci) {
         Undo u;
@@ -502,6 +503,7 @@ bool DayanismaMotoru::esle(std::uint32_t talepNo, std::uint32_t destekciNo, cons
     t->destekci = destekciNo;
     t->gbId = id;
     t->teklif = 0u;
+    t->bildirildi = false;
     t->kartSayisi = 0;
     hata_.clear();
     return true;
@@ -590,6 +592,23 @@ bool DayanismaMotoru::reddet(std::uint32_t talepNo, std::uint32_t destekciNo) {
     return true;
 }
 
+bool DayanismaMotoru::bildir(std::uint32_t talepNo, std::uint32_t destekciNo) {
+    Ic& s = *ic_;
+    Talep* t = s.talepler.bul(talepNo);
+    if (t == nullptr || t->durum != TalepDurumu::ESLESTI) { hata_ = "Talep eşleşmiş durumda değil."; return false; }
+    if (t->destekci != destekciNo) { hata_ = "Bu işi üstlenen sen değilsin."; return false; }
+    if (t->bildirildi) { hata_ = "Bu işi zaten bildirdin; onay bekleniyor."; return false; }
+    const Destekci* d = s.destekciler.bul(destekciNo);
+    const GeriBildirim* g = s.gbBul(t->gbId);
+    if (d == nullptr || g == nullptr) { hata_ = "Eşleşme kaydı eksik."; return false; }
+    Undo u;
+    u.tur = Is::BILDIR; u.talepNo = talepNo; u.destekci = destekciNo; u.talep = *t; u.kayit = d->k; u.gb = *g; u.gbId = t->gbId;
+    s.undo.it(u);
+    t->bildirildi = true;
+    hata_.clear();
+    return true;
+}
+
 bool DayanismaMotoru::sonuclandir(std::uint32_t talepNo, bool tamam) {
     Ic& s = *ic_;
     Talep* t = s.talepler.bul(talepNo);
@@ -601,6 +620,7 @@ bool DayanismaMotoru::sonuclandir(std::uint32_t talepNo, bool tamam) {
     u.tur = Is::SONUC; u.talepNo = talepNo; u.destekci = t->destekci; u.talep = *t; u.kayit = d->k; u.gb = *g; u.gbId = t->gbId;
     s.undo.it(u);
     g->sonuc = tamam ? Sonuc::TAMAMLANDI : Sonuc::YARIDA;
+    t->bildirildi = false;
     if (d->k.aktifGorev > 0u) --d->k.aktifGorev;
     ++s.katOneri[g->kategori];
     s.gecmiseSonuc(t->destekci, tamam);
@@ -722,7 +742,7 @@ bool DayanismaMotoru::geriAl(std::string& ozet) {
     else if (GeriBildirim* g = s.gbBul(u.gbId)) *g = u.gb;
     s.sayaclariKur();
     s.egitilenSonuc = (std::min)(s.egitilenSonuc, s.etiketli());
-    ozet = ad + (u.tur == Is::ESLESTIR ? " eşleşmesi" : u.tur == Is::RET ? " reddi" : " sonucu") + " geri alındı.";
+    ozet = ad + (u.tur == Is::ESLESTIR ? " eşleşmesi" : u.tur == Is::RET ? " reddi" : u.tur == Is::BILDIR ? " bildirimi" : " sonucu") + " geri alındı.";
     return true;
 }
 
@@ -855,7 +875,7 @@ void DayanismaMotoru::anlikAl(kalicilik::Anlik2& a) const {
         if (t == nullptr) return;
         const TalepDurumu dr = t->durum == TalepDurumu::ONERILDI ? TalepDurumu::ACIK : t->durum;
         kalicilik::Talep2Kaydi k;
-        k.komut32 = asm_cekirdek::KomutPaketle_ASM(0u, static_cast<std::uint16_t>(t->ogrNo & 0x0FFFu), static_cast<std::uint16_t>(no), static_cast<std::uint8_t>(dr));
+        k.komut32 = asm_cekirdek::KomutPaketle_ASM(t->bildirildi ? static_cast<std::uint8_t>(UygulamaOpcode::GERIBILDIRIM) : std::uint8_t{0}, static_cast<std::uint16_t>(t->ogrNo & 0x0FFFu), static_cast<std::uint16_t>(no), static_cast<std::uint8_t>(dr));
         k.paket32 = t->paket; k.acilisGun = t->acilis; k.ogrNo = t->ogrNo;
         k.destekciNo = t->durum == TalepDurumu::ONERILDI ? t->teklif : t->destekci;      // ACIK talepte: cevabi beklenen kisi
         k.geriBildirimSirasi = (t->gbId == YOK || t->gbId < s.gbTaban) ? YOK : t->gbId - s.gbTaban;
@@ -918,6 +938,8 @@ bool DayanismaMotoru::anlikYukle(const kalicilik::Anlik2& a, std::string& uyari)
         t.acilis = k.acilisGun;
         t.durum = static_cast<TalepDurumu>(c.durum);
         if (t.durum == TalepDurumu::ONERILDI) t.durum = TalepDurumu::ACIK;
+        // Eslesmis talebin kelimesinde GERIBILDIRIM kodu: yardim eden bildirmis, onay bekliyor. Eski dosyalarda kod 0'dir.
+        t.bildirildi = !a.surum1denGeldi && t.durum == TalepDurumu::ESLESTI && c.opcode == static_cast<std::uint8_t>(UygulamaOpcode::GERIBILDIRIM);
         if (a.surum1denGeldi) {
             if (const std::uint32_t tam = numaraBul(k.ogrNo & 0x0FFFu)) t.ogrNo = tam;
             t.acilis = gun_ - (std::min)(k.acilisGun, gun_);            // surum 1: alan bekleme gunudur

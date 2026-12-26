@@ -214,7 +214,8 @@ void CanliOzetYenile(GuiDurum& d) {
             pv.bina,
             pv.donem,
             pv.bayrak,
-            tb.teklifNo
+            tb.teklifNo,
+            tb.bildirildi
         });
     }
 

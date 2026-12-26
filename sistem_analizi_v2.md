@@ -696,6 +696,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-24 | Öğrenci, kendisine teklif gelmemiş bir talebi de kendi isteğiyle üstlenebilecektir. | Z | H-1 |
 | FG-25 | Giriş yapan öğrenciye, Uyum Ağı'nın onun için en yüksek puanı verdiği açık işler sıralanacaktır. Düşük uyumlu işler listelenmeyecek, liste boşsa nedeni yazılacaktır. | Z | H-3 |
 | FG-26 | Tamamlanan talepler, giriş yapan öğrencinin yardım ettikleri ve aldığı yardımlar olarak gösterilecektir. | Ö | H-1 |
+| FG-27 | Yardım eden, işi bitirdiğini hesabından bildirebilecek; talep, yardım isteyen onayladığında tamamlanmış sayılacaktır. Onay bekleyen iş iki tarafın hesabında da görünecektir. | Z | H-1, H-4 |
 
 #### 2.1.1.3. İŞLEVSEL OLMAYAN GEREKSİNİMLER
 
@@ -728,7 +729,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Dosyadan yükleme testi | FG-19 |
 | YZ-11: Anlam Ağı'nın bağımsız cümlelerle sınanması | FG-20 |
 | YZ-12: Teklif, ret ve kapatma testi | FG-21, FG-22 |
-| Hesap, üstlenme ve yetki testi | FG-23 – FG-26 |
+| Hesap, üstlenme ve yetki testi | FG-23 – FG-27 |
 | Süre ölçümü ve arayüz kontrolü | FG-08, FG-16, FG-18, NG-04, NG-09 |
 | Kod ve veri incelemesi | NG-07, NG-08 |
 
@@ -784,12 +785,12 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 
 | Alan | Açıklama |
 |---|---|
-| Aktör | Talep açan öğrenci |
+| Aktör | Yardım eden ve talep açan öğrenci |
 | Ön koşul | Talep EŞLEŞTİ durumundadır |
-| Ana akış | 1. Öğrenci Hesabım ekranında "Tamamlandı" seçer. 2. Sayaçlar güncellenir. 3. Talep geçmiş listesine taşınır ve iki öğrencinin Tamamlanan Talepler ekranında görünür. 4. Geri bildirim kaydı tamamlanır. |
-| Alternatif | Öğrenci "Yarıda" seçerse veya yardım eden işi bırakırsa talep yeniden AÇIK olur, sonuç olumsuz etiketlenir ve sistem başka birini arar. |
+| Ana akış | 1. Yardım eden, Hesabım ekranında "Yardım Ettim" seçer; iş "onay bekleniyor" olarak görünür. 2. Yardım isteyen, hesabında bildirimi görür ve "Onayla" seçer. 3. Sayaçlar güncellenir. 4. Talep geçmiş listesine taşınır ve iki öğrencinin Tamamlanan Talepler ekranında görünür. 5. Geri bildirim kaydı tamamlanır. |
+| Alternatif | Yardım isteyen, bildirimi beklemeden "Tamamlandı" seçebilir. "Yarıda" seçerse veya yardım eden işi bırakırsa talep yeniden AÇIK olur, sonuç olumsuz etiketlenir ve sistem başka birini arar. |
 | Sonuç | Eğitim için etiketli bir örnek oluşur. |
-| Gereksinim | FG-10, FG-26 |
+| Gereksinim | FG-10, FG-26, FG-27 |
 
 **KS-6: Son işlemi geri alma**
 
@@ -869,7 +870,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | 15 | Hiç kimse kendi onayı olmadan görevlendirilmez. |
 | 16 | Bir teklifi yalnızca gönderildiği kişi, kendi hesabından cevaplayabilir. |
 | 17 | Kendi isteğiyle iş üstlenen kişide yetkinlik, saat ve haftalık sınır aranmaz. Kendi talebi, eşleşmiş talep, 5 aktif görev ve ulaşılamayan bina kesin engeldir. |
-| 18 | Yardımın tamamlandığını yalnızca yardım isteyen işaretler; yardım eden işi bırakabilir. |
+| 18 | Yardım eden işi bitirdiğini bildirebilir veya işi bırakabilir; tamamlandığına yalnızca yardım isteyen karar verir. Bildirim sayaçları ve geçmişi değiştirmez. |
 | 19 | Yazılan cümle günlüğe ve dosyaya kaydedilmez; yalnızca çıkan alanlar talebe yazılır. |
 
 Yedinci kural bir tercihtir; 2–6 ve 8 numaralı kurallar yapay zekanın seçimi için kesin engeldir. Kişinin kendi isteğiyle iş üstlenmesinde 17. kural geçerlidir.
@@ -921,7 +922,7 @@ Hedefler; mevcut süreçle, ders gereksinimleriyle, bütçeyle ve kalan süreyle
 | Uygunluk | Elle sorulur | Boole kapısı | FG-06 |
 | Destekçi seçimi | İlk yanıt veren | Uyum Ağı seçer, teklifi sistem gönderir | FG-07, FG-21 |
 | Gönüllü olma | Mesajı görürse | İstediği işi listeden üstlenir | FG-24, FG-25 |
-| Takip | Mesajlar arasında aranır | Hesabım ve Tamamlanan Talepler ekranları | FG-23, FG-26 |
+| Takip | Mesajlar arasında aranır | Hesabım ve Tamamlanan Talepler ekranları | FG-23, FG-26, FG-27 |
 | Rota | Yön sorularak | Dijkstra, gerekiyorsa engelsiz rota | FG-09 |
 | Hata düzeltme | Yeni mesaj | Yığın ile geri alma | FG-13 |
 | Deneyimden öğrenme | Yok | Kişi ve kampüs geçmişi, isteğe bağlı yeniden eğitim | FG-10, FG-11 |
@@ -1199,7 +1200,7 @@ Kararlar dört soruyla süzülmüştür: Ders gereksinimlerini karşılıyor mu?
 | Y3.4 | Yeniden eğitim ve model seçimi | 2 | YZ-7 |
 | Y3.5 | Bütünleştirme testi | 1 | YZ-6, YZ-10 |
 | Y4.1 | `.bin` sürüm 3 | 2 | T-21, YZ-4, YZ-9 |
-| Y4.2 | Yardım İste, Hesabım, Talepler ve eşleştirme ayrıntısı | 2 | FG-08, FG-23 – FG-26 |
+| Y4.2 | Yardım İste, Hesabım, Talepler ve eşleştirme ayrıntısı | 2 | FG-08, FG-23 – FG-27 |
 | Y4.3 | KDA-S ve model ekranları | 2 | FG-15 |
 | Y4.4 | Kabul testleri | 2 | Test raporu |
 | Y5 | Rapor düzeltmesi ve son denetim | 3 | Teslim |
@@ -1258,7 +1259,7 @@ D-1..D-3 ──► simülatör ──► eğitim ──► int8 ──► KDA-S'
 | `src/simulator/` | Öğrenci davranışı ve sabit yöntemler | YZ-2, YZ-6 |
 | `src/kalicilik/` | `.bin` kaydı, geri bildirim ve model bölümleri | FG-14, NG-05, NG-06 |
 | `src/kda32/` | RISC karşılaştırması | FG-16 |
-| `src/uygulama/`, `src/gui/` | Kontrol birimi, eşleştirme motoru, CSV yükleme, konsol menüsü ve grafik arayüz | FG-19 – FG-26 |
+| `src/uygulama/`, `src/gui/` | Kontrol birimi, eşleştirme motoru, CSV yükleme, konsol menüsü ve grafik arayüz | FG-19 – FG-27 |
 
 ##### 3.1.1.4. TEST VE UYGUNLUK KONTROLLERİ
 
@@ -1305,7 +1306,7 @@ Beklenen sonuçlar yazılan koda göre değil, gereksinimlere göre belirlenecek
 | YZ-9 | Bir baytı değiştirilmiş dosya | Program açılır | Başlangıç ağırlıkları yüklenir, uyarı görünür |
 | YZ-10 | YZ-6 çalışması | En yoğun %10'un payı hesaplanır | En fazla %60 |
 | YZ-11 | En az 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler yalnız ağa ve yalnız kurallara da verilir | KDA-S ile x86 sonucu aynı; üç yöntemin oranları raporda |
-| Hesap ve üstlenme (FG-23 – FG-26) | Örnek veri, bekleyen teklif | Başka hesaptan ve giriş yapmadan cevap denenir; teklifi başkasında olan iş üstlenilir, bırakılır, tamamlanır; dosyaya kaydedilip açılır | Teklifi yalnızca sahibi cevaplar; bırakılan iş başkasına gider; tamamlanan iş iki tarafta görünür; düşük uyumlu iş listelenmez |
+| Hesap ve üstlenme (FG-23 – FG-27) | Örnek veri, bekleyen teklif | Başka hesaptan ve giriş yapmadan cevap denenir; teklifi başkasında olan iş üstlenilir, bırakılır, bitirildiği bildirilir, onaylanır; dosyaya kaydedilip açılır | Teklifi yalnızca sahibi cevaplar; bırakılan iş başkasına gider; bildirilen iş onaylanana kadar tamamlanmış sayılmaz; tamamlanan iş iki tarafta görünür; düşük uyumlu iş listelenmez |
 | YZ-12 | 40 açık talep, 60 destekçi | Rastgele teklif, kabul, ret, sonuç ve geri alma; ayrıca yapay zeka kapatılır | Hiç kimsede iki bekleyen teklif yok; kapalıyken sistem eşleştirme yapmaz |
 
 YZ-1 için rastgele değerlerin yanında −128, 127 ve 0'dan oluşan uç matrisler de kullanılacaktır. YZ-7'de bozuk modelin reddedilmesi yeterli değildir; ret nedeninin günlükte görülmesi de beklenecektir.
@@ -1381,6 +1382,8 @@ AÇIK(00) ────► ÖNERİLDİ(11) ────► EŞLEŞTİ(01) ──�
   ▲                │                  │
   └──── ret ───────┴── yarıda kaldı ──┘
 ```
+
+Yardım edenin bildirimi yeni bir durum oluşturmayacaktır; talep, onaya kadar EŞLEŞTİ durumunda kalacaktır. Bildirim, dosyadaki talep kaydının komut kelimesinde 8 (GERIBILDIRIM) koduyla saklanacaktır. Bildirilmemiş talepte bu alan 0 olduğundan dosya biçimi ve kayıt boyutu değişmeyecektir.
 
 `.bin` dosyasının 3. sürümü, bütün alanları little-endian `uint32` olarak saklayacaktır:
 
@@ -1642,12 +1645,12 @@ dongu:
 
 **Yığın kaydının alanları**
 
-| Alan | Talep ekleme | Eşleştirme | Ret | Sonuç bildirme |
-|---|---|---|---|---|
-| İşlem türü | EKLE | EŞLEŞTİR | RET | SONUÇ |
-| Talebin önceki hâli | Var | Var | Var | Var |
-| Destekçi no ve önceki sayaçları | – | Var | Var | Var |
-| Geri bildirim | – | Eklenen kaydın numarası | Eklenen kaydın numarası | Kaydın önceki hâli |
+| Alan | Talep ekleme | Eşleştirme | Ret | Bitti bildirimi | Sonuç |
+|---|---|---|---|---|---|
+| İşlem türü | EKLE | EŞLEŞTİR | RET | BİLDİR | SONUÇ |
+| Talebin önceki hâli | Var | Var | Var | Var | Var |
+| Destekçi no ve önceki sayaçları | – | Var | Var | Var | Var |
+| Geri bildirim | – | Eklenen kaydın numarası | Eklenen kaydın numarası | Kaydın önceki hâli | Kaydın önceki hâli |
 
 ```text
 GERI_AL():
@@ -1656,7 +1659,7 @@ GERI_AL():
     k.tür EKLE ise            → talebi sil, çık
     talep = k'deki önceki talep; destekçinin sayaçlarını geri yükle
     k.tür EŞLEŞTİR veya RET   → eklenen geri bildirimi sil
-    k.tür SONUÇ               → geri bildirimi önceki hâline (bekliyor) döndür
+    k.tür BİLDİR veya SONUÇ   → geri bildirimi önceki hâline (bekliyor) döndür
     kategori sayaçlarını ve kişi geçmişlerini defterden yeniden hesapla
 ```
 
@@ -2461,6 +2464,8 @@ Liste boşsa nedeni yazılacaktır: konu seçilmemiş olması, boş saat girilme
 
 **İş üstlenme.** Öğrenci teklif beklemeden de yardım edebilecektir. Bu durumda yetkinlik ve Boole kapısı aranmayacaktır, çünkü kişi kendi kararıyla gönüllü olmaktadır. Kayıt aynı geri bildirim defterine yazılacak ve kişinin sonraki puanlarını etkileyecektir.
 
+**Bitirme ve onay.** Yardım eden "Yardım Ettim" ile işi bitirdiğini bildirecek, sonuç yardım isteyenin onayıyla kesinleşecektir. Yardım edenin kendi işini tek başına tamamlanmış sayabilmesi, geçmişini gerçekte olmayan yardımlarla büyütmesine yol açabilirdi; ağ bu geçmişi okuduğundan seçimler de bozulurdu. Bilinen sınır, onayın gecikmesidir: onaylanmayan iş, yardım edenin aktif görevlerinden sayılmaya devam edecektir. Bu nedenle bekleyen onay sayısı, yardım isteyenin menüsünde gösterilecektir.
+
 ## 3.7. KULLANICI ARAYÜZÜ TASARIMI
 
 ### 3.7.1. EKRANLAR
@@ -2498,7 +2503,7 @@ Taslakta teklif gönderilen kişi en uzaktaki adaydır. Bu bilinçli bir örnekt
 
 @@SEKIL ekran4
 
-Hesabım ekranı iki sekmeden oluşacaktır. **İşlerim** sekmesinde gelen teklif, uygun işler, üstlenilen yardımlar ve kendi talepleri yer alacaktır. **Profilim** sekmesinde bina, dönem, yardım konuları, boş saatler, sınav günleri ve laboratuvar yetkisi düzenlenecektir. Yeni öğrenci "Kaydol" dediğinde doğrudan bu sekme açılacak, kayıt bitmeden İşlerim açılmayacaktır.
+Hesabım ekranı iki sekmeden oluşacaktır. **İşlerim** sekmesinde gelen teklif, uygun işler, üstlenilen yardımlar ve kendi talepleri yer alacaktır. Üstlenilen işte "Yardım Ettim", isteyenin talebinde "Onayla" ve "Yarıda" düğmeleri bulunacaktır. İki listede de kullanıcıdan işlem bekleyen satırlar önce gösterilecektir. **Profilim** sekmesinde bina, dönem, yardım konuları, boş saatler, sınav günleri ve laboratuvar yetkisi düzenlenecektir. Yeni öğrenci "Kaydol" dediğinde doğrudan bu sekme açılacak, kayıt bitmeden İşlerim açılmayacaktır.
 
 @@SEKIL ekran5
 
@@ -2525,6 +2530,8 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 | Boş saat girilmemiş | "Boş saatin girilmemiş; kimseyle ortak saatin olmadığı için uygun iş bulunamadı." |
 | Giriş yapmadan üstlenme | "İş üstlenmek için önce giriş yap." |
 | Teklif reddedildi (reddedene) | "Reddettin. Teklif, varsa sıradaki uygun kişiye geçti." |
+| Yardım bildirildi (yardım edene) | "Bildirdin. #… onaylayınca iş tamamlanmış sayılacak." |
+| Onay bekleniyor (yardım isteyene) | "#… yardım ettiğini bildirdi" |
 | Dosya bozuk | "Kayıt dosyası açılamadı. Mevcut verilerin korunuyor." Ardından neden ve yedek klasörü yazılır. |
 | Yeni model reddedildi | "Yeni model daha iyi sonuç vermedi. Mevcut model kullanılmaya devam ediyor." |
 
@@ -2540,7 +2547,7 @@ Aşağıdaki akış, ekranların ve modüllerin birlikte nasıl çalışacağın
 | 4 | – | Kalan adaylar KDA-S'de puanlanır, birinciye teklif gönderilir |
 | 5 | Destekçi hesabına girer, teklifi kabul eder veya reddeder | Ret gelirse teklif sıradaki kişiye geçer; cevap geri bildirime yazılır |
 | 6 | Kabul eden destekçi rotayı açar | Dijkstra, gerekiyorsa yalnızca engelsiz yollarla rota bulur |
-| 7 | Yardım isteyen "Tamamlandı" der | Talep geçmişe taşınır, kişinin geçmişi güncellenir |
+| 7 | Destekçi "Yardım Ettim" der, yardım isteyen onaylar | Bildirim iki hesapta görünür; onaydan sonra talep geçmişe taşınır, kişinin geçmişi güncellenir |
 | 8 | Kullanıcı son işlemi geri alır veya kaydeder | Yığından önceki durum yüklenir; veriler ve model `.bin` dosyasına yazılır |
 
 1–4 ve 8. adımlar, ortak proje dokümanında istenen dört adımlı senaryoyu kapsar.
@@ -2803,6 +2810,7 @@ Talep açma süresi, hatalı giriş sayısı ve ilk teklifin kabul edilme oranı
 | Not talebi aç | Yardımsız tamamlanır |
 | Gelen teklifi bul ve cevapla | Yardımsız tamamlanır |
 | Kendine uygun bir iş üstlen | Neden uygun bulunduğunu söyleyebilir |
+| Üstlendiğin işin bittiğini bildir | Kimin onaylayacağını söyleyebilir |
 | Yanlış talebi geri al | İşlevi bir dakika içinde bulur |
 | Engelsiz rotayı göster | Normal rotadan farkını anlar |
 
@@ -3142,7 +3150,7 @@ Kısa kılavuz; kayıt ve giriş, cümleyle talep açma, teklife cevap verme, i�
 | Teklif | Gelen teklifi kabul etme veya reddetme |
 | Talepler | Listeden iş üstlenme |
 | Rota | Normal ve engelsiz yol |
-| Sonuç | Tamamlandı veya yarıda bildirimi, tamamlananları görme |
+| Sonuç | "Yardım Ettim" bildirimi, onaylama veya yarıda deme, tamamlananları görme |
 | Geri alma | Hangi işlemlerin geri alınabildiği |
 | Kayıt | Kaydetme ve yedekten açma |
 

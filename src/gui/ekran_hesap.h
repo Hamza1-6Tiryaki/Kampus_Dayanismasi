@@ -7,6 +7,7 @@ namespace gui {
 bool OturumAc(GuiDurum& d, std::uint32_t ogrNo);     // kayitli degilse false
 void OturumKapat(GuiDurum& d);
 int GelenTeklifSayisi(const GuiDurum& d);            // giren kisi icin 0 veya 1
+std::wstring HesapUyarisi(const GuiDurum& d);        // "1 teklif", "2 onay" veya bos: giren kisiden cevap bekleyenler
 void KaydolBaslat(GuiDurum& d, const std::string& ogrNo, int donusEkrani);
 bool TalebiUstlen(GuiDurum& d, std::uint32_t talepNo);   // giris yoksa giris ekranina goturur
 void HesapSekmeleriCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, float sag, float ust, HitListesi& hitler);

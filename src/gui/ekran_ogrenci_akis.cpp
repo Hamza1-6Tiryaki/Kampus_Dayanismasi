@@ -93,7 +93,7 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
                R(r.left + 12.0f, r.top + (adim - 6.0f) * 0.5f, orta, r.bottom - 3.0f), c.mono11, tema.yaziIkincil);
         std::wstring durum = L"Uygun kişi aranıyor";
         D2D1_COLOR_F dr = tema.yaziIkincil;
-        if (eslesti) { durum = t.destekciNo == d.oturumNo && d.oturumNo != 0u ? std::wstring(L"Sen üstlendin") : No(t.destekciNo) + L" yardım ediyor"; dr = tema.yesil; }
+        if (eslesti) { durum = t.destekciNo == d.oturumNo && d.oturumNo != 0u ? std::wstring(L"Sen üstlendin") : No(t.destekciNo) + L" yardım ediyor"; dr = tema.yesil; if (t.bildirildi) { durum += L", onay bekleniyor"; dr = tema.amber; } }
         else if (bana) { durum = L"Yapay zeka bunu sana gönderdi"; dr = tema.mor; }
         else if (t.teklifNo != 0u) { durum = L"Teklif " + No(t.teklifNo) + L" numarada"; dr = tema.amber; }
         c.Yazi(durum, R(orta + 8.0f, r.top, r.right - (d.sunumModu ? 214.0f : 118.0f), r.bottom), c.govde13, dr);

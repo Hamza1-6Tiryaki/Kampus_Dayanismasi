@@ -282,7 +282,7 @@ void EkranOneriCiz(D2dCizici& c,
                OneriRect(esKart.left + 20.0f, esKart.top + 84.0f, esKart.right - 20.0f, esKart.top + 110.0f),
                c.mono12, tema.turkuaz);
 
-        c.Yazi(L"Yardım süreci bittiğinde sonucu aşağıdan kaydedin. Kaydedilen sonuç geri bildirim olarak saklanır.",
+        c.Yazi(d.seciliTalep.bildirildi ? L"Yardım eden işi bitirdiğini bildirdi; yardım isteyenin onayı bekleniyor." : L"Yardım süreci bittiğinde sonucu aşağıdan kaydedin. Kaydedilen sonuç geri bildirim olarak saklanır.",
                OneriRect(esKart.left + 20.0f, esKart.top + 120.0f, esKart.right - 20.0f, esKart.top + 150.0f),
                c.govde13, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING,
                DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);

@@ -46,6 +46,7 @@ struct TalepBilgisi {
     yz::TalepDurumu durum = yz::TalepDurumu::ACIK;
     int oncelik = 0;             // OncelikPuani_ASM
     std::uint32_t teklifNo = 0u; // yapay zekanin teklif gonderdigi, cevabi beklenen destekci
+    bool bildirildi = false;     // yardim eden bitti dedi, isteyenin onayi bekleniyor
 };
 
 struct ModelBilgisi {
@@ -102,6 +103,8 @@ public:
     bool sec(std::uint32_t talepNo, std::uint32_t destekciNo);     // ONERILDI -> ESLESTI
     bool reddet(std::uint32_t talepNo, std::uint32_t destekciNo);  // ret kaydi; talep ACIK olur
     bool sonuclandir(std::uint32_t talepNo, bool tamamlandi);      // ESLESTI -> TAMAM veya ACIK
+    // Yardim eden isi bitirdigini bildirir. Durum ESLESTI kalir, sayaclar degismez; sonucu yardim isteyen onaylar.
+    bool bildir(std::uint32_t talepNo, std::uint32_t destekciNo);
     // Yapay zekanin kendi eslestirmesi: kisiyi Uyum Agi secer, insan yalnizca kendisine gelen teklifi cevaplar.
     // talepNo 0: teklifi olmayan en oncelikli talep. Cevap bekleyen kisiye ikinci teklif gitmez.
     bool teklifGonder(OneriSonucu& sonuc, std::uint32_t talepNo = 0u, bool hizli = false);
@@ -115,7 +118,7 @@ public:
     int topluTeklif(int enCok);                      // oncelik sirasinda; gonderilen teklif sayisi
     void yzAyarla(bool acik) { yzAcik_ = acik; }     // kapaliyken destekci secilemez (sunum icin)
     bool yzAcik() const { return yzAcik_; }
-    bool geriAl(std::string& ozet);                                // talepAc / sec / reddet / sonuclandir
+    bool geriAl(std::string& ozet);                                // talepAc / sec / reddet / bildir / sonuclandir
     bool rota(std::uint32_t talepNo, std::uint32_t destekciNo, veri::YolSonucu& yol) const;
 
     int acikTalepler(TalepBilgisi* dizi, int kapasite) const;      // oncelik sirasinda

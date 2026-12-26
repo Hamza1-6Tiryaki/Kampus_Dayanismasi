@@ -71,6 +71,7 @@ struct AktifTalepKart {
     std::uint32_t donem      = 0u;
     std::uint32_t bayrak     = 0u;
     std::uint32_t teklifNo   = 0u;                 // cevabi beklenen destekci
+    bool          bildirildi = false;              // yardim eden bitti dedi, onay bekleniyor
 };
 
 constexpr int KDAS_NORON = kampus::kda_s::BOYUT;   // bir iste hesaplanan noron sayisi

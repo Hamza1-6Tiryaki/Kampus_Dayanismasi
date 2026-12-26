@@ -22,7 +22,8 @@ enum : int {
     HIT_HESAP_YARIDA = HIT_HESAP_BASE + 30,   // +0..: kendi talebi yarida kaldi
     HIT_HESAP_GOREV  = HIT_HESAP_BASE + 40,   // +0..: ustlendigi isin rotasi
     HIT_HESAP_BIRAK  = HIT_HESAP_BASE + 50,   // +0..: ustlendigi isi birakma
-    HIT_HESAP_USTLEN = HIT_HESAP_BASE + 60    // +0..: onerilen isi ustlenme
+    HIT_HESAP_USTLEN = HIT_HESAP_BASE + 60,   // +0..: onerilen isi ustlenme
+    HIT_HESAP_BITTI  = HIT_HESAP_BASE + 80    // +0..: ustlendigi isi bitirdigini bildirme
 };
 constexpr int SATIR = 3;                       // ustlenilenler ve talepler listesinde gorunen en cok kayit
 constexpr float SATIR_H = 50.0f;
@@ -44,6 +45,8 @@ std::vector<const AktifTalepKart*> Liste(const GuiDurum& d, bool gorev) {
         const bool eslesti = t.durum == kampus::yz::TalepDurumu::ESLESTI;
         if (gorev ? (eslesti && t.destekciNo == d.oturumNo) : t.ogrNo == d.oturumNo) l.push_back(&t);
     }
+    // Liste kisa: bu kisiden islem bekleyen satirlar once gelir (yardim edende bildirilmemis, isteyende onay bekleyen isler).
+    std::stable_partition(l.begin(), l.end(), [gorev](const AktifTalepKart* t) { return t->bildirildi != gorev; });
     return l;
 }
 void RotaAc(GuiDurum& d, const AktifTalepKart& t) {
@@ -70,7 +73,7 @@ void ListeCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, HitListes
     const std::wstring fazla = static_cast<int>(l.size()) > SATIR ? L", ilk " + std::to_wstring(SATIR) : L"";
     c.Kutu(k, 12.0f, tema.yuzey1, tema.kenarlik, 1.0f);
     c.Yazi((gorev ? L"Üstlendiğin yardımlar (" : L"Taleplerin (") + std::to_wstring(l.size()) + fazla + L")", R(k.left + 16.0f, k.top + 8.0f, k.right - 16.0f, k.top + 32.0f), c.altBaslik15, tema.yaziAna);
-    if (l.empty()) c.Yazi(gorev ? L"Kabul ettiğin veya üstlendiğin işler burada görünür." : L"Açık talebin yok. Yardım İste ekranından cümleyle açabilirsin.", R(k.left + 16.0f, k.top + 38.0f, k.right - 16.0f, k.top + 78.0f), c.govde13, tema.yaziSoluk, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
+    if (l.empty()) c.Yazi(gorev ? L"Kabul ettiğin veya üstlendiğin işler burada görünür. İş bitince Yardım Ettim'e basarsın, yardım isteyen onaylar." : L"Açık talebin yok. Yardım İste ekranından cümleyle açabilirsin.", R(k.left + 16.0f, k.top + 38.0f, k.right - 16.0f, k.top + 78.0f), c.govde13, tema.yaziSoluk, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
     for (int i = 0; i < (std::min)(SATIR, static_cast<int>(l.size())); ++i) {
         const AktifTalepKart& t = *l[static_cast<std::size_t>(i)];
         const float y = k.top + 38.0f + static_cast<float>(i) * SATIR_H;
@@ -78,16 +81,26 @@ void ListeCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, HitListes
         const bool eslesti = t.durum == kampus::yz::TalepDurumu::ESLESTI;
         std::wstring s = L"Yapay zeka uygun kişi arıyor";
         D2D1_COLOR_F renk = tema.yaziIkincil;
-        if (gorev) { s = L"Yardım isteyen: " + No(t.ogrNo); renk = tema.yesil; }
+        if (gorev && t.bildirildi) { s = No(t.ogrNo) + L" onayı bekleniyor"; renk = tema.amber; }
+        else if (gorev) { s = L"Yardım isteyen: " + No(t.ogrNo); renk = tema.yesil; }
+        else if (t.bildirildi) { s = No(t.destekciNo) + L" yardım ettiğini bildirdi"; renk = tema.amber; }
         else if (eslesti) { s = No(t.destekciNo) + L" yardım ediyor"; renk = tema.yesil; }
         else if (t.teklifNo != 0u) { s = L"Teklif " + No(t.teklifNo) + L" numarada, cevap bekleniyor"; renk = tema.amber; }
         else if (!d.sistem.Motor().yzAcik()) s = L"Yapay zeka kapalı; biri üstlenebilir";
         const bool dugme = gorev || eslesti;
-        SatirCiz(c, tema, r, t, s, renk, dugme ? 190.0f : 12.0f);
+        SatirCiz(c, tema, r, t, s, renk, !dugme ? 12.0f : (gorev ? (t.bildirildi ? 132.0f : 234.0f) : 190.0f));
         if (!dugme) continue;
         const int a = (gorev ? HIT_HESAP_GOREV : HIT_HESAP_TAMAM) + i, b = (gorev ? HIT_HESAP_BIRAK : HIT_HESAP_YARIDA) + i;
-        c.TintButon(R(r.right - 184.0f, r.top + 7.0f, r.right - 92.0f, r.bottom - 7.0f), gorev ? L"Rota" : L"Tamamlandı", gorev ? tema.turkuaz : tema.yesil, !gorev, hitler.HoverMi(a), hitler, a);
-        c.TintButon(R(r.right - 86.0f, r.top + 7.0f, r.right - 8.0f, r.bottom - 7.0f), gorev ? L"Bırak" : L"Yarıda", tema.kirmizi, false, hitler.HoverMi(b), hitler, b);
+        if (gorev) {
+            const int e = HIT_HESAP_BITTI + i;
+            const float x = t.bildirildi ? r.right - 126.0f : r.right - 228.0f;
+            c.TintButon(R(x, r.top + 7.0f, x + 56.0f, r.bottom - 7.0f), L"Rota", tema.turkuaz, false, hitler.HoverMi(a), hitler, a);
+            if (!t.bildirildi) c.TintButon(R(r.right - 166.0f, r.top + 7.0f, r.right - 70.0f, r.bottom - 7.0f), L"Yardım Ettim", tema.yesil, true, hitler.HoverMi(e), hitler, e);
+            c.TintButon(R(r.right - 64.0f, r.top + 7.0f, r.right - 8.0f, r.bottom - 7.0f), L"Bırak", tema.kirmizi, false, hitler.HoverMi(b), hitler, b);
+            continue;
+        }
+        c.TintButon(R(r.right - 184.0f, r.top + 7.0f, r.right - 92.0f, r.bottom - 7.0f), t.bildirildi ? L"Onayla" : L"Tamamlandı", tema.yesil, true, hitler.HoverMi(a), hitler, a);
+        c.TintButon(R(r.right - 86.0f, r.top + 7.0f, r.right - 8.0f, r.bottom - 7.0f), L"Yarıda", tema.kirmizi, false, hitler.HoverMi(b), hitler, b);
     }
 }
 void UygunIslerCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, HitListesi& hitler, D2D1_RECT_F k, bool konuVar, bool saatVar) {
@@ -123,6 +136,18 @@ void SonucYaz(GuiDurum& d, std::uint32_t no, bool tamam) {
     OneriEkraniGuncelle(d);
     d.hesapMesaji = d.sonBildirim;
 }
+void BittiBildir(GuiDurum& d, std::uint32_t no, std::uint32_t isteyen) {
+    if (!d.sistem.Motor().bildir(no, d.oturumNo)) { d.hesapMesaji = d.sistem.Motor().hata(); return; }
+    OlayEkle(d, "Talep #" + std::to_string(no) + ": #" + std::to_string(d.oturumNo) + " yardım ettiğini bildirdi, onay bekleniyor.");
+    CanliOzetYenile(d);
+    OneriEkraniGuncelle(d);
+    d.hesapMesaji = "Bildirdin. #" + std::to_string(isteyen) + " onaylayınca iş tamamlanmış sayılacak.";
+}
+int OnayBekleyen(const GuiDurum& d) {
+    int n = 0;
+    if (d.oturumNo != 0u) for (const auto& t : d.canliTalepler) n += t.bildirildi && t.ogrNo == d.oturumNo;
+    return n;
+}
 } // namespace
 
 bool OturumAc(GuiDurum& d, std::uint32_t ogrNo) {
@@ -133,7 +158,7 @@ bool OturumAc(GuiDurum& d, std::uint32_t ogrNo) {
     d.hesapMesaji.clear();
     d.odakliGirdiId = -1;
     UygunIsleriYenile(d);
-    OlayEkle(d, "Öğrenci #" + d.yardimOgrStr + " giriş yaptı." + (Teklif(d) != nullptr ? " Cevap bekleyen bir teklifi var." : ""));
+    OlayEkle(d, "Öğrenci #" + d.yardimOgrStr + " giriş yaptı." + (Teklif(d) != nullptr ? " Cevap bekleyen bir teklifi var." : "") + (OnayBekleyen(d) > 0 ? " Onayını bekleyen iş var." : ""));
     return true;
 }
 void OturumKapat(GuiDurum& d) {
@@ -145,6 +170,12 @@ void OturumKapat(GuiDurum& d) {
     d.odakliGirdiId = -1;
 }
 int GelenTeklifSayisi(const GuiDurum& d) { return Teklif(d) != nullptr ? 1 : 0; }
+std::wstring HesapUyarisi(const GuiDurum& d) {
+    const int onay = OnayBekleyen(d);
+    std::wstring s = GelenTeklifSayisi(d) > 0 ? L"1 teklif" : L"";
+    if (onay > 0) s += (s.empty() ? L"" : L", ") + std::to_wstring(onay) + L" onay";
+    return s;
+}
 
 void KaydolBaslat(GuiDurum& d, const std::string& ogrNo, int donusEkrani) {
     d.formOgrNo = ogrNo;
@@ -176,7 +207,7 @@ bool TalebiUstlen(GuiDurum& d, std::uint32_t talepNo) {
     OlayEkle(d, "Öğrenci #" + std::to_string(d.oturumNo) + " talep #" + std::to_string(talepNo) + " işini üstlendi.");
     CanliOzetYenile(d);
     OneriEkraniGuncelle(d);
-    d.hesapMesaji = "Talep #" + std::to_string(talepNo) + " artık sende. Rotası Üstlendiğin yardımlar listesinde.";
+    d.hesapMesaji = "Talep #" + std::to_string(talepNo) + " artık sende. Bitirince Üstlendiğin yardımlar listesinde Yardım Ettim'e bas.";
     return true;
 }
 
@@ -271,6 +302,7 @@ bool EkranHesapTikla(GuiDurum& d, int hitId, bool sagTik) {
         return !eslesmis || k->durum == kampus::yz::TalepDurumu::ESLESTI ? k : nullptr;
     };
     if (const auto* k = satir(HIT_HESAP_GOREV, true, true)) { RotaAc(d, *k); return true; }
+    if (const auto* k = satir(HIT_HESAP_BITTI, true, true)) { if (k->bildirildi) return false; BittiBildir(d, k->kaynakId, k->ogrNo); return true; }
     if (const auto* k = satir(HIT_HESAP_BIRAK, true, true)) { SonucYaz(d, k->kaynakId, false); return true; }
     if (const auto* k = satir(HIT_HESAP_TAMAM, false, true)) { SonucYaz(d, k->kaynakId, true); return true; }      // sonucu yardim isteyen isaretler
     if (const auto* k = satir(HIT_HESAP_YARIDA, false, true)) { SonucYaz(d, k->kaynakId, false); return true; }

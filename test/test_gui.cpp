@@ -126,7 +126,7 @@ static void Hesap() {
 // Kisi kendisine gelmemis isi de alabilir; sonucu yardim isteyen isaretler; biten is iki tarafin gecmisinde gorunur.
 static void Ustlenme() {
     static GuiDurum d; DemoBaslat(d, 0); auto& m = d.sistem.Motor(); uygulama::TalepBilgisi b; while (OtoEslestir(d, 50.0)) {}
-    const int UST = HIT_OGR_AKIS_BASE + 40, TAMAM = HIT_HESAP_BASE + 20, BIRAK = HIT_HESAP_BASE + 50, ONERI = HIT_HESAP_BASE + 60; const auto g = Goruntu(d);
+    const int UST = HIT_OGR_AKIS_BASE + 40, TAMAM = HIT_HESAP_BASE + 20, BIRAK = HIT_HESAP_BASE + 50, ONERI = HIT_HESAP_BASE + 60, BITTI = HIT_HESAP_BASE + 80; const auto g = Goruntu(d);
     EkranOgrenciAkisTikla(d, UST, false); K(Goruntu(d) == g && d.aktifEkran == EKRAN_HESAP && !d.hesapMesaji.empty(), "giris yoksa ustlenmek giris ekranina goturur");
     // Baskasina teklif edilmis isi al
     const AktifTalepKart ilk = d.canliTalepler[0]; std::uint32_t kisi = 0u; for (std::uint32_t n = 1001u; n <= 1014u && !kisi; ++n) { yz::DestekciKaydi k; std::uint32_t p; if (m.destekciGetir(n, k, p) && n != ilk.ogrNo && n != ilk.teklifNo && k.aktifGorev < 4u && ((k.yetkinlik >> ilk.kat) & 1u) == 0u) { bool mesgul = false; for (const auto& t : d.canliTalepler) mesgul = mesgul || t.teklifNo == n; if (!mesgul) kisi = n; } }
@@ -143,7 +143,13 @@ static void Ustlenme() {
         std::printf("  bos saatsiz kisi: %d is, orta ve ustu %d\n", hepsi, beklenen); K(hepsi > beklenen && dusuk == 0 && e.uygunIsSayisi == beklenen, "yalniz orta ve yuksek uyumlu isler listelenir");
     }
     // Tamamlama yalniz isteyenin hesabinda
-    const std::size_t biten = d.canliGecmis.size(); EkranHesapTikla(d, TAMAM, false); m.talepGetir(is, b); K(b.durum == yz::TalepDurumu::ESLESTI, "yardim eden tamamlandi diyemez"); OturumAc(d, isteyen);
+    const std::size_t biten = d.canliGecmis.size(); EkranHesapTikla(d, TAMAM, false); m.talepGetir(is, b); K(b.durum == yz::TalepDurumu::ESLESTI, "yardim eden tamamlandi diyemez");
+    // Yardim eden bildirir; sonuc ve sayaclar isteyen onaylayana kadar degismez
+    const auto once = Goruntu(d); yz::DestekciKaydi s1, s2; std::uint32_t sp = 0u; m.destekciGetir(aday, s1, sp); K(!m.bildir(is, isteyen) && Goruntu(d) == once, "isi ustlenmeyen bildiremez");
+    K(EkranHesapTikla(d, BITTI, false) && m.talepGetir(is, b) && b.bildirildi && b.durum == yz::TalepDurumu::ESLESTI && m.destekciGetir(aday, s2, sp) && s1.tamam == s2.tamam && s1.aktifGorev == s2.aktifGorev && d.canliGecmis.size() == biten, "yardim eden bildirir, is tamamlanmis sayilmaz");
+    const auto bil = Goruntu(d); EkranHesapTikla(d, BITTI, false); K(!m.bildir(is, aday) && Goruntu(d) == bil, "ikinci bildirim yok"); SonIslemiGeriAl(d); m.talepGetir(is, b); K(!b.bildirildi && Goruntu(d) == once, "bildirim geri alinir");
+    EkranHesapTikla(d, BITTI, false); { kalicilik::Anlik2 a; std::string u; static uygulama::DayanismaMotoru y; K(kalicilik::coz2(Goruntu(d), a).basarili() && y.anlikYukle(a, u) && y.talepGetir(is, b) && b.bildirildi && y.sonuclandir(is, false) && y.talepGetir(is, b) && !b.bildirildi && b.durum == yz::TalepDurumu::ACIK, "bildirim dosyada korunur; yarida denince silinir"); }
+    K(HesapUyarisi(d).find(L"onay") == std::wstring::npos, "yardim edene onay uyarisi cikmaz"); OturumAc(d, isteyen); K(HesapUyarisi(d).find(L"1 onay") != std::wstring::npos, "isteyen onay uyarisini gorur");
     for (int i = 0; i < 3; ++i) { m.talepGetir(is, b); if (b.durum == yz::TalepDurumu::ESLESTI) EkranHesapTikla(d, TAMAM + i, false); } m.talepGetir(is, b); K(b.durum == yz::TalepDurumu::TAMAM && d.canliGecmis.size() == biten + 1u && d.canliGecmis[0].no == is && d.canliGecmis[0].destekciNo == aday, "isteyen tamamlar, is tamamlananlara gecer");
     SonIslemiGeriAl(d); m.talepGetir(is, b); K(b.durum == yz::TalepDurumu::ESLESTI && d.canliGecmis.size() == biten, "tamamlama geri alinir");
     // Gorev siniri
@@ -228,7 +234,7 @@ int main() {
             case 3: EkranOgrenciToplulukTikla(d, h, sag); if (r.tam(5) == 0) SonIslemiGeriAl(d); break;
             case 4: EkranOneriTikla(d, h, sag); break;
             case 5: if (r.tam(3) == 0) for (const auto& kart : d.canliTalepler) if (kart.teklifNo) { OturumAc(d, kart.teklifNo); break; }
-                EkranHesapTikla(d, HIT_HESAP_BASE + r.tam(70), sag); if (r.tam(4) == 0) OtoEslestir(d, 0.0); EkranOneriTikla(d, h, sag); break;
+                EkranHesapTikla(d, HIT_HESAP_BASE + r.tam(90), sag); if (r.tam(4) == 0) OtoEslestir(d, 0.0); EkranOneriTikla(d, h, sag); break;
             case 6: EkranKdasTikla(d, h, sag); EkranModelTikla(d, h, sag); EkranYardimTikla(d, r.tam(2) ? HIT_YARDIM_BASE + r.tam(40) : h, sag); break;
             case 7: EkranGrafVeriTikla(d, h, sag); EkranPaketBooleTikla(d, h, sag); break;
             default: KlavyeKarakterIsle(d, static_cast<wchar_t>(r.tam(128)));
