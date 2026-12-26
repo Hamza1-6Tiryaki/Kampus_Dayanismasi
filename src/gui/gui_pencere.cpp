@@ -849,6 +849,13 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
             kareCizVeKaydet(EKRAN_KDAS, true, std::wstring(L"09b_kdas_bitti_") + temaAdlari[t] + L".png");
         }
 
+        // Talepler ekraninda arama
+        durum.talepArama = L"kutuphane";
+        durum.odakliGirdiId = HIT_INPUT_ARAMA;
+        kareCizVeKaydet(EKRAN_TALEPLER, false, L"01b_talepler_arama_aydinlik.png");
+        durum.talepArama.clear();
+        durum.odakliGirdiId = -1;
+
         // Cumle anlasildiktan sonraki Yardim Iste ekrani
         OturumAc(durum, 1001u);
         EkranYardimTikla(durum, HIT_YARDIM_BASE + 20, false);

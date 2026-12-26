@@ -13,6 +13,7 @@
 #include "../src/gui/ekran_model.h"
 #include "../src/gui/ekran_yardim.h"
 #include "../src/gui/ekran_hesap.h"
+#include "../src/gui/ekran_ogrenci_akis.h"
 #include "../src/yapay_zeka/uyum_agi.h"
 using namespace gui; using namespace kampus;
 // Ekran .cpp dosyalarindaki yerel kimliklerle ayni degerler
@@ -50,6 +51,26 @@ static void DosyadanYukleme() {
     EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 15, false); const std::uint32_t yedinci = d.canliTalepler[8].kaynakId;
     d.sunumModu = true; EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 60, false); d.sunumModu = false; K(d.talepSayfa == 1 && d.seciliTalepNo == yedinci, "ikinci sayfadaki kart dogru talebi acar");
     for (int i = 0; i < 700; ++i) EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 15, false); K(d.talepSayfa == sonSayfa, "son sayfada durur");
+    {   // Arama: yazildikca daralir. Beklenen sonuc listeden ayrica sayilir; dugmeyle dogru talebin acildigi sonda denenir
+        const int ARA = HIT_INPUT_ARAMA, SIL = HIT_OGR_AKIS_BASE + 13, FILTRE = HIT_OGR_AKIS_BASE + 20;
+        const auto ara = [&](const wchar_t* w) { d.aktifEkran = EKRAN_TALEPLER; EkranOgrenciAkisTikla(d, SIL, false); for (; *w; ++w) KlavyeKarakterIsle(d, *w); };
+        const auto bulunan = [&] { std::vector<std::uint32_t> v; for (const auto* t : TalepListesi(d)) v.push_back(t->kaynakId); return v; };
+        const auto beklenen = [&](auto kosul) { std::vector<std::uint32_t> v; for (const auto& t : d.canliTalepler) if (kosul(t)) v.push_back(t.kaynakId); return v; };
+        const auto veri = Goruntu(d); const AktifTalepKart h = d.canliTalepler[300];
+        ara(L"x"); K(d.talepArama == L"x" && d.talepSayfa == 0 && bulunan().empty(), "uymayan aramada liste bos, ilk sayfaya donulur");
+        const auto not_ = beklenen([](const auto& t) { return t.bina == 1u && t.kat == 2u; });
+        ara(L"kutuphane NOTU"); K(!not_.empty() && bulunan() == not_, "tur ve bina birlikte aranir, sira korunur"); ara(L"KÜTÜPHANE notu"); K(bulunan() == not_, "Turkce harf ve buyukluk farki onemsiz");
+        ara(L"b1"); EkranOgrenciAkisTikla(d, FILTRE + 3, false); K(bulunan() == not_ && d.talepArama == L"b1", "arama kategori filtresiyle birlikte calisir"); EkranOgrenciAkisTikla(d, FILTRE, false);
+        ara((L"#" + std::to_wstring(h.kaynakId)).c_str()); K(bulunan() == beklenen([&](const auto& t) { return t.kaynakId == h.kaynakId || t.ogrNo == h.kaynakId || t.teklifNo == h.kaynakId; }), "# ile yalniz tam numara bulunur");
+        ara(L"15"); auto v = bulunan(); const auto on = [](std::uint32_t n) { return n == 15u || n / 10u == 15u || n / 100u == 15u; }; auto b15 = beklenen([&](const auto& t) { return on(t.kaynakId); }); K(!v.empty() && v[0] == 15u && v.size() == b15.size(), "numarasi tam yazilan talep basta, sonra 15 ile baslayanlar");
+        ara(std::to_wstring(h.ogrNo).c_str()); v = bulunan(); K(v == beklenen([&](const auto& t) { return t.ogrNo == h.ogrNo || t.teklifNo == h.ogrNo || t.destekciNo == h.ogrNo; }) && !v.empty(), "ogrenci numarasiyla isteyen ve teklif sahibi bulunur");
+        ara(L"0"); K(bulunan().empty(), "0 her seyle eslesmez"); ara(L"#"); K(bulunan().size() == d.canliTalepler.size(), "yalniz # listeyi daraltmaz");
+        ara(L"kitap"); const std::size_t n = d.talepArama.size(); KlavyeKarakterIsle(d, L'\b'); K(d.talepArama.size() == n - 1u, "Backspace siler"); KlavyeKarakterIsle(d, 27); KlavyeKarakterIsle(d, L'z'); K(d.odakliGirdiId == -1 && d.talepArama.size() == n - 1u, "Esc kutudan cikar");
+        EkranOgrenciAkisTikla(d, ARA, false); d.aktifEkran = EKRAN_ROTA; KlavyeKarakterIsle(d, L'z'); K(d.talepArama.size() == n - 1u, "baska ekranda aramaya yazilmaz");
+        ara((L"#" + std::to_wstring(h.kaynakId)).c_str()); OturumKapat(d); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 40, false); K(d.aktifEkran == EKRAN_HESAP && d.odakliGirdiId == HIT_INPUT_YARDIM_OGR, "girissiz ustlenme giris kutusuna goturur");
+        std::uint32_t kisi = 0u; for (std::uint32_t i = 1u; i < 200u && !kisi; ++i) if (2026000u + i != h.ogrNo && m.destekciGetir(2026000u + i, k, pk) && k.aktifGorev < 5u) kisi = 2026000u + i; d.aktifEkran = EKRAN_TALEPLER; K(Goruntu(d) == veri, "arama veriyi degistirmez");
+        OturumAc(d, kisi); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 40, false); uygulama::TalepBilgisi b; K(m.talepGetir(h.kaynakId, b) && b.destekciNo == kisi && b.durum == yz::TalepDurumu::ESLESTI && d.odakliGirdiId == -1, "arama sonucundan dogru talep ustlenilir"); SonIslemiGeriAl(d); OturumKapat(d); EkranOgrenciAkisTikla(d, SIL, false); d.odakliGirdiId = -1;
+    }
     // .bin olarak kaydet, baska oturumda (demo takvimi) ac: bekleme gunleri korunur
     K(d.sistem.Kaydet("veri/buyuk.bin").basarili(), "kaydedilir"); once = Goruntu(d);
     static GuiDurum d2; DemoBaslat(d2, 0); s = DosyadanYukle(d2, {std::filesystem::absolute(L"veri/buyuk.bin").wstring()}, false);

@@ -260,6 +260,23 @@ bool OtoEslestir(GuiDurum& d, double ms) {
     return true;
 }
 
+namespace {
+// Serbest metin kutusu: harf, Backspace ve Ctrl+V. Metin degistiyse true.
+bool MetneYaz(std::wstring& metin, std::size_t maks, wchar_t ch) {
+    const auto ekle = [&metin, maks](wchar_t c) { if (metin.size() < maks) metin += (c == L'\n' || c == L'\t' || c == L'\r') ? L' ' : c; };
+    if (ch == L'\b') { if (metin.empty()) return false; metin.pop_back(); return true; }
+    if (ch == 22) {                                                                         // Ctrl+V
+        if (OpenClipboard(nullptr) == 0) return false;
+        if (const HANDLE h = GetClipboardData(CF_UNICODETEXT)) if (const auto* p = static_cast<const wchar_t*>(GlobalLock(h))) { for (; *p != L'\0'; ++p) if (*p != L'\r') ekle(*p); GlobalUnlock(h); }
+        CloseClipboard();
+        return true;
+    }
+    if (ch < 32 || ch == 127) return false;                                                 // 127: Ctrl+Backspace
+    ekle(ch);
+    return true;
+}
+} // namespace
+
 bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
     if (ch == 27) { // ESC
         if (d.odakliGirdiId != -1) {
@@ -269,18 +286,15 @@ bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
         return false;
     }
     if (d.odakliGirdiId == HIT_INPUT_METIN) {
-        static constexpr std::size_t MAKS_METIN = 220u;
-        const auto ekle = [&d](wchar_t c) { if (d.yardimMetin.size() < MAKS_METIN) d.yardimMetin += (c == L'\n' || c == L'\t' || c == L'\r') ? L' ' : c; };
-        if (ch == L'\b') { if (d.yardimMetin.empty()) return false; d.yardimMetin.pop_back(); }
-        else if (ch == L'\r') return EkranYardimTikla(d, HIT_YARDIM_BASE + 10, false);     // Enter: anla
-        else if (ch == 22) {                                                                // Ctrl+V
-            if (OpenClipboard(nullptr) == 0) return false;
-            if (const HANDLE h = GetClipboardData(CF_UNICODETEXT)) if (const auto* p = static_cast<const wchar_t*>(GlobalLock(h))) { for (; *p != L'\0'; ++p) if (*p != L'\r') ekle(*p); GlobalUnlock(h); }
-            CloseClipboard();
-        } else if (ch >= 32) ekle(ch);
-        else return false;
+        if (ch == L'\r') return EkranYardimTikla(d, HIT_YARDIM_BASE + 10, false);          // Enter: anla
+        if (!MetneYaz(d.yardimMetin, 220u, ch)) return false;
         d.yardimVar = false;                         // metin degisti: eski anlam gecersiz
         d.yardimMesaj.clear();
+        return true;
+    }
+    if (d.odakliGirdiId == HIT_INPUT_ARAMA) {
+        if (d.aktifEkran != EKRAN_TALEPLER || !MetneYaz(d.talepArama, 40u, ch)) return false;
+        d.talepSayfa = 0;
         return true;
     }
     std::size_t maksUz = 9u;
@@ -487,6 +501,7 @@ void DemoBaslat(GuiDurum& d, int ekDestekci) {
     d.hesapMesaji.clear();
     d.otoGonderilen = 0;
     d.talepSayfa = 0;
+    d.talepArama.clear();
     d.yardimMetin.clear();
     d.yardimVar = false;
     d.yardimMesaj.clear();

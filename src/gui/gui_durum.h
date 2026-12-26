@@ -37,6 +37,7 @@ constexpr int EKRAN_SAYISI   = 13;
 // Ortak metin kutusu odak ID'leri (KlavyeKarakterIsle + ogrenci ekranlari paylasir)
 constexpr int HIT_INPUT_METIN      = HIT_YARDIM_BASE + 1;       // serbest cumle
 constexpr int HIT_INPUT_YARDIM_OGR = HIT_YARDIM_BASE + 2;
+constexpr int HIT_INPUT_ARAMA      = HIT_OGR_AKIS_BASE + 12;    // Talepler ekraninda arama
 
 struct TestMaddeSonucu {
     std::string kod;
@@ -121,6 +122,7 @@ struct GuiDurum {
     // Ogrenci Uygulamasi (Ekran 0, 1, 3) durumlari
     int kategoriFiltre = -1; // -1=Tumu, 0..5 kategori
     int talepSayfa = 0;      // talep listesinin sayfasi
+    std::wstring talepArama; // yazildikca liste daralir
     std::string sonEslesmeOzeti;
 
     std::string formOgrNo = "1001";
@@ -238,7 +240,7 @@ void GunlukEkle(GuiDurum& d, const std::string& mesaj);
 std::string GenistenUtf8(const std::wstring& w);
 void OlayEkle(GuiDurum& d, const std::string& mesaj, const std::string& dosyaEki = {});
 
-// WM_CHAR klavye girisi (yalnizca odakli metin kutusuna rakam + Backspace; Enter aksiyon).
+// WM_CHAR klavye girisi: yalnizca odakli metin kutusuna yazar; Enter aksiyon, Esc odagi birakir.
 bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch);
 
 // Kategori ve bina yardimci adlari (ogrenci arayuzu icin sade Turkce)

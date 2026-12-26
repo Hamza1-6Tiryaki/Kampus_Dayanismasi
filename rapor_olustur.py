@@ -137,10 +137,10 @@ def ekran4():
     s+=dg(424,180,46,"Rota")+dg(476,180,88,"Yardım Ettim",1)+dg(570,180,46,"Bırak")+dk(16,226,608,48,"#fafafa",q=4)+yz(28,243,"Taleplerin",11,1,"start")+yz(28,264,"#9  Mentörlük  •  #1007 yardım ettiğini bildirdi",10.5,0,"start")+dg(456,240,80,"Onayla",1)+dg(544,240,70,"Yarıda")
     return svg(640,290,pencere(640,290,"Hesabım",s))
 def ekran5():
-    s=yz(16,46,"Yapay zeka eşleştiriyor, kalan: …",10.5,0,"start")+yz(624,46,"◀  1 / …  ▶",10.5,0,"end")
+    s=dk(16,34,300,22,"#fff",q=3)+yz(26,49,"Ara: talep no, öğrenci no, tür veya bina",10,0,"start")+yz(330,49,"Arama: … sonuç",10.5,0,"start")+yz(624,49,"◀  1 / …  ▶",10.5,0,"end")
     for i,(a,b,c) in enumerate((("#12  Mentörlük  •  Kütüphane","Teklif #1424 numarada","Üstlen"),("#15  Ders Kitabı  •  Yurtlar","Yapay zeka bunu sana gönderdi","Kabul Et"),("#18  Lab Malzemesi  •  Mühendislik","Uygun kişi aranıyor","Üstlen"),("#21  Askıda Yemek  •  Yemekhane","#1305 yardım ediyor",""))):
-        y=56+i*36; s+=dk(16,y,608,30,"#fafafa",q=4)+yz(28,y+19,a,10.5,1,"start")+yz(300,y+19,b,10.5,0,"start")+(dg(530,y+5,84,c,c=="Kabul Et") if c else "")
-    return svg(640,212,pencere(640,212,"Talepler",s))
+        y=64+i*36; s+=dk(16,y,608,30,"#fafafa",q=4)+yz(28,y+19,a,10.5,1,"start")+yz(300,y+19,b,10.5,0,"start")+(dg(530,y+5,84,c,c=="Kabul Et") if c else "")
+    return svg(640,220,pencere(640,220,"Talepler",s))
 def ekran2():
     s=yz(16,46,"Gizli katman, iş 1/4   Aday: 4   Karo: 1/4   Çevrim: 6",11,0,"start")
     for r in range(8):

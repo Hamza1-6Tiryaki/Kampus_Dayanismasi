@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cwchar>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,7 @@
 namespace gui {
 namespace {
 enum : int {
+    HIT_ARAMA_SIL    = HIT_OGR_AKIS_BASE + 13,
     HIT_TALEP_GERI   = HIT_OGR_AKIS_BASE + 14,
     HIT_TALEP_ILERI  = HIT_OGR_AKIS_BASE + 15,
     HIT_TALEP_FILTRE = HIT_OGR_AKIS_BASE + 20,   // +0: tumu, +1..+6: kategori
@@ -24,21 +26,65 @@ constexpr int SAYFA_TALEP = 8;
 D2D1_RECT_F R(float l, float t, float r, float b) { return D2D1::RectF(l, t, r, b); }
 std::wstring No(std::uint32_t n) { return L"#" + std::to_wstring(n); }
 
-bool Uyar(const GuiDurum& d, const AktifTalepKart& t) { return d.kategoriFiltre == -1 || t.kat == static_cast<std::uint32_t>(d.kategoriFiltre); }
-int SayfaSayisi(const GuiDurum& d) {
-    const int n = static_cast<int>(std::count_if(d.canliTalepler.begin(), d.canliTalepler.end(), [&d](const AktifTalepKart& t) { return Uyar(d, t); }));
-    return (std::max)(1, (n + SAYFA_TALEP - 1) / SAYFA_TALEP);
+// Turkce harf ve buyuk/kucuk farki aranmaz: "kutuphane", "Kütüphane" ile eslesir.
+wchar_t Sade(wchar_t c) {
+    switch (c) {
+        case L'ç': case L'Ç': return L'c';
+        case L'ğ': case L'Ğ': return L'g';
+        case L'ı': case L'I': case L'İ': return L'i';
+        case L'ö': case L'Ö': return L'o';
+        case L'ş': case L'Ş': return L's';
+        case L'ü': case L'Ü': return L'u';
+        default: return c >= L'A' && c <= L'Z' ? static_cast<wchar_t>(c + 32) : c;
+    }
 }
-int GecerliSayfa(const GuiDurum& d) { return (std::max)(0, (std::min)(d.talepSayfa, SayfaSayisi(d) - 1)); }
-std::vector<const AktifTalepKart*> Sayfa(const GuiDurum& d) {
-    std::vector<const AktifTalepKart*> l;
-    int atla = GecerliSayfa(d) * SAYFA_TALEP;
-    for (const AktifTalepKart& t : d.canliTalepler) {
-        if (!Uyar(d, t) || atla-- > 0) continue;
-        l.push_back(&t);
-        if (static_cast<int>(l.size()) == SAYFA_TALEP) break;
+std::wstring Sade(std::wstring s) { for (wchar_t& c : s) c = Sade(c); return s; }
+
+// Aranan bir kelime. Sayi: talep numarasi veya kisi numarasi. Yazi: yardim turu veya bina adinin bir parcasi.
+struct Kelime {
+    bool sayi = false, tam = false;      // tam: numaranin butunu yazilmis olmali
+    bool kisiOnek = false;               // kisi numarasinin ilk hanelerine de bakilir
+    std::uint64_t deger = 0u;
+    std::uint32_t kategoriler = 0u, binalar = 0u;
+};
+std::vector<Kelime> Coz(const std::wstring& arama) {
+    std::vector<Kelime> l;
+    const std::wstring s = Sade(arama);
+    for (std::size_t i = 0u; i < s.size();) {
+        if (s[i] == L' ') { ++i; continue; }
+        std::wstring w = s.substr(i, s.find(L' ', i) - i);
+        i += w.size();
+        Kelime k;
+        k.tam = w[0] == L'#';
+        if (k.tam) w.erase(0u, 1u);
+        if (w.empty()) continue;         // yalniz "#": numara henuz yazilmadi
+        k.sayi = w.find_first_not_of(L"0123456789") == std::wstring::npos;
+        if (k.sayi) {
+            k.deger = std::wcstoull(w.c_str(), nullptr, 10);
+            k.kisiOnek = !k.tam && w.size() >= 4u;
+        } else {
+            for (std::uint32_t n = 0u; n < 6u; ++n) if (Sade(KategoriAdi(n)).find(w) != std::wstring::npos) k.kategoriler |= 1u << n;
+            for (std::uint32_t n = 0u; n < 9u; ++n) if (Sade(BinaAdi(n)).find(w) != std::wstring::npos) k.binalar |= 1u << n;
+        }
+        l.push_back(k);
     }
     return l;
+}
+bool NumaraUyar(std::uint64_t no, std::uint64_t aranan, bool onek) {
+    if (aranan == 0u) return false;
+    if (onek) while (no > aranan) no /= 10u;
+    return no == aranan;
+}
+bool KelimeUyar(const Kelime& k, const AktifTalepKart& t) {
+    if (!k.sayi) return ((k.kategoriler >> t.kat) & 1u) != 0u || ((k.binalar >> t.bina) & 1u) != 0u;
+    return NumaraUyar(t.kaynakId, k.deger, !k.tam) || NumaraUyar(t.ogrNo, k.deger, k.kisiOnek) ||
+           NumaraUyar(t.teklifNo, k.deger, k.kisiOnek) || NumaraUyar(t.destekciNo, k.deger, k.kisiOnek);
+}
+int SayfaSayisi(std::size_t n) { return (std::max)(1, (static_cast<int>(n) + SAYFA_TALEP - 1) / SAYFA_TALEP); }
+int GecerliSayfa(const GuiDurum& d, std::size_t n) { return (std::max)(0, (std::min)(d.talepSayfa, SayfaSayisi(n) - 1)); }
+std::vector<const AktifTalepKart*> Sayfa(const GuiDurum& d, const std::vector<const AktifTalepKart*>& l) {
+    const std::size_t bas = static_cast<std::size_t>(GecerliSayfa(d, l.size()) * SAYFA_TALEP), son = (std::min)(l.size(), bas + SAYFA_TALEP);
+    return {l.begin() + static_cast<std::ptrdiff_t>(bas), l.begin() + static_cast<std::ptrdiff_t>(son)};
 }
 void Rozet(D2dCizici& c, D2D1_RECT_F r, const std::wstring& yazi, D2D1_COLOR_F renk) {
     c.Kutu(r, 8.0f, AlfaIle(renk, 0.16f), AlfaIle(renk, 0.55f), 1.0f);
@@ -46,10 +92,27 @@ void Rozet(D2dCizici& c, D2D1_RECT_F r, const std::wstring& yazi, D2D1_COLOR_F r
 }
 } // namespace
 
+std::vector<const AktifTalepKart*> TalepListesi(const GuiDurum& d) {
+    const std::vector<Kelime> kelimeler = Coz(d.talepArama);
+    std::vector<const AktifTalepKart*> l;
+    for (const AktifTalepKart& t : d.canliTalepler)
+        if ((d.kategoriFiltre == -1 || t.kat == static_cast<std::uint32_t>(d.kategoriFiltre)) &&
+            std::all_of(kelimeler.begin(), kelimeler.end(), [&t](const Kelime& k) { return KelimeUyar(k, t); })) l.push_back(&t);
+    std::stable_partition(l.begin(), l.end(), [&kelimeler](const AktifTalepKart* t) {
+        return std::any_of(kelimeler.begin(), kelimeler.end(), [t](const Kelime& k) { return k.sayi && k.deger == t->kaynakId; }); });
+    return l;
+}
+
 // Talepler: herkes butun acik talepleri gorur ve kendisine teklif gelmemis olsa da ustlenebilir.
 void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D1_RECT_F alan, HitListesi& hitler) {
     const float sol = alan.left + 18.0f, sag = alan.right - 18.0f, ust = alan.top + 14.0f;
-    c.Yazi(L"Talepler", R(sol, ust, sag, ust + 30.0f), c.baslik20, tema.yaziAna);
+    const auto liste = TalepListesi(d);
+    const bool araniyor = !d.talepArama.empty();
+    const float kutuSol = (std::max)(sol + 130.0f, sag - 420.0f), silSol = sag - 76.0f;
+    c.Yazi(L"Talepler", R(sol, ust, kutuSol - 8.0f, ust + 30.0f), c.baslik20, tema.yaziAna);
+    c.MetinKutusuCiz(R(kutuSol, ust - 2.0f, araniyor ? silSol - 6.0f : sag, ust + 28.0f), L"", d.talepArama, L"Ara: talep no, öğrenci no, tür veya bina",
+                     d.odakliGirdiId == HIT_INPUT_ARAMA, hitler.HoverMi(HIT_INPUT_ARAMA), hitler, HIT_INPUT_ARAMA);
+    if (araniyor) c.TintButon(R(silSol, ust - 2.0f, sag, ust + 28.0f), L"Temizle", tema.kirmizi, false, hitler.HoverMi(HIT_ARAMA_SIL), hitler, HIT_ARAMA_SIL);
     c.Yazi(L"Eşleştirmeyi yapay zeka kendisi yapar. Sana teklif gelmemiş olsa da istediğin işi üstlenebilirsin.", R(sol, ust + 32.0f, sag, ust + 54.0f), c.govde13, tema.yaziIkincil);
 
     std::size_t teklif = 0u, eslesen = 0u;
@@ -70,16 +133,17 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
     const D2D1_RECT_F l = R(sol, fy + 40.0f, sag, alan.bottom - 6.0f);
     c.Kutu(l, 12.0f, tema.yuzey1, tema.kenarlik, 1.0f);
     const std::size_t kalan = d.otoKuyruk.size() - d.otoSira;
-    c.Yazi(!d.sistem.Motor().yzAcik() ? L"Yapay zeka kapalı: otomatik eşleştirme durdu"
-           : (kalan > 0u ? L"Yapay zeka eşleştiriyor, kalan: " + std::to_wstring(kalan) : std::wstring(L"Bütün talepler değerlendirildi")),
+    const int sayfaSayisi = SayfaSayisi(liste.size());
+    c.Yazi((araniyor ? L"Arama: " + std::to_wstring(liste.size()) + L" sonuç  •  " : std::wstring()) + (!d.sistem.Motor().yzAcik() ? L"Yapay zeka kapalı: otomatik eşleştirme durdu"
+           : (kalan > 0u ? L"Yapay zeka eşleştiriyor, kalan: " + std::to_wstring(kalan) : std::wstring(L"Bütün talepler değerlendirildi"))),
            R(l.left + 16.0f, l.top + 6.0f, l.right - 200.0f, l.top + 32.0f), c.govde12Kalin, !d.sistem.Motor().yzAcik() ? tema.kirmizi : (kalan > 0u ? tema.mor : tema.yaziIkincil));
-    if (SayfaSayisi(d) > 1) {
+    if (sayfaSayisi > 1) {
         c.TintButon(R(l.right - 178.0f, l.top + 6.0f, l.right - 146.0f, l.top + 32.0f), L"◀", tema.mavi, false, hitler.HoverMi(HIT_TALEP_GERI), hitler, HIT_TALEP_GERI);
-        c.Yazi(std::to_wstring(GecerliSayfa(d) + 1) + L" / " + std::to_wstring(SayfaSayisi(d)), R(l.right - 144.0f, l.top + 6.0f, l.right - 44.0f, l.top + 32.0f), c.mono12, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_CENTER);
+        c.Yazi(std::to_wstring(GecerliSayfa(d, liste.size()) + 1) + L" / " + std::to_wstring(sayfaSayisi), R(l.right - 144.0f, l.top + 6.0f, l.right - 44.0f, l.top + 32.0f), c.mono12, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_CENTER);
         c.TintButon(R(l.right - 42.0f, l.top + 6.0f, l.right - 10.0f, l.top + 32.0f), L"▶", tema.mavi, false, hitler.HoverMi(HIT_TALEP_ILERI), hitler, HIT_TALEP_ILERI);
     }
-    const auto s = Sayfa(d);
-    if (s.empty()) c.Yazi(L"Bu filtrede açık talep yok.", R(l.left + 16.0f, l.top + 44.0f, l.right - 16.0f, l.top + 74.0f), c.govde13, tema.yaziIkincil);
+    const auto s = Sayfa(d, liste);
+    if (s.empty()) c.Yazi(!araniyor ? L"Bu filtrede açık talep yok." : (d.kategoriFiltre == -1 ? L"Aramana uyan açık talep yok." : L"Bu kategoride aramana uyan talep yok. Tümü'nü seçip yeniden bakabilirsin."), R(l.left + 16.0f, l.top + 44.0f, l.right - 16.0f, l.top + 74.0f), c.govde13, tema.yaziIkincil);
     const float adim = (std::min)(60.0f, (l.bottom - l.top - 44.0f) / static_cast<float>(SAYFA_TALEP));
     for (std::size_t i = 0u; i < s.size(); ++i) {
         const AktifTalepKart& t = *s[i];
@@ -107,10 +171,13 @@ void EkranOgrenciAkisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d
 
 bool EkranOgrenciAkisTikla(GuiDurum& d, int hitId, bool sagTik) {
     if (sagTik) return false;
+    if (hitId == HIT_INPUT_ARAMA) { d.odakliGirdiId = hitId; return true; }
+    if (hitId == HIT_ARAMA_SIL) { d.talepArama.clear(); d.talepSayfa = 0; d.odakliGirdiId = HIT_INPUT_ARAMA; return true; }
+    const auto liste = TalepListesi(d);
     if (hitId == HIT_TALEP_GERI || hitId == HIT_TALEP_ILERI) {
-        const int eski = GecerliSayfa(d);
+        const int eski = GecerliSayfa(d, liste.size());
         d.talepSayfa = eski + (hitId == HIT_TALEP_ILERI ? 1 : -1);
-        d.talepSayfa = GecerliSayfa(d);
+        d.talepSayfa = GecerliSayfa(d, liste.size());
         return d.talepSayfa != eski;
     }
     if (hitId >= HIT_TALEP_FILTRE && hitId < HIT_TALEP_FILTRE + 7) {
@@ -118,16 +185,17 @@ bool EkranOgrenciAkisTikla(GuiDurum& d, int hitId, bool sagTik) {
         d.kategoriFiltre = hitId - HIT_TALEP_FILTRE - 1;
         return true;
     }
-    const auto s = Sayfa(d);
+    const auto s = Sayfa(d, liste);
     const auto satir = [&](int taban) { const int i = hitId - taban; return i >= 0 && i < static_cast<int>(s.size()) ? s[static_cast<std::size_t>(i)] : nullptr; };
     if (const auto* t = satir(HIT_TALEP_USTLEN)) {
         if (t->durum == kampus::yz::TalepDurumu::ESLESTI) return false;
+        d.odakliGirdiId = -1;
         const std::uint32_t no = t->kaynakId;              // t, liste yenilenince gecersizlesir
         if (d.oturumNo != 0u && t->teklifNo == d.oturumNo) TeklifiCevapla(d, no, true);
         else TalebiUstlen(d, no);
         return true;
     }
-    if (const auto* t = d.sunumModu ? satir(HIT_TALEP_AYRINTI) : nullptr) { OneriEkraniAc(d, t->kaynakId); return true; }
+    if (const auto* t = d.sunumModu ? satir(HIT_TALEP_AYRINTI) : nullptr) { d.odakliGirdiId = -1; OneriEkraniAc(d, t->kaynakId); return true; }
     return false;
 }
 

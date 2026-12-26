@@ -44,6 +44,7 @@ void EkraniYenile(GuiDurum& d) {
     d.sonOneri = {};
     d.oneriDurumMesaji.clear();
     d.talepSayfa = 0;
+    d.talepArama.clear();
     CanliOzetYenile(d);
     FormProfilYukle(d);
     KdasBasaDon(d);
