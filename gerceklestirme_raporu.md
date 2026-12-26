@@ -40,7 +40,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
 | `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma ve kapatma testi | 27 | 0 |
-| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, günlük ve 40.000 rastgele tıklama | 49 | 0 |
+| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, günlük ve 40.000 rastgele tıklama | 54 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
@@ -235,6 +235,7 @@ Tasarım bölümlerindeki denetlenebilir ifadeler son olarak kodla karşılaşt�
 | Eski sürüm dosyadaki numarasız talep sonsuz döngü oluşturuyordu | Bağımsız kod incelemesi | Program çöküyordu | Yeni numara veriliyor |
 | Öneri ile seçim arasında uygunluğu kaybeden kişi seçilebiliyordu | Bağımsız kod incelemesi | Sınavı olan veya yetkinliği kalkan kişi eşleşebiliyordu | Kurallar seçim anında yeniden denetleniyor |
 | Geri alma, eski teklifi de geri getiriyordu | Rastgele adımlı eşleştirme testi | Bir kişide iki bekleyen teklif oluşabiliyordu | Geri almada bekleyen teklif siliniyor |
+| Yeni ekran eklenince harita yerine L1 ekranı açılıyordu | Ekranların gözle denetimi | Rota haritası görünmüyordu | Elle yazılmış ekran numarası sabitle değiştirildi |
 | Aynı saniyedeki kayıtlarda en yeni yedek siliniyordu | Bağımsız kod incelemesi | Son yedek kaybolabiliyordu | Yedek sırası düzeltildi |
 
 Kod incelemesi, kodu yazandan farklı bir yapay zeka aracına yaptırılmıştır. 25 bulgudan kod hatası olanlar düzeltilmiş, davranışı etkileyenler için test eklenmiştir. Kod ile rapor arasındaki farklar ise raporda düzeltilmiştir. Bilinen bir sınır bırakılmıştır: dosya yeniden açıldığında, daha önce eğitimde kullanılmış sonuçlar da "yeni" sayılır. Bu durum gereksiz bir eğitim denemesine yol açabilir, kabul kuralını etkilemez. Bu düzeltmelerden sonra model yeniden eğitilmiş ve ölçümler yenilenmiştir.
@@ -245,7 +246,7 @@ Program 500 sentetik destekçi ve 6 açık taleple açılır. Bunların 14'ü el
 
 @@RESIM 00b_yardim_anlasildi_aydinlik|Yardım İste ekranı: cümleden talep (sunum modu)
 
-Program bu ekranla açılır. Öğrenci ihtiyacını yazar, Anlam Ağı üç alanı güven yüzdesiyle gösterir. Yanlış alan oklarla düzeltilir. Düğmeye basılınca talep açılır ve teklif, seçilen kişiye kendiliğinden gider.
+Program bu ekranla açılır. Öğrenci ihtiyacını yazar, Anlam Ağı üç alanı güven yüzdesiyle gösterir. Yanlış alan oklarla düzeltilir. Numarası kayıtlı olmayan öğrenci aynı yerdeki "Kaydol" düğmesiyle profilini açar ve cümlesine geri döner. Düğmeye basılınca talep açılır ve teklif, seçilen kişiye kendiliğinden gider.
 
 @@RESIM 02_profil_talep_aydinlik|Profil ve talep ekranı
 

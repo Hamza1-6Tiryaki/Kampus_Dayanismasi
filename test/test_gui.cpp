@@ -84,7 +84,17 @@ static void YardimIste() {
     EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); d.yardimAnlam.kategori = 6; const auto g = Goruntu(d); K(!EkranYardimTikla(d, AC, false) && Goruntu(d) == g, "yardim istegi degilse talep acilmaz");
     EkranYardimTikla(d, ALAN + 1, false); d.yardimAnlam.bina = 9; K(d.yardimAnlam.kategori == 0 && d.yardimElle[0] && EkranYardimTikla(d, AC, false) && m.talepGetir(d.seciliTalepNo, b), "okla duzeltilen kategoriyle acilir");
     yz::DestekciKaydi k; std::uint32_t pk = 0u; m.destekciGetir(1001u, k, pk); K(asm_cekirdek::Coz_ASM(b.paket32).bina == asm_cekirdek::Coz_ASM(pk).bina, "bina soylenmezse profilden alinir");
-    d.yardimOgrStr = "4000000"; EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); K(!EkranYardimTikla(d, AC, false), "kayitsiz ogrenci talep acamaz"); d.yardimOgrStr = "1001";
+    d.yardimOgrStr = "4000000"; EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); K(!EkranYardimTikla(d, AC, false), "kayitsiz ogrenci talep acamaz");
+    {   // Kaydol: numara dolu profil ekrani, kayittan sonra ayni cumleye donus
+        const int KAYDOL = HIT_YARDIM_BASE + 13; const std::wstring metin = d.yardimMetin; const int kat = d.yardimAnlam.kategori; const int kisi = m.destekciSayisi(); const std::size_t talep = d.canliTalepler.size();
+        K(EkranYardimTikla(d, KAYDOL, false) && d.aktifEkran == EKRAN_FORM && d.formOgrNo == "4000000" && d.formBina == static_cast<std::uint32_t>(d.yardimAnlam.bina) && d.formYetkinlik == 0u && d.formSaat[0] == 0u, "Kaydol numara dolu ve ornek bilgiler bos olarak profil ekranini acar");
+        K(EkranOgrenciFormTikla(d, HIT_FORM_YAYINLA, false) && d.aktifEkran == EKRAN_YARDIM && m.destekciSayisi() == kisi && d.canliTalepler.size() == talep && d.yardimVar, "Vazgec kaydetmeden ve talep acmadan doner");
+        EkranYardimTikla(d, KAYDOL, false); EkranOgrenciFormTikla(d, HIT_FORM_KAYDET, false);
+        K(d.aktifEkran == EKRAN_YARDIM && m.destekciSayisi() == kisi + 1 && d.yardimMetin == metin && d.yardimVar && d.yardimAnlam.kategori == kat && d.yardimOgrStr == "4000000" && !EkranYardimTikla(d, KAYDOL, false), "kayittan sonra cumleye doner");
+        K(EkranYardimTikla(d, AC, false) && m.talepGetir(d.seciliTalepNo, b) && b.ogrNo == 4000000u && b.teklifNo != 0u, "yeni kayitli ogrencinin talebi eslesir");
+        EkranOgrenciFormTikla(d, HIT_FORM_KAYDET, false); K(d.aktifEkran == EKRAN_ONERI, "normal kayit ekran degistirmez");
+    }
+    d.yardimOgrStr = "1001";
     EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 16, false); int teklif = 0; for (const auto& t : d.canliTalepler) teklif += t.teklifNo != 0u; K(teklif == static_cast<int>(d.canliTalepler.size()), "tek dugmeyle butun talepler teklif alir");
     // Kapatma testi
     DemoBaslat(d, 0); EkranModelTikla(d, YZ, false); d.yardimMetin = L"yarına fizik notu lazım"; EkranYardimTikla(d, ANLA, false); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 10, false); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 16, false);

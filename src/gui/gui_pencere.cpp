@@ -265,6 +265,7 @@ void EkranSec(GuiDurum& d, int hedef) {
         return;
     }
     d.aktifEkran = hedef;
+    d.yardimaDon = false;                            // menuden gecen kullanici kayit akisindan cikmistir
     d.odakliGirdiId = -1;
     d.modelGeriOnayBekliyor = false;
     if (hedef == EKRAN_ONERI && !d.seciliTalepVar) {

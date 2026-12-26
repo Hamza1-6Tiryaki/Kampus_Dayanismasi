@@ -747,7 +747,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | Aktör | Talep açan öğrenci |
 | Ön koşul | Öğrencinin profili kayıtlıdır |
 | Ana akış | 1. Öğrenci ihtiyacını cümleyle yazar; Anlam Ağı kategori, aciliyet ve binayı çıkarır. 2. Öğrenci sonucu onaylar ve paket oluşturulur. 3. Öncelik puanı hesaplanır. 4. Talep Max-Heap'e ve açık talepler listesine eklenir. 5. İşlem yığına yazılır. |
-| Alternatif | Yanlış anlaşılan alan oklarla düzeltilir veya talep formdan girilir. Cümle yardım isteği değilse talep açılmaz. Alan geçersizse kayıt yapılmaz, hatalı alan gösterilir. Refakat kategorisi seçilirse refakat bayrağı otomatik açılır. |
+| Alternatif | Yanlış anlaşılan alan oklarla düzeltilir veya talep formdan girilir. Cümle yardım isteği değilse talep açılmaz. Öğrenci kayıtlı değilse profil ekranına yönlendirilir, kayıttan sonra cümlesine döner. Alan geçersizse kayıt yapılmaz, hatalı alan gösterilir. Refakat kategorisi seçilirse refakat bayrağı otomatik açılır. |
 | Sonuç | Talep AÇIK durumundadır. |
 | Gereksinim | FG-02 – FG-05, FG-20 |
 

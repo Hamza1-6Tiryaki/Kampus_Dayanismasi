@@ -487,6 +487,7 @@ void DemoBaslat(GuiDurum& d, int ekDestekci) {
     d.modelGeriOnayBekliyor = false;
     d.modelDurumMesaji.clear();
     motor.yzAyarla(true);
+    d.yardimaDon = false;
     d.yardimMetin.clear();
     d.yardimVar = false;
     d.yardimMesaj.clear();

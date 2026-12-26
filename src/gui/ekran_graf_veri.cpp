@@ -567,7 +567,7 @@ void EkranGrafVeriCiz(D2dCizici& c,
                       const GuiDurum& d,
                       D2D1_RECT_F alan,
                       HitListesi& hitler) {
-    if (d.aktifEkran == 2) {
+    if (d.aktifEkran == EKRAN_ROTA) {
         EkranHaritaCiz(c, tema, d, alan, hitler);
     } else {
         EkranVeriL1Ciz(c, tema, d, alan, hitler);

@@ -12,6 +12,7 @@ enum : int {
     HIT_YARDIM_ANLA  = HIT_YARDIM_BASE + 10,
     HIT_YARDIM_AC    = HIT_YARDIM_BASE + 11,
     HIT_YARDIM_SIL   = HIT_YARDIM_BASE + 12,
+    HIT_YARDIM_KAYDOL = HIT_YARDIM_BASE + 13,
     HIT_YARDIM_ORNEK = HIT_YARDIM_BASE + 20,   // +0..+3
     HIT_YARDIM_ALAN  = HIT_YARDIM_BASE + 30    // alan x 2: azalt, artir
 };
@@ -33,6 +34,11 @@ bool Profil(const GuiDurum& d, std::uint32_t& no, kampus::PaketVerisi& p) {
     if (no == 0u || !d.sistem.Motor().destekciGetir(no, k, paket)) return false;
     p = kampus::asm_cekirdek::Coz_ASM(paket);
     return true;
+}
+bool KayitGerekli(const GuiDurum& d) {               // numara yazilmis ama profili yok
+    std::uint32_t no = 0u;
+    kampus::PaketVerisi p{};
+    return !Profil(d, no, p) && no != 0u;
 }
 bool Hazir(const GuiDurum& d) {
     std::uint32_t no = 0u;
@@ -121,10 +127,12 @@ void EkranYardimCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D
         c.TintButon(R(r.right - 38.0f, r.top + 4.0f, r.right - 6.0f, r.bottom - 4.0f), L"▶", tema.mavi, false, hitler.HoverMi(id + 1), hitler, id + 1);
     }
     const float by = an.top + 170.0f;
-    c.TintButon(R(an.right - 316.0f, by, an.right - 16.0f, by + 36.0f), L"Talebi Aç, Kişiyi Bul", tema.yesil, Hazir(d), hitler.HoverMi(HIT_YARDIM_AC), hitler, HIT_YARDIM_AC);
+    const D2D1_RECT_F ana = R(an.right - 316.0f, by, an.right - 16.0f, by + 36.0f);
+    if (KayitGerekli(d)) c.TintButon(ana, L"Kaydol", tema.mavi, true, hitler.HoverMi(HIT_YARDIM_KAYDOL), hitler, HIT_YARDIM_KAYDOL);
+    else c.TintButon(ana, L"Talebi Aç, Kişiyi Bul", tema.yesil, Hazir(d), hitler.HoverMi(HIT_YARDIM_AC), hitler, HIT_YARDIM_AC);
     std::wstring not_ = L"Yanlış anladıysa oklarla düzelt. Kararı Anlam Ağı ve kelime kuralları birlikte verir.";
     if (!d.yardimMesaj.empty()) not_ = Utf8ToWide(d.yardimMesaj);
-    else if (!profil) not_ = L"Bu numarayla kayıtlı profil yok. Önce Profil ekranından kaydol.";
+    else if (!profil) not_ = no == 0u ? L"Öğrenci numaranı yaz." : L"Bu numara kayıtlı değil. Kaydol'a bas; kaydedince cümlene geri dönersin.";
     else if (a.kategori >= kampus::yz::KATEGORI_SAYISI) not_ = L"Bunu yardım isteği olarak anlayamadım. Daha açık yaz veya ne lazım olduğunu oklarla seç.";
     c.Yazi(not_, R(an.left + 16.0f, by, an.right - 330.0f, by + 36.0f), c.govde13, tema.yaziIkincil, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true);
 }
@@ -141,6 +149,23 @@ bool EkranYardimTikla(GuiDurum& d, int hitId, bool sagTik) {
         const int n[3] = {kampus::yz::KATEGORI_SAYISI, kampus::yz::ANLAM_ACILIYET, kampus::yz::ANLAM_BINA};
         *v[alan] = *v[alan] >= n[alan] ? (yon > 0 ? 0 : n[alan] - 1) : (*v[alan] + yon + n[alan]) % n[alan];
         d.yardimElle[alan] = true;
+        return true;
+    }
+    if (hitId == HIT_YARDIM_KAYDOL) {
+        if (!KayitGerekli(d)) return false;
+        d.formOgrNo = d.yardimOgrStr;
+        // Yeni kisi: formda kalan ornek yetkinlik ve saatler onun adina kaydedilmesin.
+        d.formYetkinlik = 0u;
+        d.formSaat[0] = d.formSaat[1] = d.formSaat[2] = 0u;
+        d.formSinavGun = 0u;
+        d.formLabYetki = d.formRefakat = false;
+        d.formProfilKayitli = false;
+        if (d.yardimVar && d.yardimAnlam.bina < 9) d.formBina = static_cast<std::uint32_t>(d.yardimAnlam.bina);
+        d.formHataMesaji.clear();
+        d.odakliGirdiId = -1;
+        d.yardimaDon = true;
+        d.aktifEkran = EKRAN_FORM;
+        GunlukEkle(d, "Binanı, dönemini ve boş saatlerini işaretle; ortak saatin olan kişiler bulunur. Yardım etmek istersen yetkinlik de seç.");
         return true;
     }
     if (hitId == HIT_YARDIM_AC) {

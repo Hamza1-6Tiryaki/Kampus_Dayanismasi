@@ -200,7 +200,7 @@ void EkranOgrenciFormCiz(D2dCizici& c,
 
     c.Yazi(L"Profilim & Yeni Dayanışma Talebi",
            D2D1::RectF(x0, y0, x0 + w0, y0 + 26.0f), c.baslik20, tema.yaziAna);
-    c.Yazi(L"Öğrenci numaranı yaz, destekçi profilini (yetkinlik, boş saatler, sınav günleri) düzenle veya yeni talep yayınla.",
+    c.Yazi(d.yardimaDon ? L"Kayıt: binanı, dönemini ve boş saatlerini işaretle. Yardım etmek de istersen yetkinlik seç, sonra kaydet." : L"Öğrenci numaranı yaz, destekçi profilini (yetkinlik, boş saatler, sınav günleri) düzenle veya yeni talep yayınla.",
            D2D1::RectF(x0, y0 + 26.0f, x0 + w0, y0 + 44.0f), c.govde13, tema.yaziIkincil);
 
     const float icY = y0 + 48.0f;
@@ -485,10 +485,10 @@ void EkranOgrenciFormCiz(D2dCizici& c,
 
     const float btnW = (rw - 10.0f) * 0.5f;
     c.TintButon(D2D1::RectF(rx, btnY, rx + btnW, btnY + 40.0f),
-                L"Öğrenci Profilini Kaydet", tema.turkuaz, false,
+                d.yardimaDon ? L"Kaydet ve Cümleme Dön" : L"Öğrenci Profilini Kaydet", d.yardimaDon ? tema.yesil : tema.turkuaz, d.yardimaDon,
                 hitler.HoverMi(HIT_FORM_PROFIL_KAYIT), hitler, HIT_FORM_PROFIL_KAYIT, false);
     c.TintButon(D2D1::RectF(rx + btnW + 10.0f, btnY, rx + rw, btnY + 40.0f),
-                L"Dayanışma Talebi Yayınla", tema.yesil, true,
+                d.yardimaDon ? L"Vazgeç" : L"Dayanışma Talebi Yayınla", d.yardimaDon ? tema.kirmizi : tema.yesil, !d.yardimaDon,
                 hitler.HoverMi(HIT_FORM_TALEP_YAYIN), hitler, HIT_FORM_TALEP_YAYIN, false);
 }
 
@@ -574,6 +574,12 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
                 d.sonArananOgr = ogrNo;
                 CanliOzetYenile(d);
                 OlayEkle(d, "Öğrenci profili #" + std::to_string(ogrNo) + " kaydedildi.");
+                if (d.yardimaDon) {                  // Yardim Iste ekranindan gelmisti: cumle ve anlasilan alanlar duruyor
+                    d.yardimaDon = false;
+                    d.yardimOgrStr = std::to_string(ogrNo);
+                    d.odakliGirdiId = -1;
+                    d.aktifEkran = EKRAN_YARDIM;
+                }
             } else {
                 const std::string& h = d.sistem.Motor().hata();
                 d.formHataMesaji = h.empty() ? "Profil kaydedilemedi." : h;
@@ -583,6 +589,12 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
         }
 
         case HIT_FORM_TALEP_YAYIN: {
+            if (d.yardimaDon) {                      // bu akista dugme "Vazgeç"tir
+                d.yardimaDon = false;
+                d.odakliGirdiId = -1;
+                d.aktifEkran = EKRAN_YARDIM;
+                return true;
+            }
             std::uint32_t ogrNo = 0u;
             if (!TamSayiOku(d.formOgrNo, ogrNo) || ogrNo == 0u) {
                 d.formHataMesaji = "Geçerli bir öğrenci numarası girin.";

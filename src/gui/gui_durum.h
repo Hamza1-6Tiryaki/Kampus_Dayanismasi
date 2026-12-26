@@ -117,6 +117,7 @@ struct GuiDurum {
     bool yardimVar = false;
     bool yardimElle[3] = {};             // kullanicinin duzelttigi alanlar
     std::string yardimMesaj;
+    bool yardimaDon = false;             // profil ekrani Kaydol'dan acildi: kayittan sonra cumleye donulur
 
     // Ogrenci Uygulamasi (Ekran 0, 1, 3) durumlari
     std::string aramaOgrNoStr;
