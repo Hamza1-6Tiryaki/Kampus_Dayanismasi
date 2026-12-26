@@ -396,7 +396,7 @@ Açılış, öneri, kabul ve tamamlanma günleri kaydedilecektir. Böylece gecik
 - Hazır yapay zeka kütüphaneleri, dış yapay zeka servisleri ve büyük dil modelleri.
 - Serbest sohbet ve metin üretme. Sistem yalnızca yardım isteyen kısa cümleleri sınıflandıracaktır.
 - FPGA/Verilog sentezi. KDA-S yalnızca yazılım benzetimi olacaktır.
-- Gerçek öğrenci verisi. Gönüllülerin uydurma durumlar için yazdığı adsız sınav cümleleri bunun dışındadır.
+- Gerçek öğrenci verisi.
 
 Dışlanan özelliklerin her biri ayrı bir uzmanlık ve doğrulama gerektirir. Cümle anlama kapsamdadır, ancak grup yazışmaları kullanılmayacağı için Türkçe eğitim cümleleri üretilecektir. Bu sınır arayüzde ve raporda belirtilecek, başarı ayrı hazırlanmış cümlelerle ölçülecektir.
 
@@ -1280,7 +1280,7 @@ T-01 – T-16 önceki test listesidir; T-03 genişletilmiştir. Mevcut derlemeni
 | YZ-8 | Etiketli bir eşleşme | Geri al, eğitim kümesini listele | Kayıt kümede yok |
 | YZ-9 | Bir baytı değiştirilmiş dosya | Program açılır | Başlangıç ağırlıkları yüklenir, uyarı görünür |
 | YZ-10 | YZ-6 çalışması | En yoğun %10'un payı hesaplanır | En fazla %60 |
-| YZ-11 | 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler yalnız ağa ve yalnız kurallara da verilir | KDA-S ile x86 sonucu aynı; üç yöntemin oranları raporda |
+| YZ-11 | En az 240 bağımsız cümle, dondurulmuş model | Cümleler bir kez sınıflandırılır; aynı cümleler yalnız ağa ve yalnız kurallara da verilir | KDA-S ile x86 sonucu aynı; üç yöntemin oranları raporda |
 | YZ-12 | 40 açık talep, 60 destekçi | Rastgele teklif, kabul, ret, sonuç ve geri alma; ayrıca yapay zeka kapatılır | Hiç kimsede iki bekleyen teklif yok; kapalıyken eşleşme yok |
 
 YZ-1 için rastgele değerlerin yanında −128, 127 ve 0'dan oluşan uç matrisler de kullanılacaktır. YZ-7'de bozuk modelin reddedilmesi yeterli değildir; ret nedeninin günlükte görülmesi de beklenecektir.
@@ -2372,13 +2372,13 @@ Anlam Ağı, öğrencinin yazdığı cümleden talebin üç alanını çıkaraca
 
 `sonuç = en büyük(ağın çıktısı + kural oyu)`
 
-Oyun büyüklüğü, kelimenin bulunup bulunmadığına göre alan başına iki sayıdır. Bu sayılar ağın eğitiminde kullanılmamış geliştirme cümlelerinde seçilecek ve çapraz sınamayla denetlenecektir. Ağın kendi seçtiği sınıfa verdiği puan üstünlüğü oydan büyükse ağın kararı kalır, küçükse kuralın gösterdiği sınıf seçilir. Güven yüzdesi birleşik sonuçtan hesaplanacaktır. Ağ KDA-S'de, kelime araması ve toplama x86'da çalışacaktır.
+Oyun büyüklüğü, kelimenin bulunup bulunmadığına göre alan başına iki sayıdır. Bu sayılar çapraz sınamayla seçilecektir: beş ağın her biri cümlelerin beşte birini görmeden eğitilecek, oylar bu görülmemiş cümlelerin puanlarına göre belirlenecektir. Ağın kendi seçtiği sınıfa verdiği puan üstünlüğü oydan büyükse ağın kararı kalır, küçükse kuralın gösterdiği sınıf seçilir. Güven yüzdesi birleşik sonuçtan hesaplanacaktır. Ağ KDA-S'de, kelime araması ve toplama x86'da çalışacaktır.
 
 **Eğitim verisi.** Eğitimde gerçek öğrenci mesajı kullanılmayacaktır. Cümleler; istek kalıpları, ders ve malzeme adları, aciliyet ve yer ifadelerinin rastgele birleştirilmesiyle üretilecek, yazım hataları ve ilgisiz kelimeler eklenecektir. Satış, kayıp eşya, duyuru ve şikâyet cümleleri "yardım isteği değil" sınıfını oluşturacaktır.
 
 **Ölçme kuralı.** Üretilen cümlelerle ölçüm tek başına yeterli değildir, çünkü sınav ile eğitim aynı kalıplardan gelir. Bu nedenle üretici kodu görmeden yazılmış ayrı cümleler kullanılacaktır. Hatalarına bakılarak eğitimin iyileştirildiği cümleler **geliştirme kümesi** sayılacak, son sonuç ise model dondurulduktan sonra bir kez açılan yeni bir kümeden alınacaktır. Aynı cümleler yalnız kurallarla ve yalnız ağla da sınıflandırılacak, farkın rastlantı olup olmadığı eşleştirilmiş işaret sınamasıyla incelenecek ve sonuç ağın lehine olmasa da yazılacaktır.
 
-**Gönüllü cümleleri.** Son aşamada gönüllü öğrencilerden kısa bir formla, uydurma durumlar için yazılmış adsız mesajlar istenecektir. Formda ad, e-posta, numara ve sağlık bilgisi istenmeyecek; bu mesajlar yalnızca ölçümde kullanılacaktır.
+**Doğal cümleler.** Kalıptan üretilen cümleler, dolaylı anlatımı ("cebimde kuruş kalmadı") yeterince içermez. Bu nedenle farklı yapay zeka modellerine, farklı öğrenci tiplerinin ağzından mesajlar da yazdırılacaktır: çekingen birinci sınıf, hızlı ve hatalı yazan, üst sınıf, esprili öğrenci gibi. Bir bölümü eğitime katılacak, sınav için ise eğitimdekilerden farklı öğrenci tipleri kullanılacaktır. Etiketleri ikinci bir model, ilk etiketi görmeden denetleyecektir. Bu cümleler gerçek öğrenci verisi değildir ve öyle sunulmayacaktır.
 
 ### 3.6.13. YAPAY ZEKA DESTEKLİ Mİ, YAPAY ZEKALI MI?
 

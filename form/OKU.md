@@ -1,5 +1,7 @@
 # Arkadaşlarından gerçek mesaj toplama
 
+> 26 Aralık 2026: Katılan olmadığı için form kullanılmadı; cümleler yapay zeka modellerine yazdırıldı. İleride gerçek mesaj toplanırsa aşağıdaki adımlar geçerlidir.
+
 **1. Formu oluştur (bir kez).** [script.google.com](https://script.google.com) adresinde "Yeni proje" aç, `form_olustur.gs` dosyasının içeriğini yapıştır, **Çalıştır**'a bas ve Google'ın istediği izni kendin ver. "Yürütme günlüğü"nde arkadaşlarına göndereceğin bağlantı çıkar.
 
 **2. Şu mesajla gönder:**

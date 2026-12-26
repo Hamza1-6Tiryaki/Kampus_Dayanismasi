@@ -23,7 +23,7 @@ Uygulama tamamlanmıştır. Aşağıdaki sonuçlar çalışan C++ sürümünden 
 | FG-21, FG-22 | Tamam | YZ-12: `test_anlam`, `test_gui` |
 | FG-18 | Yapılmadı | İsteğe bağlıydı; eğitim grafiği arayüze eklenmedi |
 
-Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; sürüm 3, hesap çekirdeği, simülatör, Anlam Ağı ve eşleştirme motoru Claude Code yardımıyla geliştirilmiştir. Anlam Ağı'nın sınav cümlelerini, üretici kodu görmeden Antigravity yazmıştır. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
+Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; sürüm 3, hesap çekirdeği, simülatör, Anlam Ağı ve eşleştirme motoru Claude Code yardımıyla geliştirilmiştir. Anlam Ağı'nın doğal eğitim ve sınav cümleleri, kod gösterilmeden Antigravity üzerinden farklı modellere yazdırılmıştır. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
 
 ## 2. TEST SONUÇLARI
 
@@ -101,23 +101,34 @@ Uyum Ağı on durumun hepsinde iki sabit yöntemi geçmiştir. Son satırda üç
 
 **YZ-11: Anlam Ağı'nın cümle anlama başarısı**
 
-| Yöntem (son sınav, 240 cümle) | Kategori | Aciliyet | Bina | Üçü birden | Doğru talep |
+| Yöntem (kapalı sınav, 300 cümle) | Kategori | Aciliyet | Bina | Üçü birden | Doğru talep |
 |---|---|---|---|---|---|
-| **Ağ ve kurallar birlikte (programdaki)** | **%95,4** | **%95,4** | **%97,5** | **%89,6** | **%93,3** |
-| Yalnız kelime kuralları | %90,4 | %96,2 | %97,5 | %85,4 | %89,6 |
-| Yalnız Anlam Ağı | %95,4 | %90,8 | %95,0 | %85,4 | %87,1 |
+| **Ağ ve kurallar birlikte (programdaki)** | **%94,7** | **%91,0** | **%99,0** | **%86,3** | **%87,7** |
+| Yalnız Anlam Ağı | %94,7 | %84,7 | %96,7 | %78,0 | %79,0 |
+| Yalnız kelime kuralları | %74,0 | %87,7 | %98,7 | %63,0 | %67,7 |
+| Programın önceki sürümü | %82,7 | %87,3 | %98,3 | %70,7 | %75,3 |
 
-"Doğru talep" sütununda, yardım isteği olmayan mesajın yalnızca ayırt edilmesi yeterlidir; öyle bir mesajda aciliyet ve bina kullanılmaz. Bu ölçü sınav açılmadan önce tanımlanmıştır.
+"Doğru talep" sütununda, yardım isteği olmayan mesajın yalnızca ayırt edilmesi yeterlidir; öyle bir mesajda aciliyet ve bina kullanılmaz. Birleşik yöntem yalnız kurallardan (75'e 5 cümle) ve yalnız ağdan (33'e 8 cümle) anlamlı biçimde iyidir (eşleştirilmiş işaret sınaması, ikisinde de p < 0,001).
 
-**İki yöntem birbirini tamamlamaktadır.** Ağ kategoride, kurallar aciliyette daha güçlüdür. Birleşik yöntem üç alanı birlikte her birinden 4,2 puan daha sık doğru bulmuştur. Eşleştirilmiş işaret sınamasında kurallara göre fark anlamlıdır (15'e 5 cümle, p = 0,041). Yalnız ağa göre fark sınırdadır (17'ye 7 cümle, p = 0,064); 240 cümle bu farkı kesinleştirmeye yetmez.
+**Cümleler nereden geldi?** Hiçbiri gerçek öğrenci mesajı değildir. Arkadaşlardan mesaj toplamak için bir form hazırlanmış, katılan olmamıştır. Bunun yerine cümleler farklı yapay zeka modellerine, farklı öğrenci tiplerinin ağzından yazdırılmıştır. Yazan modellere programın kuralları veya önceki cümleler gösterilmemiştir. Sınavdaki dört tip (yeni gelen, çalışarak okuyan, Türkçeyi sonradan öğrenen, kulüpçü öğrenci) eğitimde yoktur.
 
-**Önceki deneme.** Kurallar eklenmeden önceki sınavda (başka 240 cümle) yalnız ağ üçü birden %74,6, kurallar %76,7 almıştı; ağ kurallardan iyi değildi. Birleştirme bu sonuç üzerine yapılmıştır. O cümleler sonradan geliştirme kümesine alınmış, kural listesi onlara bakılarak genişletilmiş ve oylar onlarda seçilmiştir. İki sınavın cümleleri farklı olduğundan sayılar doğrudan karşılaştırılmamalıdır: ağ değişmediği hâlde yeni sınavda %74,6 yerine %85,4 almıştır, yani yeni cümleler ağ için daha kolaydır.
+**Geliştirme sırası ve sonuçları**
 
-**Dürüstlük kuralları.** Son sınav cümleleri kod dondurulduktan sonra bir kez açılmış, sonuç görüldükten sonra ağ, kurallar ve cümleler değiştirilmemiştir. 480 geliştirme cümlesinde birleşik yöntem üçü birden %95,2 almıştır; bu sayı başarı olarak sunulmamalıdır.
+| Adım | Ölçüm | Doğru talep |
+|---|---|---|
+| Yalnız ağ, kalıptan üretilen cümlelerle eğitim | 240 cümle; ağ kurallardan iyi değildi | – |
+| Kurallar ağa eklendi | Başka 240 cümle | %93,3 |
+| Aynı program daha doğal cümlelerle denendi | 300 cümle, dört öğrenci tipi | %76,7 |
+| Eğitime 1.380 doğal cümle katıldı | Görülmemiş cümlelerde çapraz sınama | %90,7 |
+| **Program donduruldu, yeni sınav açıldı** | **300 cümle, dört yeni öğrenci tipi** | **%87,7** |
 
-**Uygulamadaki karşılığı.** Kategoride %60 ve üzeri güven verilen 234 cümlede doğruluk %97,4'tür. Güven bu değerin altındaysa alan sarı gösterilir. Kullanıcı her durumda sonucu talep açılmadan görür ve düzeltebilir.
+Üçüncü adım en öğretici olandır. %93,3'lük sonuç, sınav cümleleri istekleri açık söylediği için yüksekti. Yeni kümede ise 264 yardım isteğinin 35'i, çoğu dolaylı anlatıldığı için, "yardım isteği değil" sanılmıştı. O 300 cümle bu yüzden eğitime alınmış ve ölçüm için yenileri yazdırılmıştır.
 
-**Kalan sınır.** Bütün sınav cümleleri aynı yapay zeka aracıyla, aynı görev metninden yazılmıştır. Gerçek öğrenci mesajlarındaki başarı henüz bilinmemektedir. Bunun için adsız bir gönüllü formu ve ölçme betiği hazırlanmıştır (`form` klasörü); yanıt toplanmamıştır.
+**Güvenilirlik.** Sınav, kod dondurulduktan sonra bir kez açılmış, sonuç görüldükten sonra hiçbir şey değiştirilmemiştir. Hiçbir sınav cümlesi eğitim cümlelerine %70'ten fazla benzemez. Etiketleri ikinci bir model ilk etiketi görmeden vermiş, 300 cümlenin hepsinde aynı sonuca varmıştır; bu uyum etiketlerin tutarlı olduğunu gösterir, ancak yazanların ve denetleyenin aynı model ailesinden olması uyumu artırmış olabilir.
+
+**Uygulamadaki karşılığı.** Kategoride %60 ve üzeri güven verilen 274 cümlede doğruluk %97,8'dir; kalan 26 cümlede alan sarı gösterilir. En sık kalan hata aciliyettedir: "on gün sonra" veya "birazdan" gibi ifadeler bazen kaçmaktadır. Kullanıcı her durumda sonucu talep açılmadan görür ve düzeltebilir.
+
+**Kalan sınır.** Gerçek öğrenci mesajlarındaki başarı bilinmemektedir. %87,7, yapay zekanın yazdığı mesajlara ait bir sonuçtur.
 
 Bir cümle KDA-S'de 23.816 çevrim sürmüş, analizdeki hesapla aynı çıkmıştır. Rastgele 40 girdide KDA-S ve x86 sonuçları aynıdır. Yazılım benzetimi bir cümleyi yaklaşık 3,5 ms'de, x86 yordamı 0,07 ms'de çözer.
 
@@ -266,7 +277,7 @@ Model ekranı, kayıtlı sonuçların kişilerin puanını nasıl değiştirdiğ
 | H-2 | T-03, T-10, T-22 | – | Sağlandı |
 | H-3 | YZ-2, YZ-6 | Sağlandı | Sağlandı: +19,4 puan ilk öneri, +4,4 puan karşılanan talep |
 | H-3 | YZ-10 | %55 (sınır %60) | Sağlandı: %55 |
-| H-3 | YZ-11 | – | Ölçüldü: üç alan birden %89,6; yalnız kurallar ve yalnız ağ %85,4 |
+| H-3 | YZ-11 | – | Ölçüldü: doğru talep %87,7; yalnız ağ %79,0, yalnız kurallar %67,7 |
 | H-3 | YZ-12 | – | Sağlandı |
 | H-4 | YZ-7, YZ-8 | Denenmedi | Sağlandı: geçmişten öğrenme +0,4 – +2,2 puan karşılanan talep |
 | H-5 | YZ-1 | Ön modelde sağlandı | Sağlandı |
@@ -278,7 +289,9 @@ H-4 karşılanmıştır: sistem her sonuçtan sonra kişi ve kampüs geçmişini
 
 **Sistem yapay zekalı mı, yapay zeka destekli mi?** Yapay zekalıdır. Cümleyi Anlam Ağı, kelime kurallarının desteğiyle çözer; kişiyi Uyum Ağı seçer, teklifi ve ret sonrasındaki yeni teklifi sistem gönderir. Yapay zeka kapatıldığında hiçbir talep eşleşmez. Talep sırası ve güvenlik sınırları bilerek formül ve kurallarda, kabul kararı destekçide bırakılmıştır.
 
-**Cümleyi ağ mı anlıyor, kelime araması mı?** İkisi birlikte. Ağ bütün cümleyi puanlar, kelime kuralları kendi gösterdiği sınıfa oy ekler. Son sınavda ayrı ayrı %85,4, birlikte %89,6 doğruluk vermişlerdir. Kişi seçimini ise yalnızca Uyum Ağı yapar; ilk seçimde en yakın yöntemden 19,4 puan daha başarılıdır.
+**Cümleyi ağ mı anlıyor, kelime araması mı?** İkisi birlikte, ama asıl iş ağdadır. Kapalı sınavda yalnız ağ %79,0, yalnız kelime araması %67,7, ikisi birlikte %87,7 doğru talep vermiştir. Kişi seçimini ise yalnızca Uyum Ağı yapar; ilk seçimde en yakın yöntemden 19,4 puan daha başarılıdır.
+
+**Gerçek öğrenci verisi kullandınız mı?** Hayır. Mesaj toplamak için form hazırlanmış, katılan olmamıştır. Cümleler yapay zeka modellerine yazdırılmıştır; sonuçlar bu yüzden gerçek kampüs başarısı olarak sunulmamaktadır.
 
 **Neden yalnızca en yakın kişi seçilmiyor?** Yakın kişinin saati, isteği veya geçmişi uygun olmayabilir. C++ ölçümünde en yakın yöntem %48,9, Uyum Ağı %68,3 ilk öneri başarısına ulaşmıştır.
 
