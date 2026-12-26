@@ -12,6 +12,7 @@
 #include "ekran_model.h"
 #include "ekran_oneri.h"
 #include "ekran_yardim.h"
+#include "ekran_hesap.h"
 #include "../asm_cekirdek/paket_asm.h"
 #include "../uygulama/demo_sunum.h"
 
@@ -78,9 +79,10 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
            D2D1::RectF(logo.left + 24.0f, logo.top + 28.0f, logo.right - 8.0f, logo.bottom - 6.0f),
            c.mono11, d.sunumModu ? tema.mor : tema.yesil);
 
-    // Ogrenci Modu: her zaman gorunen 6 sekme
-    const wchar_t* ogrenciAdlari[6] = {
+    // Ogrenci Modu: her zaman gorunen 7 sekme
+    const wchar_t* ogrenciAdlari[7] = {
         L"Yardım İste (YZ)",
+        d.oturumNo == 0u ? L"Hesabım (Giriş Yap)" : (GelenTeklifSayisi(d) > 0 ? L"Hesabım  •  1 teklif" : L"Hesabım"),
         L"Aktif Talepler",
         L"Profil & Yeni Talep",
         L"Kampüs Rotası",
@@ -93,7 +95,7 @@ void YanMenuCiz(D2dCizici& c, float h, const GuiDurum& d,
            c.mono11, tema.yaziSoluk);
     y += 18.0f;
 
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < 7; ++i) {
         const D2D1_RECT_F r = D2D1::RectF(14.0f, y, YAN_MENU_GENISLIK - 14.0f, y + 31.0f);
         const bool secili = (d.aktifEkran == i);
         const bool hover = hitler.HoverMi(HIT_NAV_0 + i);
@@ -185,8 +187,13 @@ void UstCubukCiz(D2dCizici& c, float w, const GuiDurum& d, const TemaPaleti& tem
         ? L"Aktif Kip: Sunum / Donanım İnceleme (F9 ile Öğrenci Moduna dön)"
         : L"Kampüs Dayanışma Ağı • Ücretsiz Kitap, Malzeme, Akran Ders ve Engelsiz Refakat";
     c.Yazi(modBilgi,
-           D2D1::RectF(YAN_MENU_GENISLIK + 20.0f, 0.0f, w - 265.0f, UST_CUBUK_YUKSEKLIK),
+           D2D1::RectF(YAN_MENU_GENISLIK + 20.0f, 0.0f, w - 470.0f, UST_CUBUK_YUKSEKLIK),
            c.govde13, d.sunumModu ? tema.mor : tema.yaziIkincil);
+
+    const bool teklifVar = GelenTeklifSayisi(d) > 0;
+    c.TintButon(D2D1::RectF(w - 456.0f, 7.0f, w - 258.0f, UST_CUBUK_YUKSEKLIK - 7.0f),
+                d.oturumNo == 0u ? std::wstring(L"Giriş Yap") : L"#" + std::to_wstring(d.oturumNo) + (teklifVar ? L"  •  1 teklif" : L""),
+                teklifVar ? tema.yesil : tema.mavi, teklifVar, hitler.HoverMi(HIT_NAV_0 + EKRAN_HESAP), hitler, HIT_NAV_0 + EKRAN_HESAP, false);
 
     const D2D1_RECT_F modBtn = D2D1::RectF(w - 248.0f, 7.0f, w - 16.0f, UST_CUBUK_YUKSEKLIK - 7.0f);
     c.TintButon(modBtn,
@@ -228,6 +235,7 @@ void TumSahneyiCiz(D2dCizici& c, float w, float h, GuiDurum& d, HitListesi& hitl
 
     switch (d.aktifEkran) {
         case EKRAN_YARDIM:   EkranYardimCiz(c, tema, d, icerik, hitler); break;
+        case EKRAN_HESAP:    EkranHesapCiz(c, tema, d, icerik, hitler); break;
         case EKRAN_TALEPLER: EkranOgrenciAkisCiz(c, tema, d, icerik, hitler); break;
         case EKRAN_FORM:     EkranOgrenciFormCiz(c, tema, d, icerik, hitler); break;
         case EKRAN_ROTA:     EkranGrafVeriCiz(c, tema, d, icerik, hitler); break;
@@ -265,8 +273,8 @@ void EkranSec(GuiDurum& d, int hedef) {
         return;
     }
     d.aktifEkran = hedef;
-    d.yardimaDon = false;                            // menuden gecen kullanici kayit akisindan cikmistir
-    d.odakliGirdiId = -1;
+    d.kayitDonusu = -1;                              // menuden gecen kullanici kayit akisindan cikmistir
+    d.odakliGirdiId = hedef == EKRAN_HESAP && d.oturumNo == 0u ? HIT_INPUT_YARDIM_OGR : -1;   // giris ekraninda dogrudan yazilsin
     d.modelGeriOnayBekliyor = false;
     if (hedef == EKRAN_ONERI && !d.seciliTalepVar) {
         OneriEkraniAc(d, 0u);
@@ -466,6 +474,7 @@ LRESULT CALLBACK PencereYordami(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     if (!degisti) {
                         switch (b->durum.aktifEkran) {
                             case EKRAN_YARDIM:   degisti = EkranYardimTikla(b->durum, hitId, sagTik); break;
+                            case EKRAN_HESAP:    degisti = EkranHesapTikla(b->durum, hitId, sagTik); break;
                             case EKRAN_TALEPLER: degisti = EkranOgrenciAkisTikla(b->durum, hitId, sagTik); break;
                             case EKRAN_FORM:     degisti = EkranOgrenciFormTikla(b->durum, hitId, sagTik); break;
                             case EKRAN_ROTA:     degisti = EkranGrafVeriTikla(b->durum, hitId, sagTik); break;
@@ -795,6 +804,7 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
         HitListesi hitler;
         const wchar_t* ekranAdlari[EKRAN_SAYISI] = {
             L"00_yardim_iste",
+            L"00c_hesap_giris",
             L"01_aktif_talepler",
             L"02_profil_talep",
             L"03_kampus_rotasi",
@@ -847,8 +857,12 @@ int OffscreenRenderTest(const std::wstring& ciktiKlasoru) {
         }
 
         // Cumle anlasildiktan sonraki Yardim Iste ekrani
+        OturumAc(durum, 1001u);
         EkranYardimTikla(durum, HIT_YARDIM_BASE + 20, false);
         kareCizVeKaydet(EKRAN_YARDIM, true, L"00b_yardim_anlasildi_aydinlik.png");
+        // Teklif alan kisinin hesabi
+        if (durum.sonOneri.kartSayisi > 0 && OturumAc(durum, durum.sonOneri.kartlar[0].ogrNo)) kareCizVeKaydet(EKRAN_HESAP, false, L"00d_hesap_teklif_aydinlik.png");
+        OturumKapat(durum);
 
         // Ek durum 1: Eslesmis talep (Tamamlandi / Yarida kaldi dugmeleri gorunur)
         if (durum.sonOneriVar && durum.sonOneri.kartSayisi > 0) {

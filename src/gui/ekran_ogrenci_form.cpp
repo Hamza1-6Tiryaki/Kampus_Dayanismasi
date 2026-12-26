@@ -1,4 +1,5 @@
 #include "ekran_ogrenci_form.h"
+#include "ekran_hesap.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -200,7 +201,7 @@ void EkranOgrenciFormCiz(D2dCizici& c,
 
     c.Yazi(L"Profilim & Yeni Dayanışma Talebi",
            D2D1::RectF(x0, y0, x0 + w0, y0 + 26.0f), c.baslik20, tema.yaziAna);
-    c.Yazi(d.yardimaDon ? L"Kayıt: binanı, dönemini ve boş saatlerini işaretle. Yardım etmek de istersen yetkinlik seç, sonra kaydet." : L"Öğrenci numaranı yaz, destekçi profilini (yetkinlik, boş saatler, sınav günleri) düzenle veya yeni talep yayınla.",
+    c.Yazi(d.kayitDonusu >= 0 ? L"Kayıt: binanı, dönemini ve boş saatlerini işaretle. Yardım etmek de istersen yetkinlik seç, sonra kaydet." : L"Öğrenci numaranı yaz, destekçi profilini (yetkinlik, boş saatler, sınav günleri) düzenle veya yeni talep yayınla.",
            D2D1::RectF(x0, y0 + 26.0f, x0 + w0, y0 + 44.0f), c.govde13, tema.yaziIkincil);
 
     const float icY = y0 + 48.0f;
@@ -483,12 +484,13 @@ void EkranOgrenciFormCiz(D2dCizici& c,
            D2D1::RectF(onizKutu.left + 12.0f, onizKutu.top + 32.0f, onizKutu.right - 12.0f, onizKutu.bottom - 8.0f),
            c.mono12, tema.mavi);
 
+    const bool kayit = d.kayitDonusu >= 0;             // Kaydol akisi
     const float btnW = (rw - 10.0f) * 0.5f;
     c.TintButon(D2D1::RectF(rx, btnY, rx + btnW, btnY + 40.0f),
-                d.yardimaDon ? L"Kaydet ve Cümleme Dön" : L"Öğrenci Profilini Kaydet", d.yardimaDon ? tema.yesil : tema.turkuaz, d.yardimaDon,
+                kayit ? (d.kayitDonusu == EKRAN_YARDIM ? L"Kaydet ve Cümleme Dön" : L"Kaydet ve Giriş Yap") : L"Öğrenci Profilini Kaydet", kayit ? tema.yesil : tema.turkuaz, kayit,
                 hitler.HoverMi(HIT_FORM_PROFIL_KAYIT), hitler, HIT_FORM_PROFIL_KAYIT, false);
     c.TintButon(D2D1::RectF(rx + btnW + 10.0f, btnY, rx + rw, btnY + 40.0f),
-                d.yardimaDon ? L"Vazgeç" : L"Dayanışma Talebi Yayınla", d.yardimaDon ? tema.kirmizi : tema.yesil, !d.yardimaDon,
+                kayit ? L"Vazgeç" : L"Dayanışma Talebi Yayınla", kayit ? tema.kirmizi : tema.yesil, !kayit,
                 hitler.HoverMi(HIT_FORM_TALEP_YAYIN), hitler, HIT_FORM_TALEP_YAYIN, false);
 }
 
@@ -574,11 +576,11 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
                 d.sonArananOgr = ogrNo;
                 CanliOzetYenile(d);
                 OlayEkle(d, "Öğrenci profili #" + std::to_string(ogrNo) + " kaydedildi.");
-                if (d.yardimaDon) {                  // Yardim Iste ekranindan gelmisti: cumle ve anlasilan alanlar duruyor
-                    d.yardimaDon = false;
-                    d.yardimOgrStr = std::to_string(ogrNo);
-                    d.odakliGirdiId = -1;
-                    d.aktifEkran = EKRAN_YARDIM;
+                if (d.kayitDonusu >= 0) {            // geldigi ekrana doner; yazdigi cumle duruyor
+                    const int donus = d.kayitDonusu;
+                    d.kayitDonusu = -1;
+                    OturumAc(d, ogrNo);
+                    d.aktifEkran = donus;
                 }
             } else {
                 const std::string& h = d.sistem.Motor().hata();
@@ -589,10 +591,10 @@ bool EkranOgrenciFormTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
         }
 
         case HIT_FORM_TALEP_YAYIN: {
-            if (d.yardimaDon) {                      // bu akista dugme "Vazgeç"tir
-                d.yardimaDon = false;
+            if (d.kayitDonusu >= 0) {                // bu akista dugme "Vazgeç"tir
                 d.odakliGirdiId = -1;
-                d.aktifEkran = EKRAN_YARDIM;
+                d.aktifEkran = d.kayitDonusu;
+                d.kayitDonusu = -1;
                 return true;
             }
             std::uint32_t ogrNo = 0u;

@@ -12,6 +12,7 @@
 #include "../src/gui/ekran_kdas.h"
 #include "../src/gui/ekran_model.h"
 #include "../src/gui/ekran_yardim.h"
+#include "../src/gui/ekran_hesap.h"
 #include "../src/yapay_zeka/uyum_agi.h"
 using namespace gui; using namespace kampus;
 // Ekran .cpp dosyalarindaki yerel kimliklerle ayni degerler
@@ -74,7 +75,7 @@ static void DosyadanYukleme() {
 }
 static void YardimIste() {
     static GuiDurum d; DemoBaslat(d, 0); auto& m = d.sistem.Motor(); uygulama::TalepBilgisi b; const int ANLA = HIT_YARDIM_BASE + 10, AC = HIT_YARDIM_BASE + 11, ALAN = HIT_YARDIM_BASE + 30, YZ = HIT_MODEL_BASE + 4;
-    K(d.aktifEkran == EKRAN_YARDIM, "program Yardim Iste ekraniyla acilir");
+    K(d.aktifEkran == EKRAN_YARDIM && d.oturumNo == 0u && d.yardimOgrStr.empty(), "program Yardim Iste ekraniyla, giris yapilmadan acilir"); d.yardimOgrStr = "1001";
     const auto yaz = [](const wchar_t* s) { for (; *s; ++s) KlavyeKarakterIsle(d, *s); };
     EkranYardimTikla(d, HIT_INPUT_METIN, false); yaz(L"Yarın sınavım var, kütüphanedeyim, fizik notu lazımx"); KlavyeKarakterIsle(d, L'\b'); KlavyeKarakterIsle(d, L'\r');
     K(d.yardimMetin == L"Yarın sınavım var, kütüphanedeyim, fizik notu lazım" && d.yardimVar && d.yardimAnlam.kategori == 2 && d.yardimAnlam.aciliyet == 2 && d.yardimAnlam.bina == 1, "Turkce cumle yazilir, Enter ile anlasilir");
@@ -84,7 +85,7 @@ static void YardimIste() {
     EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); d.yardimAnlam.kategori = 6; const auto g = Goruntu(d); K(!EkranYardimTikla(d, AC, false) && Goruntu(d) == g, "yardim istegi degilse talep acilmaz");
     EkranYardimTikla(d, ALAN + 1, false); d.yardimAnlam.bina = 9; K(d.yardimAnlam.kategori == 0 && d.yardimElle[0] && EkranYardimTikla(d, AC, false) && m.talepGetir(d.seciliTalepNo, b), "okla duzeltilen kategoriyle acilir");
     yz::DestekciKaydi k; std::uint32_t pk = 0u; m.destekciGetir(1001u, k, pk); K(asm_cekirdek::Coz_ASM(b.paket32).bina == asm_cekirdek::Coz_ASM(pk).bina, "bina soylenmezse profilden alinir");
-    d.yardimOgrStr = "4000000"; EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); K(!EkranYardimTikla(d, AC, false), "kayitsiz ogrenci talep acamaz");
+    K(d.oturumNo == 1001u, "talebi acan kisi giris yapmis olur"); OturumKapat(d); d.yardimOgrStr = "4000000"; EkranYardimTikla(d, HIT_YARDIM_BASE + 20, false); K(!EkranYardimTikla(d, AC, false), "kayitsiz ogrenci talep acamaz");
     {   // Kaydol: numara dolu profil ekrani, kayittan sonra ayni cumleye donus
         const int KAYDOL = HIT_YARDIM_BASE + 13; const std::wstring metin = d.yardimMetin; const int kat = d.yardimAnlam.kategori; const int kisi = m.destekciSayisi(); const std::size_t talep = d.canliTalepler.size();
         K(EkranYardimTikla(d, KAYDOL, false) && d.aktifEkran == EKRAN_FORM && d.formOgrNo == "4000000" && d.formBina == static_cast<std::uint32_t>(d.yardimAnlam.bina) && d.formYetkinlik == 0u && d.formSaat[0] == 0u, "Kaydol numara dolu ve ornek bilgiler bos olarak profil ekranini acar");
@@ -100,6 +101,27 @@ static void YardimIste() {
     DemoBaslat(d, 0); EkranModelTikla(d, YZ, false); d.yardimMetin = L"yarına fizik notu lazım"; EkranYardimTikla(d, ANLA, false); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 10, false); EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 16, false);
     teklif = 0; for (const auto& t : d.canliTalepler) teklif += t.durum != yz::TalepDurumu::ACIK; K(!d.yardimVar && teklif == 0 && d.canliTalepler.size() == 6u, "yapay zeka kapaliyken ne anlama ne eslestirme var");
     EkranModelTikla(d, YZ, false); EkranYardimTikla(d, ANLA, false); K(d.yardimVar && m.yzAcik(), "yeniden acilinca calisir");
+}
+// Teklif, secilen kisinin hesabinda gorunur ve yalnizca orada cevaplanir.
+static void Hesap() {
+    static GuiDurum d; DemoBaslat(d, 0); auto& m = d.sistem.Motor(); uygulama::TalepBilgisi b; const int CIK = HIT_HESAP_BASE + 2, KABUL = HIT_HESAP_BASE + 4, RED = HIT_HESAP_BASE + 5;
+    const auto gir = [&](std::uint32_t no) { if (d.oturumNo) EkranHesapTikla(d, CIK, false); d.aktifEkran = EKRAN_HESAP; EkranHesapTikla(d, HIT_INPUT_YARDIM_OGR, false); d.yardimOgrStr.clear(); Yaz(d, std::to_string(no).c_str()); KlavyeKarakterIsle(d, L'\r'); return no != 0u && d.oturumNo == no; };
+    K(!gir(0) && !gir(7777777) && !d.hesapMesaji.empty() && gir(1001), "yalnizca kayitli numara giris yapar, Enter ile");
+    EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 10, false); const std::uint32_t t = d.seciliTalepNo; m.talepGetir(t, b); const std::uint32_t ilk = b.teklifNo; auto g = Goruntu(d);
+    K(ilk != 0u && ilk != 1001u && GelenTeklifSayisi(d) == 0, "teklif baskasina gitti");
+    EkranOneriTikla(d, HIT_ONERI_SEC_BASE, false); EkranOneriTikla(d, HIT_ONERI_RED_BASE, false); EkranHesapTikla(d, KABUL, false); EkranHesapTikla(d, RED, false); EkranOneriTikla(d, HIT_ONERI_BASE + 50, false);
+    K(Goruntu(d) == g && d.oturumNo == 1001u, "baskasinin teklifini kimse cevaplayamaz");
+    EkranHesapTikla(d, CIK, false); EkranOneriTikla(d, HIT_ONERI_SEC_BASE, false); EkranHesapTikla(d, KABUL, false); K(Goruntu(d) == g, "giris yapmadan cevap verilemez");
+    // Kaydet, programi yeniden ac: teklif ayni kiside durur
+    K(d.sistem.Kaydet("veri/hesap.bin").basarili(), "bekleyen teklifle kaydedilir");
+    static GuiDurum d2; DemoBaslat(d2, 0); DosyadanYukle(d2, {std::filesystem::absolute(L"veri/hesap.bin").wstring()}, false);
+    K(Goruntu(d2) == g && OturumAc(d2, ilk) && GelenTeklifSayisi(d2) == 1 && EkranHesapTikla(d2, KABUL, false) && d2.sistem.Motor().talepGetir(t, b) && b.durum == yz::TalepDurumu::ESLESTI && b.destekciNo == ilk, "teklif dosyada korunur ve kabul edilebilir");
+    // Ret: teklif siradaki kisinin hesabina gecer
+    K(gir(ilk) && GelenTeklifSayisi(d) == 1 && EkranHesapTikla(d, RED, false) && GelenTeklifSayisi(d) == 0 && m.talepGetir(t, b) && b.teklifNo != 0u && b.teklifNo != ilk, "ret eden kisinin teklifi kalkar, siradakine gider");
+    const std::uint32_t ikinci = b.teklifNo; K(gir(ikinci) && GelenTeklifSayisi(d) == 1 && EkranHesapTikla(d, KABUL, false) && m.talepGetir(t, b) && b.destekciNo == ikinci && GelenTeklifSayisi(d) == 0, "ikinci kisi kendi hesabindan kabul eder");
+    d.sunumModu = true; EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 10, false); m.talepGetir(d.seciliTalepNo, b); K(EkranOneriTikla(d, HIT_ONERI_BASE + 50, false) && d.oturumNo == b.teklifNo && d.aktifEkran == EKRAN_HESAP, "sunumda teklif alan kisinin hesabina gecilir"); d.sunumModu = false;
+    EkranHesapTikla(d, CIK, false); d.yardimOgrStr = "4000001"; K(EkranHesapTikla(d, HIT_HESAP_BASE + 3, false) && d.aktifEkran == EKRAN_FORM && EkranOgrenciFormTikla(d, HIT_FORM_KAYDET, false) && d.oturumNo == 4000001u && d.aktifEkran == EKRAN_HESAP, "hesap ekranindan kayit ve giris");
+    DemoBaslat(d, 0); K(d.oturumNo == 0u, "veri degisince oturum kapanir");
 }
 static void AcilisDestekcileri() {
     static GuiDurum d; auto& m = d.sistem.Motor(); int yeni = 0, saatsiz = 0, tutarsiz = 0, sinirda = 0; int kat[6] = {}, bina[9] = {};
@@ -117,6 +139,7 @@ static void AcilisDestekcileri() {
 }
 int main() {
     YardimIste();
+    Hesap();
     AcilisDestekcileri();
     DosyadanYukleme();
     static GuiDurum d; DemoBaslat(d, 0);
@@ -127,12 +150,12 @@ int main() {
     K(d.sonOneriVar && d.sonOneri.kartSayisi == 3 && d.seciliTalepNo == l[0].no, "Destekci Bul en acil talebi acar");
     for (int i = 0; i < 3; ++i) { const auto& k = d.sonOneri.kartlar[i]; std::int32_t z = 0; std::uint8_t p = 0; yz::AgPuanla_ASM(m.model(), k.oz, 1, &z, &p); const double kayan = 255.0 * yz::AgIleri(m.model(), k.oz); std::printf("  kart %d: #%u puan %d, z %d, kayan nokta %.1f\n", i + 1, k.ogrNo, k.puan, z, kayan); K(p == k.puan && std::fabs(kayan - k.puan) < 4.0, "kart puani kayan nokta modeliyle uyumlu"); }
     const std::uint32_t t = d.seciliTalepNo, ilk = d.sonOneri.kartlar[0].ogrNo;
-    EkranOneriTikla(d, HIT_ONERI_RED_BASE, false);
+    OturumAc(d, ilk); EkranOneriTikla(d, HIT_ONERI_RED_BASE, false);
     bool var = false; for (int i = 0; i < d.sonOneri.kartSayisi; ++i) var = var || d.sonOneri.kartlar[i].ogrNo == ilk;
     { const uygulama::OgrenmeSatiri* o = nullptr; for (int i = 0; i < d.ogrenilenKisi && i < 8; ++i) if (d.ogrenilen[i].ogrNo == ilk) o = &d.ogrenilen[i]; K(o != nullptr && o->oneri == 1 && o->kabul == 0 && o->simdiki < o->onceki, "model ekrani reddedenin puan dususunu gosterir"); }
     K(d.sonOneri.kartSayisi > 0 && !var && m.modelBilgisi().etiketliSonuc == 2, "reddedilen aday listeden cikar, ret kaydedilir");
     const std::uint32_t sec = d.sonOneri.kartlar[0].ogrNo;
-    EkranOneriTikla(d, HIT_ONERI_SEC_BASE, false);
+    OturumAc(d, sec); EkranOneriTikla(d, HIT_ONERI_SEC_BASE, false);
     K(m.talepGetir(t, b) && b.durum == yz::TalepDurumu::ESLESTI && b.destekciNo == sec, "Sec destekciyi atar");
     EkranOneriTikla(d, HIT_ONERI_YARIDA, false);
     K(m.talepGetir(t, b) && (b.durum == yz::TalepDurumu::ACIK || b.durum == yz::TalepDurumu::ONERILDI) && b.destekciNo == 0u, "Yarida kaldi talebi yeniden acar");
@@ -173,7 +196,9 @@ int main() {
             case 0: case 1: EkranOgrenciAkisTikla(d, h, sag); break;
             case 2: EkranOgrenciFormTikla(d, h, sag); break;
             case 3: EkranOgrenciToplulukTikla(d, h, sag); break;
-            case 4: case 5: EkranOneriTikla(d, h, sag); break;
+            case 4: EkranOneriTikla(d, h, sag); break;
+            case 5: if (r.tam(3) == 0) for (const auto& kart : d.canliTalepler) if (kart.teklifNo) { OturumAc(d, kart.teklifNo); break; }
+                EkranHesapTikla(d, HIT_HESAP_BASE + r.tam(50), sag); EkranOneriTikla(d, h, sag); break;
             case 6: EkranKdasTikla(d, h, sag); EkranModelTikla(d, h, sag); EkranYardimTikla(d, r.tam(2) ? HIT_YARDIM_BASE + r.tam(40) : h, sag); break;
             case 7: EkranGrafVeriTikla(d, h, sag); EkranPaketBooleTikla(d, h, sag); break;
             default: KlavyeKarakterIsle(d, static_cast<wchar_t>(r.tam(128)));

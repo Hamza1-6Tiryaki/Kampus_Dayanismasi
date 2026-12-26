@@ -36,6 +36,8 @@ constexpr int HIT_ONERI_BASE        = 10000;
 constexpr int HIT_KDAS_BASE         = 11000;
 constexpr int HIT_MODEL_BASE        = 12000;
 constexpr int HIT_YARDIM_BASE       = 13000;
+constexpr int HIT_HESAP_BASE        = 14000;
+constexpr int HIT_HESAP_GIRIS       = HIT_HESAP_BASE + 1;
 
 inline D2D1_COLOR_F Renk(std::uint32_t rgb, float alfa = 1.0f) {
     return D2D1::ColorF(

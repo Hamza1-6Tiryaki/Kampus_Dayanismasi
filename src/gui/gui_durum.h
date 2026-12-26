@@ -20,18 +20,19 @@ namespace gui {
 
 // Ekran indeksleri (Ogrenci 0..4, Sunum 5..10)
 constexpr int EKRAN_YARDIM   = 0;
-constexpr int EKRAN_TALEPLER = 1;
-constexpr int EKRAN_FORM     = 2;
-constexpr int EKRAN_ROTA     = 3;
-constexpr int EKRAN_TOPLULUK = 4;
-constexpr int EKRAN_ONERI    = 5;
-constexpr int EKRAN_PAKET    = 6;
-constexpr int EKRAN_L1       = 7;
-constexpr int EKRAN_KDA32    = 8;
-constexpr int EKRAN_KDAS     = 9;
-constexpr int EKRAN_MODEL    = 10;
-constexpr int EKRAN_TEST     = 11;
-constexpr int EKRAN_SAYISI   = 12;
+constexpr int EKRAN_HESAP    = 1;
+constexpr int EKRAN_TALEPLER = 2;
+constexpr int EKRAN_FORM     = 3;
+constexpr int EKRAN_ROTA     = 4;
+constexpr int EKRAN_TOPLULUK = 5;
+constexpr int EKRAN_ONERI    = 6;
+constexpr int EKRAN_PAKET    = 7;
+constexpr int EKRAN_L1       = 8;
+constexpr int EKRAN_KDA32    = 9;
+constexpr int EKRAN_KDAS     = 10;
+constexpr int EKRAN_MODEL    = 11;
+constexpr int EKRAN_TEST     = 12;
+constexpr int EKRAN_SAYISI   = 13;
 
 // Ortak metin kutusu odak ID'leri (KlavyeKarakterIsle + ogrenci ekranlari paylasir)
 constexpr int HIT_INPUT_ARAMA_OGR  = HIT_OGR_AKIS_BASE + 1;     // 7001
@@ -102,8 +103,8 @@ struct GuiDurum {
 
     bool koyuTema = true;
     bool sunumModu = false; // VARSAYILAN FALSE: Acilista saf ogrenci uygulamasi (0..4)
-    // Ogrenci (0..5): Yardim Iste, Aktif Talepler, Profil & Yeni Talep, Kampus Rotasi, Sira/Nobet/Gecmis, Eslestirme
-    // Sunum   (6..11): 32-Bit & Karnaugh, L1 & Veri Yapilari, KDA-32, KDA-S, Model, Test & Demo
+    // Ogrenci (0..6): Yardim Iste, Hesabim, Aktif Talepler, Profil & Yeni Talep, Kampus Rotasi, Sira/Nobet/Gecmis, Eslestirme
+    // Sunum   (7..12): 32-Bit & Karnaugh, L1 & Veri Yapilari, KDA-32, KDA-S, Model, Test & Demo
     int aktifEkran = EKRAN_YARDIM;
     int hoverHitId = -1;
     int odakliGirdiId = -1;
@@ -112,12 +113,14 @@ struct GuiDurum {
 
     // Yardim iste (cumleden talep)
     std::wstring yardimMetin;
-    std::string yardimOgrStr = "1001";
+    std::string yardimOgrStr;            // giris yapilmadan yazilan numara (Yardim Iste ve Hesabim ekranlari)
+    std::uint32_t oturumNo = 0u;         // giris yapan ogrenci; 0: yok
+    std::string hesapMesaji;
     kampus::yz::Anlam yardimAnlam{};
     bool yardimVar = false;
     bool yardimElle[3] = {};             // kullanicinin duzelttigi alanlar
     std::string yardimMesaj;
-    bool yardimaDon = false;             // profil ekrani Kaydol'dan acildi: kayittan sonra cumleye donulur
+    int kayitDonusu = -1;                // profil ekrani Kaydol'dan acildiysa kayittan sonra donulecek ekran
 
     // Ogrenci Uygulamasi (Ekran 0, 1, 3) durumlari
     std::string aramaOgrNoStr;

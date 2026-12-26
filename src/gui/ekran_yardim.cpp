@@ -4,6 +4,7 @@
 #include <string>
 
 #include "ekran_oneri.h"
+#include "ekran_hesap.h"
 #include "../asm_cekirdek/paket_asm.h"
 
 namespace gui {
@@ -28,7 +29,7 @@ constexpr int EMIN = 60;                       // bunun altinda kullanicidan den
 D2D1_RECT_F R(float l, float t, float r, float b) { return D2D1::RectF(l, t, r, b); }
 
 bool Profil(const GuiDurum& d, std::uint32_t& no, kampus::PaketVerisi& p) {
-    no = static_cast<std::uint32_t>(std::strtoul(d.yardimOgrStr.c_str(), nullptr, 10));
+    no = d.oturumNo != 0u ? d.oturumNo : static_cast<std::uint32_t>(std::strtoul(d.yardimOgrStr.c_str(), nullptr, 10));
     kampus::yz::DestekciKaydi k;
     std::uint32_t paket = 0u;
     if (no == 0u || !d.sistem.Motor().destekciGetir(no, k, paket)) return false;
@@ -78,6 +79,11 @@ void EkranYardimCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D
            R(kutu.left + 12.0f, kutu.top + 8.0f, kutu.right - 12.0f, kutu.bottom - 6.0f), c.altBaslik15, bos ? tema.yaziSoluk : tema.yaziAna,
            DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
     hitler.Ekle(kutu, HIT_INPUT_METIN);
+    if (d.oturumNo != 0u) {
+        const int hesapId = HIT_YARDIM_BASE + 14;
+        c.Yazi(L"Giriş yapan öğrenci", R(giris.right - 200.0f, giris.top + 8.0f, giris.right - 14.0f, giris.top + 26.0f), c.govde12Kalin, tema.yaziIkincil);
+        c.TintButon(R(giris.right - 200.0f, giris.top + 28.0f, giris.right - 14.0f, giris.top + 58.0f), L"#" + std::to_wstring(d.oturumNo), tema.mavi, false, hitler.HoverMi(hesapId), hitler, hesapId);
+    } else
     c.MetinKutusuCiz(R(giris.right - 200.0f, giris.top + 10.0f, giris.right - 14.0f, giris.top + 58.0f), L"Öğrenci numaran", Utf8ToWide(d.yardimOgrStr), L"Örn: 1001",
                      d.odakliGirdiId == HIT_INPUT_YARDIM_OGR, hitler.HoverMi(HIT_INPUT_YARDIM_OGR), hitler, HIT_INPUT_YARDIM_OGR);
     c.TintButon(R(giris.right - 200.0f, giris.top + 62.0f, giris.right - 82.0f, giris.top + 94.0f), L"Anla", tema.mor, acik, hitler.HoverMi(HIT_YARDIM_ANLA), hitler, HIT_YARDIM_ANLA);
@@ -139,7 +145,8 @@ void EkranYardimCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d, D2D
 
 bool EkranYardimTikla(GuiDurum& d, int hitId, bool sagTik) {
     if (sagTik) return false;
-    if (hitId == HIT_INPUT_METIN || hitId == HIT_INPUT_YARDIM_OGR) { d.odakliGirdiId = hitId; return true; }
+    if (hitId == HIT_YARDIM_BASE + 14 && d.oturumNo != 0u) { d.aktifEkran = EKRAN_HESAP; return true; }
+    if (hitId == HIT_INPUT_METIN || (hitId == HIT_INPUT_YARDIM_OGR && d.oturumNo == 0u)) { d.odakliGirdiId = hitId; return true; }
     if (hitId == HIT_YARDIM_ANLA) { Anla(d); return true; }
     if (hitId == HIT_YARDIM_SIL) { d.yardimMetin.clear(); d.yardimVar = false; d.yardimMesaj.clear(); d.odakliGirdiId = HIT_INPUT_METIN; return true; }
     if (hitId >= HIT_YARDIM_ORNEK && hitId < HIT_YARDIM_ORNEK + 4) { d.yardimMetin = ORNEK[hitId - HIT_YARDIM_ORNEK]; Anla(d); return true; }
@@ -153,25 +160,15 @@ bool EkranYardimTikla(GuiDurum& d, int hitId, bool sagTik) {
     }
     if (hitId == HIT_YARDIM_KAYDOL) {
         if (!KayitGerekli(d)) return false;
-        d.formOgrNo = d.yardimOgrStr;
-        // Yeni kisi: formda kalan ornek yetkinlik ve saatler onun adina kaydedilmesin.
-        d.formYetkinlik = 0u;
-        d.formSaat[0] = d.formSaat[1] = d.formSaat[2] = 0u;
-        d.formSinavGun = 0u;
-        d.formLabYetki = d.formRefakat = false;
-        d.formProfilKayitli = false;
+        KaydolBaslat(d, d.yardimOgrStr, EKRAN_YARDIM);
         if (d.yardimVar && d.yardimAnlam.bina < 9) d.formBina = static_cast<std::uint32_t>(d.yardimAnlam.bina);
-        d.formHataMesaji.clear();
-        d.odakliGirdiId = -1;
-        d.yardimaDon = true;
-        d.aktifEkran = EKRAN_FORM;
-        GunlukEkle(d, "Binanı, dönemini ve boş saatlerini işaretle; ortak saatin olan kişiler bulunur. Yardım etmek istersen yetkinlik de seç.");
         return true;
     }
     if (hitId == HIT_YARDIM_AC) {
         std::uint32_t no = 0u;
         kampus::PaketVerisi profil{};
         if (!Hazir(d) || !Profil(d, no, profil)) return false;
+        if (d.oturumNo == 0u) OturumAc(d, no);       // talebi acan kisi, cevabi kendi hesabinda izler
         const auto& a = d.yardimAnlam;
         kampus::PaketVerisi p{};
         p.kategori = static_cast<std::uint8_t>(a.kategori);

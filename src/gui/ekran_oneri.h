@@ -8,6 +8,7 @@ namespace gui {
 // Ogrenci Ekran 4 (EKRAN_ONERI): Destekci Onerileri ve Eslesme Sonuclandirma
 void OneriEkraniAc(GuiDurum& d, std::uint32_t talepNo);
 void OneriEkraniGuncelle(GuiDurum& d);
+bool TeklifiCevapla(GuiDurum& d, std::uint32_t talepNo, bool kabul);
 
 void EkranOneriCiz(D2dCizici& c,
                    const TemaPaleti& tema,

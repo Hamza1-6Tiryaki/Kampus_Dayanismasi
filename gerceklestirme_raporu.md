@@ -21,6 +21,7 @@ Uygulama tamamlanmıştır. Aşağıdaki sonuçlar çalışan C++ sürümünden 
 | FG-19 | Tamam | Dosya seçme penceresi, `test_gui` |
 | FG-20 | Tamam; gerçek öğrenci mesajıyla denenmedi | YZ-11, bölüm 3 |
 | FG-21, FG-22 | Tamam | YZ-12: `test_anlam`, `test_gui` |
+| FG-23 | Tamam; şifre yok | `test_gui`: başkasının teklifi cevaplanamıyor |
 | FG-18 | Yapılmadı | İsteğe bağlıydı; eğitim grafiği arayüze eklenmedi |
 
 Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testler Antigravity; sürüm 3, hesap çekirdeği, simülatör, Anlam Ağı ve eşleştirme motoru Claude Code yardımıyla geliştirilmiştir. Anlam Ağı'nın doğal eğitim ve sınav cümleleri, kod gösterilmeden Antigravity üzerinden farklı modellere yazdırılmıştır. İki araç birbirinin kodunu sınamış, bütün parçalar birlikte derlenip test edilmiştir.
@@ -39,8 +40,8 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kalicilik_v2` | Sürüm 2 ve 3 dosyaları | 114 | 0 |
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
-| `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma ve kapatma testi | 27 | 0 |
-| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, günlük ve 40.000 rastgele tıklama | 54 | 0 |
+| `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma, dosyadan dönen teklif ve kapatma testi | 32 | 0 |
+| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, günlük, 40.000 rastgele tıklama | 66 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
@@ -235,6 +236,7 @@ Tasarım bölümlerindeki denetlenebilir ifadeler son olarak kodla karşılaşt�
 | Eski sürüm dosyadaki numarasız talep sonsuz döngü oluşturuyordu | Bağımsız kod incelemesi | Program çöküyordu | Yeni numara veriliyor |
 | Öneri ile seçim arasında uygunluğu kaybeden kişi seçilebiliyordu | Bağımsız kod incelemesi | Sınavı olan veya yetkinliği kalkan kişi eşleşebiliyordu | Kurallar seçim anında yeniden denetleniyor |
 | Geri alma, eski teklifi de geri getiriyordu | Rastgele adımlı eşleştirme testi | Bir kişide iki bekleyen teklif oluşabiliyordu | Geri almada bekleyen teklif siliniyor |
+| Dosyadan dönen teklif görünüyor ama kabul edilemiyordu | Hesap testi | Program yeniden açılınca teklif kilitleniyordu | Kişinin girdileri cevap anında yeniden hesaplanıyor |
 | Yeni ekran eklenince harita yerine L1 ekranı açılıyordu | Ekranların gözle denetimi | Rota haritası görünmüyordu | Elle yazılmış ekran numarası sabitle değiştirildi |
 | Aynı saniyedeki kayıtlarda en yeni yedek siliniyordu | Bağımsız kod incelemesi | Son yedek kaybolabiliyordu | Yedek sırası düzeltildi |
 
@@ -256,7 +258,11 @@ Profil ekranında yetkinlikler, haftalık boş saatler ve sınav günleri girili
 
 Görüntüdeki talepte 500 öğrenciden 363'ü elenmiştir: 313'ünde yetkinlik yoktur, 38'i haftalık sınırdadır, 10'u Boole kapısından geçmemiştir, 1'i görev sınırındadır, 1'i talebin sahibidir. Uyum Ağı kalan 137 adayı puanlamıştır. Teklif #1353'e gönderilmiştir. Bu kişi 480 metre uzaktadır; 100 metredeki #1026 üçüncüdür. #1353'ün 12 ortak saati ve %100 kabul geçmişi, #1026'nın 4 ortak saati ve %85 kabul geçmişi vardır. En yakın aday her zaman en uygun aday değildir.
 
-İlk kart teklif gönderilen kişidir, diğer ikisi sıradaki adaylardır. Arayüzde kullanıcı kişi seçemez; konsoldaki `ESLESTIR` komutu yalnızca deneme için korunmuştur ve yapay zeka kapalıyken o da çalışmaz. Ret gelirse kalan adaylar yeniden puanlanır ve teklif kendiliğinden yeni kişiye gider. Kabul veya ret gerçekte destekçiden gelir; tek bilgisayarlı gösterimde bu ekrandan girilir. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilir. Sayısal puan yalnızca sunum modunda görünür. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
+İlk kart teklif gönderilen kişidir, diğer ikisi sıradaki adaylardır. Arayüzde kullanıcı kişi seçemez; konsoldaki `ESLESTIR` komutu yalnızca deneme için korunmuştur ve yapay zeka kapalıyken o da çalışmaz. Ret gelirse kalan adaylar yeniden puanlanır ve teklif kendiliğinden yeni kişiye gider. Talep sahibi burada yalnızca kimin cevabının beklendiğini görür; kabul ve ret, teklifi alan kişinin hesabındadır. Her kartta mesafe, ortak saat ve geçmişe ilişkin kısa bir gerekçe yer alır. Kesin bir başarı oranı yerine "yüksek", "orta" veya "düşük" uyum ifadesi gösterilir. Sayısal puan yalnızca sunum modunda görünür. Böylece sentetik veriyle eğitilmiş modelin olasılığı gerçek bir ölçüm gibi sunulmaz.
+
+@@RESIM 00d_hesap_teklif_aydinlik|Hesabım ekranı: teklifi alan öğrencinin gördüğü
+
+Öğrenci numarasıyla giriş yapar. Kendisine gelen teklifi, üstlendiği yardımları ve kendi taleplerinin durumunu görür. Teklif başka bir hesaptan veya giriş yapılmadan cevaplanamaz. Bekleyen teklif `.bin` dosyasında saklanır. Girişte şifre yoktur; numarayı bilen herkes hesaba girebilir. Bu bir ders sürümü sınırıdır.
 
 @@RESIM 05f_oneriler_sonra_aydinlik|Geçmişten öğrenme: dört hafta sonra aynı türden talep
 

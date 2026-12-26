@@ -1,6 +1,7 @@
 #include "dayanisma_motoru.h"
 
 #include <algorithm>
+#include <set>
 #include <cstdlib>
 #include <vector>
 
@@ -30,7 +31,7 @@ struct Talep {
     std::uint32_t no = 0u, ogrNo = 0u, paket = 0u, acilis = 0u, destekci = 0u, gbId = YOK;
     TalepDurumu durum = TalepDurumu::ACIK;
     veri::TekYonluListe denenen;       // reddeden veya yarida birakanlar
-    std::uint32_t teklif = 0u;         // cevabi beklenen destekci; dosyaya yazilmaz
+    std::uint32_t teklif = 0u;         // cevabi beklenen destekci
     int kartSayisi = 0;
     Kart kart[3];
 };
@@ -584,9 +585,28 @@ bool DayanismaMotoru::teklifGonder(OneriSonucu& r, std::uint32_t talepNo) {
 
 bool DayanismaMotoru::teklifCevap(std::uint32_t talepNo, bool kabul, OneriSonucu& r) {
     r = OneriSonucu{};
-    const Talep* t = ic_->talepler.bul(talepNo);
+    Talep* t = ic_->talepler.bul(talepNo);
     if (t == nullptr || t->teklif == 0u) { hata_ = "Bu talep için cevap bekleyen teklif yok."; return false; }
     const std::uint32_t kisi = t->teklif;
+    if (t->kartSayisi == 0) {                        // dosyadan gelen teklif: kisinin girdileri bugune gore yeniden cikarilir
+        std::vector<yz::Aday> a;
+        std::vector<std::uint32_t> no;
+        ElenmeSayilari e;
+        const int n = ic_->listele(*t, gun_, a, no, e);
+        for (int i = 0; i < n; ++i) if (no[static_cast<std::size_t>(i)] == kisi) {
+            t->kart[0].ogrNo = kisi;
+            std::copy(a[static_cast<std::size_t>(i)].oz, a[static_cast<std::size_t>(i)].oz + yz::OZNITELIK_SAYISI, t->kart[0].oz);
+            t->kartSayisi = 1;
+        }
+        if (t->kartSayisi == 0) {                    // kisi bu arada uygunlugunu yitirmis: teklif duser
+            t->teklif = 0u;
+            t->durum = TalepDurumu::ACIK;
+            teklifGonder(r, talepNo);
+            if (!kabul) { hata_.clear(); return true; }
+            hata_ = "Bu talep için artık uygun değilsin; teklif sıradaki kişiye geçti.";
+            return false;
+        }
+    }
     if (kabul) return sec(talepNo, kisi);
     if (!reddet(talepNo, kisi)) return false;
     teklifGonder(r, talepNo);                        // aday kalmadiysa talep acik kalir; ret yine kaydedilmistir
@@ -772,7 +792,8 @@ void DayanismaMotoru::anlikAl(kalicilik::Anlik2& a) const {
         const TalepDurumu dr = t->durum == TalepDurumu::ONERILDI ? TalepDurumu::ACIK : t->durum;
         kalicilik::Talep2Kaydi k;
         k.komut32 = asm_cekirdek::KomutPaketle_ASM(0u, static_cast<std::uint16_t>(t->ogrNo & 0x0FFFu), static_cast<std::uint16_t>(no), static_cast<std::uint8_t>(dr));
-        k.paket32 = t->paket; k.acilisGun = t->acilis; k.ogrNo = t->ogrNo; k.destekciNo = t->destekci;
+        k.paket32 = t->paket; k.acilisGun = t->acilis; k.ogrNo = t->ogrNo;
+        k.destekciNo = t->durum == TalepDurumu::ONERILDI ? t->teklif : t->destekci;      // ACIK talepte: cevabi beklenen kisi
         k.geriBildirimSirasi = (t->gbId == YOK || t->gbId < s.gbTaban) ? YOK : t->gbId - s.gbTaban;
         a.talepler.push_back(k);
     };
@@ -825,6 +846,7 @@ bool DayanismaMotoru::anlikYukle(const kalicilik::Anlik2& a, std::string& uyari)
         }
         if (k.ogrNo != 0u) destekciKaydet(k, p.paket32);
     }
+    std::set<std::uint32_t> teklifliler;
     for (const kalicilik::Talep2Kaydi& k : a.talepler) {
         const UygulamaKomutAlanlari c = asm_cekirdek::KomutCoz_ASM(k.komut32);
         Talep t;
@@ -838,6 +860,14 @@ bool DayanismaMotoru::anlikYukle(const kalicilik::Anlik2& a, std::string& uyari)
             if (t.durum != TalepDurumu::TAMAM) t.durum = TalepDurumu::ACIK; // surum 1 destekciyi saklamaz
             t.destekci = 0u;
             for (std::uint32_t i = 1u; (t.no == 0u || s.talepler.varMi(t.no)) && i <= MAKS_TALEP_NO; ++i) t.no = i;
+        }
+        if (t.durum == TalepDurumu::ACIK) {
+            t.destekci = 0u;
+            // Bekleyen teklif geri gelir; kayitsiz kisi, talep sahibi veya ikinci teklif gecersizdir.
+            if (!a.surum1denGeldi && k.destekciNo != 0u && k.destekciNo != t.ogrNo && s.destekciler.varMi(k.destekciNo) && teklifliler.insert(k.destekciNo).second) {
+                t.teklif = k.destekciNo;
+                t.durum = TalepDurumu::ONERILDI;
+            }
         }
         if (k.geriBildirimSirasi < a.geriBildirimler.size()) t.gbId = k.geriBildirimSirasi;
         for (const GeriBildirim& g : a.geriBildirimler)

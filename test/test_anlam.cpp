@@ -76,6 +76,16 @@ static void Eslestirme() {
     int ret = 0; while (m.talepGetir(t1, b) && b.teklifNo != 0u && ret < 20) { m.teklifCevap(t1, false, r); ++ret; }
     K(ret > 1 && ret <= 6 && r.kartSayisi == 0 && b.durum == yz::TalepDurumu::ACIK, "aday bitince talep acik kalir");
     K(m.geriAl(oz) && Tutarli(m), "son ret geri alinir");
+    {   // Bekleyen teklif dosyada korunur; gecersiz olan yuklenmez
+        m.teklifGonder(r, t1); m.talepGetir(t1, b); const std::uint32_t kisi = b.teklifNo; kalicilik::Anlik2 a; m.anlikAl(a); std::string u; DayanismaMotoru y; Kur(y, 0);
+        K(kisi != 0u && y.anlikYukle(a, u) && y.talepGetir(t1, b) && b.teklifNo == kisi && Tutarli(y), "teklif yuklenince geri gelir");
+        K(y.teklifCevap(t1, true, r) && y.talepGetir(t1, b) && b.durum == yz::TalepDurumu::ESLESTI && b.destekciNo == kisi, "yuklenen teklif kabul edilir");
+        K(y.anlikYukle(a, u) && y.teklifCevap(t1, false, r) && y.talepGetir(t1, b) && b.teklifNo != kisi && y.modelBilgisi().etiketliSonuc == m.modelBilgisi().etiketliSonuc + 1, "yuklenen teklif reddedilir ve ret kaydedilir");
+        yz::DestekciKaydi k; std::uint32_t pk = 0u; y.anlikYukle(a, u); y.destekciGetir(kisi, k, pk); k.yetkinlik = 0u; y.destekciKaydet(k, pk);
+        K(!y.teklifCevap(t1, true, r) && y.talepGetir(t1, b) && b.teklifNo != kisi && Tutarli(y), "uygunlugunu yitiren kisi kabul edemez, teklif duser");
+        const auto dene = [&](std::uint32_t no) { kalicilik::Anlik2 x = a; for (auto& k : x.talepler) if (k.destekciNo == kisi && k.geriBildirimSirasi == 0xFFFFFFFFu) k.destekciNo = no; return y.anlikYukle(x, u) && y.talepGetir(t1, b) && b.teklifNo == 0u && b.durum == yz::TalepDurumu::ACIK; };
+        K(dene(999999u) && dene(100u), "kayitsiz kisi veya talep sahibi teklif alamaz");
+    }
 
     DayanismaMotoru k; Kur(k, 60); yz::Rng z(4u); std::vector<std::uint32_t> no; int bozuk = 0, kabul = 0;
     for (int i = 0; i < 40; ++i) no.push_back(k.talepAc(100u + static_cast<std::uint32_t>(z.tam(60)), P(z.tam(6), 1 + z.tam(15), z.tam(9))));

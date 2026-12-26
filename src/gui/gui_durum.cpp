@@ -7,6 +7,7 @@
 #include "ekran_kdas.h"
 #include "ekran_oneri.h"
 #include "ekran_yardim.h"
+#include "ekran_hesap.h"
 #include "../asm_cekirdek/boole_asm.h"
 #include "../asm_cekirdek/mux_sayac_asm.h"
 #include "../asm_cekirdek/noron_asm.h"
@@ -244,6 +245,9 @@ void CanliOzetYenile(GuiDurum& d) {
         d.gecmisSeciliIndeks = static_cast<int>(d.canliGecmis.size()) - 1;
     }
     OgrenilenleriYenile(d);
+    kampus::yz::DestekciKaydi hesap;
+    std::uint32_t hesapPaket = 0u;
+    if (d.oturumNo != 0u && !d.sistem.Motor().destekciGetir(d.oturumNo, hesap, hesapPaket)) d.oturumNo = 0u;   // baska veri yuklendi
 
     CanliVeriMetrikleriniGuncelle(d);
 }
@@ -290,6 +294,9 @@ bool KlavyeKarakterIsle(GuiDurum& d, wchar_t ch) {
         // Enter: ilgili ekranin birincil aksiyonunu tetikle
         if (d.odakliGirdiId == HIT_INPUT_ARAMA_OGR) {
             return EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 2, false);
+        }
+        if (d.odakliGirdiId == HIT_INPUT_YARDIM_OGR && d.aktifEkran == EKRAN_HESAP) {
+            return EkranHesapTikla(d, HIT_HESAP_GIRIS, false);
         }
         if (d.odakliGirdiId == HIT_INPUT_KUYRUK_OGR) {
             return EkranOgrenciToplulukTikla(d, HIT_OGR_TOPLULUK_BASE + 10, false);
@@ -487,7 +494,10 @@ void DemoBaslat(GuiDurum& d, int ekDestekci) {
     d.modelGeriOnayBekliyor = false;
     d.modelDurumMesaji.clear();
     motor.yzAyarla(true);
-    d.yardimaDon = false;
+    d.kayitDonusu = -1;
+    d.oturumNo = 0u;
+    d.yardimOgrStr.clear();
+    d.hesapMesaji.clear();
     d.yardimMetin.clear();
     d.yardimVar = false;
     d.yardimMesaj.clear();
