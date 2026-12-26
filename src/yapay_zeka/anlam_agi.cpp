@@ -16,8 +16,8 @@ std::uint32_t Karma(const char* p, std::size_t n, std::uint32_t tur) {   // FNV-
     for (std::size_t i = 0u; i < n; ++i) h = (h ^ static_cast<unsigned char>(p[i])) * 16777619u;
     return (h ^ (h >> 15)) % static_cast<std::uint32_t>(ANLAM_GIRIS);
 }
-// Kural oyu (dogal logaritma olceginde): kelime bulunduysa / bulunmadiysa. olcum_anlam ayar ile secildi.
-constexpr double KURAL_OYU[3][2] = {{3.25, 4.0}, {3.5, 7.5}, {1.0, 4.75}};
+// Kural oyu (dogal logaritma olceginde): kelime bulunduysa / bulunmadiysa. olcum_anlam capraz ile, agin gormedigi cumlelerde secildi.
+constexpr double KURAL_OYU[3][2] = {{1.75, 0.5}, {2.25, 2.75}, {0.5, 3.0}};
 
 std::int8_t GizliDeger(const AnlamModeli& m, std::int32_t a) {
     const std::int64_t v = (static_cast<std::int64_t>(a) * m.carpan + (std::int64_t{1} << (m.kaydirma - 1))) >> m.kaydirma;

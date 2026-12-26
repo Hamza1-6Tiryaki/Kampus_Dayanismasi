@@ -85,6 +85,22 @@ struct Uretici {
         return bozuk(gurultu(MetinSade(s)));
     }
 };
+// Yazilmis (dogal) cumleler: egitimde uretilen cumlelere karistirilir, her seferinde kelime dusurulur ve bozulur.
+struct Cumle { std::string s; int y[3]; };
+static std::vector<Cumle> Oku(const char* yol) {
+    std::ifstream f(yol, std::ios::binary); std::string l; std::vector<Cumle> v;
+    while (std::getline(f, l)) { while (!l.empty() && l.back() == '\r') l.pop_back(); if (l.size() < 8u || l[1] != '\t') continue; Cumle c; for (int k = 0; k < 3; ++k) c.y[k] = l[static_cast<std::size_t>(k * 2)] - '0'; c.s = MetinSade(l.substr(6u)); v.push_back(c); }
+    return v;
+}
+static void Karistir(std::vector<Ornek3>& v, const std::vector<Cumle>& c, double oran, std::uint32_t t) {
+    if (c.empty()) return;
+    Uretici u(t, false);
+    for (auto& o : v) if (u.r.birim() < oran) {
+        const Cumle& k = c[static_cast<std::size_t>(u.r.tam(static_cast<int>(c.size())))]; std::string s;
+        for (std::size_t i = 0; i < k.s.size();) { const std::size_t j = (std::min)(k.s.find(' ', i), k.s.size()); if (u.r.birim() > 0.08) s += (s.empty() ? "" : " ") + k.s.substr(i, j - i); i = j + 1u; }
+        MetinOznitelik(u.bozuk(s), o.x); std::copy(k.y, k.y + 3, o.y);
+    }
+}
 static std::vector<Ornek3> Veri(std::uint32_t t, int n, bool d) { Uretici u(t, d); std::vector<Ornek3> v(static_cast<std::size_t>(n)); for (auto& o : v) MetinOznitelik(u.uret(o.y), o.x); return v; }
 struct Ag {
     std::vector<float> w1 = std::vector<float>(ANLAM_GIRIS * ANLAM_GIZLI), b1 = std::vector<float>(ANLAM_GIZLI), w2 = std::vector<float>(ANLAM_GIZLI * ANLAM_CIKTI), b2 = std::vector<float>(ANLAM_CIKTI);
@@ -95,12 +111,12 @@ struct Ag {
         for (int j = 0; j < ANLAM_GIZLI; ++j) { if (!(h[j] > 0)) { h[j] = 0; continue; } const float* w = &w2[static_cast<std::size_t>(j * ANLAM_CIKTI)]; for (int c = 0; c < ANLAM_CIKTI; ++c) z[c] += h[j] * w[c]; }
     }
 };
-static void Egit(Ag& a, std::uint32_t tohum, int gecis, int n) {
+static void Egit(Ag& a, std::uint32_t tohum, int gecis, int n, const std::vector<Cumle>& dogal, double oran) {
     Rng r(tohum, 4u); for (float& w : a.w1) w = static_cast<float>(r.normal() * 0.3); for (float& w : a.w2) w = static_cast<float>(r.normal() * 0.2);
     std::vector<float>* P[4] = {&a.w1, &a.b1, &a.w2, &a.b2}; std::vector<float> g[4], m[4], s[4]; for (int k = 0; k < 4; ++k) { g[k].resize(P[k]->size()); m[k] = s[k] = g[k]; }
     double c1 = 1, c2 = 1;
     for (int e = 0; e < gecis; ++e) {
-        const auto v = Veri(tohum * 1000u + static_cast<std::uint32_t>(e), n, false);      // her geciste yeni cumleler
+        auto v = Veri(tohum * 1000u + static_cast<std::uint32_t>(e), n, false); Karistir(v, dogal, oran, tohum * 7000u + static_cast<std::uint32_t>(e));      // her geciste yeni cumleler
         const double lr = 0.004 * 0.5 * (1 + std::cos(3.14159265 * e / gecis));
         for (std::size_t b = 0; b + 64u <= v.size(); b += 64u) {
             for (auto& q : g) std::fill(q.begin(), q.end(), 0.0f);
@@ -145,25 +161,34 @@ static void Sec(const std::vector<AyarOrnek>& v, int b, int disKat, double& w0, 
     for (double p = 0; p <= 8.0; p += 0.5) for (double q = 0; q <= 8.0; q += 0.5) { int d = 0; for (std::size_t i = 0; i < v.size(); ++i) if (static_cast<int>(i % 5u) != disKat) d += Tahmin(v[i], b, p, q) == v[i].y[b]; if (d > en) { en = d; top0 = top1 = say = 0; } if (d == en) { top0 += p; top1 += q; ++say; } }
     w0 = top0 / say; w1 = top1 / say;
 }
-static int Ayar(const char* yol) {
-    std::ifstream f(yol, std::ios::binary); std::string l; std::vector<AyarOrnek> v; const AnlamModeli& m = AnlamBaslangicModeli();
-    while (std::getline(f, l)) { while (!l.empty() && l.back() == '\r') l.pop_back(); if (l.size() < 8u) continue; AyarOrnek o; for (int k = 0; k < 3; ++k) o.y[k] = l[static_cast<std::size_t>(k * 2)] - '0'; std::int8_t x[ANLAM_GIRIS]; std::int32_t z[ANLAM_CIKTI]; MetinOznitelik(l.substr(6u), x); AnlamPuanla_ASM(m, x, z); for (int i = 0; i < ANLAM_CIKTI; ++i) o.z[i] = static_cast<double>(z[i]) * m.zOlcek; o.k = AnlamKuralBul(l.substr(6u)); v.push_back(o); }
-    static const char* const AD[3] = {"kategori", "aciliyet", "bina"};
+static AyarOrnek Ornekle(const AnlamModeli& m, const Cumle& c) { AyarOrnek o; std::copy(c.y, c.y + 3, o.y); std::int8_t x[ANLAM_GIRIS]; std::int32_t z[ANLAM_CIKTI]; MetinOznitelik(c.s, x); AnlamPuanla_ASM(m, x, z); for (int i = 0; i < ANLAM_CIKTI; ++i) o.z[i] = static_cast<double>(z[i]) * m.zOlcek; o.k = AnlamKuralBul(c.s); return o; }
+static int Ayar(const std::vector<AyarOrnek>& v) {
+    static const char* const AD[3] = {"kategori", "aciliyet", "bina"}; std::vector<int> dogru(v.size(), 1); const double n = 0.01 * static_cast<double>(v.size());
     for (int b = 0; b < 3; ++b) {
-        double p, q; int cv = 0, ag = 0, kr = 0, hep = 0; for (int k = 0; k < 5; ++k) { Sec(v, b, k, p, q); for (std::size_t i = 0; i < v.size(); ++i) if (static_cast<int>(i % 5u) == k) cv += Tahmin(v[i], b, p, q) == v[i].y[b]; }
+        double p, q; int cv = 0, ag = 0, kr = 0, hep = 0; for (int k = 0; k < 5; ++k) { Sec(v, b, k, p, q); for (std::size_t i = 0; i < v.size(); ++i) if (static_cast<int>(i % 5u) == k) { const bool d = Tahmin(v[i], b, p, q) == v[i].y[b]; cv += d; if (!d && (b == 0 || v[i].y[0] != 6)) dogru[i] = 0; } }
         Sec(v, b, -1, p, q); for (const auto& o : v) { ag += Tahmin(o, b, 0, 0) == o.y[b]; kr += o.k.tahmin[b] == o.y[b]; hep += Tahmin(o, b, p, q) == o.y[b]; }
-        const double n = 0.01 * static_cast<double>(v.size()); std::printf("%s: ag %.1f kural %.1f birlesik %.1f (capraz %.1f) agirlik %.2f / %.2f\n", AD[b], ag / n, kr / n, hep / n, cv / n, p, q);
+        std::printf("%s: ag %.1f kural %.1f birlesik %.1f (capraz %.1f) agirlik %.2f / %.2f\n", AD[b], ag / n, kr / n, hep / n, cv / n, p, q);
     }
+    std::printf("dogru talep (capraz): %.1f\n", static_cast<double>(std::count(dogru.begin(), dogru.end(), 1)) / n);
     return 0;
+}
+// Bes ag, her biri cumlelerin beste birini gormeden egitilir; oylar bu gorulmemis cumlelerin puanlarindan secilir.
+static int Capraz(const std::vector<Cumle>& c, double oran, int gecis, const std::vector<Ornek3>& dog) {
+    std::vector<AyarOrnek> v(c.size()); std::vector<std::thread> t;
+    for (int k = 0; k < 5; ++k) t.emplace_back([&, k] { std::vector<Cumle> e; for (std::size_t i = 0; i < c.size(); ++i) if (static_cast<int>(i % 5u) != k) e.push_back(c[i]); Ag a; Egit(a, static_cast<std::uint32_t>(k + 11), gecis, 30000, e, oran); const AnlamModeli m = Int8(a, dog); for (std::size_t i = 0; i < c.size(); ++i) if (static_cast<int>(i % 5u) == k) v[i] = Ornekle(m, c[i]); });
+    for (auto& x : t) x.join();
+    return Ayar(v);
 }
 int main(int c, char** a) {
     const auto dog = Veri(999001u, 6000, true);
-    if (c > 2 && std::string(a[1]) == "egit") {
-        const int N = 4; std::vector<Ag> m(N); std::vector<std::thread> t; for (int i = 0; i < N; ++i) t.emplace_back([&, i] { Egit(m[static_cast<std::size_t>(i)], static_cast<std::uint32_t>(i + 1), 36, 30000); }); for (auto& x : t) x.join();
+    if (c > 4 && std::string(a[1]) == "capraz") return Capraz(Oku(a[2]), std::atof(a[3]), std::atoi(a[4]), dog);
+    if (c > 5 && std::string(a[1]) == "egit") {   // egit <cikti.cpp> <cumleler.tsv> <oran> <gecis>
+        const std::vector<Cumle> dogal = Oku(a[3]); const double oran = std::atof(a[4]); const int gecis = std::atoi(a[5]);
+        const int N = 4; std::vector<Ag> m(N); std::vector<std::thread> t; for (int i = 0; i < N; ++i) t.emplace_back([&, i] { Egit(m[static_cast<std::size_t>(i)], static_cast<std::uint32_t>(i + 1), gecis, 30000, dogal, oran); }); for (auto& x : t) x.join();
         int en = 0; double eh = -1; std::vector<AnlamModeli> q; for (int i = 0; i < N; ++i) { q.push_back(Int8(m[static_cast<std::size_t>(i)], dog)); const auto s = Olc(q.back(), dog); std::printf("tohum %d dogrulama (int8): kategori %.1f aciliyet %.1f bina %.1f hepsi %.1f\n", i + 1, s.d[0], s.d[1], s.d[2], s.hepsi); if (s.hepsi > eh) { eh = s.hepsi; en = i; } }
         std::printf("secilen tohum %d (yalnizca dogrulamaya gore)\n", en + 1); Yaz(q[static_cast<std::size_t>(en)], a[2]); return 0;
     }
-    if (c > 2 && std::string(a[1]) == "ayar") return Ayar(a[2]);
+    if (c > 2 && std::string(a[1]) == "ayar") { std::vector<AyarOrnek> v; for (const Cumle& k : Oku(a[2])) v.push_back(Ornekle(AnlamBaslangicModeli(), k)); return Ayar(v); }
     const AnlamModeli& m = AnlamBaslangicModeli();
     { const auto s = Olc(m, dog); std::printf("dogrulama, sentetik ve kismen gorulmemis ifadeler (6000): kategori %.1f aciliyet %.1f bina %.1f hepsi %.1f\n", s.d[0], s.d[1], s.d[2], s.hepsi); }
     if (c < 2) return 0;
