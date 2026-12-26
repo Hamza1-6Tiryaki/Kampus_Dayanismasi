@@ -2416,7 +2416,7 @@ Talep sırasının ve güvenlik sınırlarının ağa bırakılmaması bilinçli
 | Model | Kişilerin öğrenilen puan değişimi, ağırlıklar, yeniden eğitim, önceki sürüm, yapay zekayı kapatma | Yeni |
 | KDA-32 | Boru hattı ve CPI | Var |
 
-Program 500 sentetik destekçi ve birkaç açık taleple açılacaktır. Destekçilerin yetkinliği, haftalık programı, sınav günleri ve geçmişi birbirinden farklı olacak, bir bölümü hiç görev almamış yeni gönüllülerden oluşacaktır.
+Program 500 sentetik destekçi ve birkaç açık taleple açılacaktır. `ornek_veri` klasöründe öğrenci ve talep dosyaları varsa bunlar açılışta kendiliğinden eklenecek; böylece sistem binlerce kayıtla gösterilebilecektir. Destekçilerin yetkinliği, haftalık programı, sınav günleri ve geçmişi birbirinden farklı olacak, bir bölümü hiç görev almamış yeni gönüllülerden oluşacaktır.
 
 Aşağıdaki çizimler yerleşim taslağıdır, tamamlanmış ekran görüntüsü değildir.
 

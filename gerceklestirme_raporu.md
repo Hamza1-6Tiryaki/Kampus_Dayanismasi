@@ -41,7 +41,7 @@ Kaynak kod Git ile izlenmektedir. Arayüz, `.bin` sürüm 2 ve bağımsız testl
 | `test_kda_s` | KDA-S ve yeni Assembly yordamları | 1.070 | 0 |
 | `test_motor` | Talepten geri bildirime bütün akış ve geçmişten öğrenme | 1.897 | 0 |
 | `test_anlam` | Anlam Ağı, kelime kuralları, teklif, ret, geri alma, dosyadan dönen teklif ve kapatma testi | 32 | 0 |
-| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, günlük, 40.000 rastgele tıklama | 66 | 0 |
+| `test_gui` | Düğmeler, cümleden talep, dosyadan yükleme, kayıt, giriş ve hesap, açılış verisi, günlük, 40.000 rastgele tıklama | 70 | 0 |
 
 Derleme `/W4` düzeyinde uyarısızdır. `test_kda_s`, KDA-S'nin kaynak kodu görülmeden yalnızca analiz belgesindeki tasarımdan yazılmıştır ve ilk çalıştırmada geçmiştir.
 
@@ -244,7 +244,9 @@ Kod incelemesi, kodu yazandan farklı bir yapay zeka aracına yaptırılmıştı
 
 ## 7. ÇALIŞAN PROGRAMIN EKRANLARI
 
-Program 500 sentetik destekçi ve 6 açık taleple açılır. Bunların 14'ü elle yazılmış, 486'sı farklı yetkinlik, haftalık program, sınav günü ve geçmişle üretilmiştir; yaklaşık beşte biri hiç görev almamış yeni gönüllüdür. Görüntüler bu veriyle çalışan programdan alınmıştır.
+Program açılırken `ornek_veri` klasöründeki sentetik dosyaları yükler: 20.000 öğrenci ve 4.000 talep. Bunlar, geçmişi olan 500 destekçinin ve 6 talebin üzerine eklenir; toplam 20.500 öğrenci ve 4.006 açık talep olur. Yükleme Release sürümünde yaklaşık 0,3 saniye sürer. Klasör bulunamazsa program yalnızca 500 destekçiyle açılır. Aşağıdaki görüntüler okunaklı olması için bu küçük veriyle alınmıştır.
+
+500 destekçinin 14'ü elle yazılmış, 486'sı farklı yetkinlik, haftalık program, sınav günü ve geçmişle üretilmiştir; yaklaşık beşte biri hiç görev almamış yeni gönüllüdür. Görüntüler bu veriyle çalışan programdan alınmıştır.
 
 @@RESIM 00b_yardim_anlasildi_aydinlik|Yardım İste ekranı: cümleden talep (sunum modu)
 

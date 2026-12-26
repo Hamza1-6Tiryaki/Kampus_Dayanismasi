@@ -136,6 +136,37 @@ YuklemeSonucu DosyadanYukle(GuiDurum& d, const std::vector<std::wstring>& yollar
     return r;
 }
 
+bool AcilisVerisiYukle(GuiDurum& d, const std::vector<std::wstring>& yerler) {
+    namespace fs = std::filesystem;
+    for (const std::wstring& yer : yerler) {
+        fs::path k(yer);
+        for (int i = 0; i < 4 && !k.empty(); ++i) {
+            std::error_code e1, e2;
+            const fs::path o = k / L"ornek_veri" / L"ogrenciler.csv", t = k / L"ornek_veri" / L"talepler.csv";
+            if (fs::is_regular_file(o, e1) && fs::is_regular_file(t, e2)) {
+                const YuklemeSonucu r = DosyadanYukle(d, {o.wstring(), t.wstring()}, false);
+                if (!r.basarili) { GunlukEkle(d, "Açılış verisi yüklenemedi. " + r.ozet); return false; }
+                d.sistem.Motor().geriAlTemizle();
+                GunlukEkle(d, "Açılış verisi hazır: " + std::to_string(d.sistem.Motor().destekciSayisi()) + " öğrenci, " + std::to_string(d.canliTalepler.size()) + " açık talep." +
+                              (r.ozet.find("atlandı") != std::string::npos ? " " + r.ozet : ""));
+                return true;
+            }
+            const fs::path ust = k.parent_path();
+            if (ust == k) break;
+            k = ust;
+        }
+    }
+    return false;
+}
+bool AcilisVerisiYukle(GuiDurum& d) {
+    std::vector<std::wstring> l;
+    wchar_t y[1024] = {};
+    if (const DWORD n = GetModuleFileNameW(nullptr, y, 1024u); n > 0u && n < 1024u) l.push_back(std::filesystem::path(y).parent_path().wstring());
+    std::error_code e;
+    if (const auto c = std::filesystem::current_path(e); !e) l.push_back(c.wstring());
+    return AcilisVerisiYukle(d, l);
+}
+
 namespace {
 std::vector<std::wstring> DosyaSec(HWND pencere) {
     std::vector<std::wstring> yollar;

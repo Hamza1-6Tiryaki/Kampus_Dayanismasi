@@ -307,6 +307,7 @@ bool YanMenuTikla(HWND hwnd, int hitId, GuiDurum& d) {
     }
     if (hitId == HIT_DEMO_YUKLE) {
         DemoBaslat(d);
+        AcilisVerisiYukle(d);
         return true;
     }
     if (hitId == HIT_BIN_KAYDET) {
@@ -973,6 +974,7 @@ int PencereCalistir(HINSTANCE hInstance, int nCmdShow) {
         return 3;
     }
 
+    AcilisVerisiYukle(baglam.durum);
     DwmBaslikTemasiUygula(hwnd, baglam.durum.koyuTema);
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);

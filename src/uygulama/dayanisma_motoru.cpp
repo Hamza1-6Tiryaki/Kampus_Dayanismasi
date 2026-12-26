@@ -372,6 +372,7 @@ int DayanismaMotoru::eslesenSayisi() const {
 }
 int DayanismaMotoru::tamamlananSayisi() const { return static_cast<int>(ic_->gecmis.boyut()); }
 std::size_t DayanismaMotoru::geriAlDerinligi() const { return ic_->undo.boyut(); }
+void DayanismaMotoru::geriAlTemizle() { ic_->undo.temizle(); }
 
 bool DayanismaMotoru::oner(OneriSonucu& r, std::uint32_t talepNo) {
     Ic& s = *ic_;

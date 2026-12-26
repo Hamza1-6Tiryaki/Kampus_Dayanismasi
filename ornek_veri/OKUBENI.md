@@ -37,3 +37,5 @@ Aynı talep dosyası iki kez eklenirse talepler de iki kez açılır.
 - Hatalı satır atlanır; sonuç penceresi satır numarasını ve nedenini gösterir.
 - En fazla 4.095 talep tutulabilir (12 bitlik talep numarası).
 - Örnekler 10.000 öğrenci ve 4.000 talep içerir. Başka sayıda üretmek için (mevcut örneklerin üzerine yazar): `python -X utf8 uret.py 500 300`
+
+**Açılışta yükleme:** Grafik program açılırken bu klasördeki `ogrenciler.csv` ve `talepler.csv` dosyalarını kendiliğinden ekler. Klasör programın yanında veya en çok üç üst klasörde aranır. Programı başka bilgisayara taşırken `ornek_veri` klasörünü de yanına koy.

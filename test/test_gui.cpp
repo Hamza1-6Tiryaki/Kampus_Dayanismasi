@@ -123,6 +123,17 @@ static void Hesap() {
     EkranHesapTikla(d, CIK, false); d.yardimOgrStr = "4000001"; K(EkranHesapTikla(d, HIT_HESAP_BASE + 3, false) && d.aktifEkran == EKRAN_FORM && EkranOgrenciFormTikla(d, HIT_FORM_KAYDET, false) && d.oturumNo == 4000001u && d.aktifEkran == EKRAN_HESAP, "hesap ekranindan kayit ve giris");
     DemoBaslat(d, 0); K(d.oturumNo == 0u, "veri degisince oturum kapanir");
 }
+static void AcilisVerisi() {
+    static GuiDurum d; auto& m = d.sistem.Motor(); const auto once = Goruntu(d);
+    K(!AcilisVerisiYukle(d, {L"C:/olmayan_klasor/a/b"}) && Goruntu(d) == once, "veri klasoru yoksa demo aynen kalir");
+    const auto kok = std::filesystem::u8path(__FILE__).parent_path().parent_path(); const auto satir = [&](const char* f) { std::ifstream s(kok / "ornek_veri" / f, std::ios::binary); int n = -1; for (std::string x; std::getline(s, x);) n += !x.empty() && x != "\r"; return n; };
+    const int o = satir("ogrenciler.csv"), t = satir("talepler.csv"); const auto a = std::chrono::steady_clock::now();
+    const bool ok = AcilisVerisiYukle(d, {(kok / "build" / "release").wstring()}); const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count();
+    std::printf("  acilis verisi: %d ogrenci, %zu talep, %.0f ms; %s\n", m.destekciSayisi(), d.canliTalepler.size(), ms, d.sonBildirim.c_str());
+    K(ok && m.destekciSayisi() == 500 + o && static_cast<int>(d.canliTalepler.size()) == (std::min)(4095, 6 + t), "ornek_veri ust klasorde bulunur, demo ustune eksiksiz eklenir");
+    yz::DestekciKaydi k; std::uint32_t p = 0u; std::string oz; K(m.geriAlDerinligi() == 0u && !m.geriAl(oz) && m.destekciGetir(1001u, k, p) && k.oneri > 0u && m.destekciGetir(2026001u, k, p), "yuklenen kayitlar geri alinmaz, iki grup da kayitli");
+    EkranOgrenciAkisTikla(d, HIT_OGR_AKIS_BASE + 10, false); K(d.seciliTalep.teklifNo != 0u, "buyuk veride eslestirme calisir");
+}
 static void AcilisDestekcileri() {
     static GuiDurum d; auto& m = d.sistem.Motor(); int yeni = 0, saatsiz = 0, tutarsiz = 0, sinirda = 0; int kat[6] = {}, bina[9] = {};
     K(m.destekciSayisi() == 500 && d.canliTalepler.size() == 6u, "program 500 destekciyle acilir");
@@ -140,6 +151,7 @@ static void AcilisDestekcileri() {
 int main() {
     YardimIste();
     Hesap();
+    AcilisVerisi();
     AcilisDestekcileri();
     DosyadanYukleme();
     static GuiDurum d; DemoBaslat(d, 0);

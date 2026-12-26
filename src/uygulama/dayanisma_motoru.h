@@ -113,6 +113,7 @@ public:
     int eslesenSayisi() const;                                     // ESLESTI durumundaki talepler
     int tamamlananSayisi() const;
     std::size_t geriAlDerinligi() const;
+    void geriAlTemizle();                            // acilista yuklenen kayitlar kullanici islemi sayilmaz
 
     ModelBilgisi modelBilgisi() const;
     // Degisimi en buyuk olandan baslayarak yazar; donen deger gecmisi olan toplam kisi sayisidir.
