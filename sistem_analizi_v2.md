@@ -686,7 +686,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-14 | Profiller, talepler, geri bildirimler ve model ağırlıkları `.bin` dosyasında saklanacaktır. | Z | H-1, H-4 |
 | FG-15 | KDA-S'nin çalışması çevrim çevrim izlenebilecektir. | Z | H-5 |
 | FG-16 | Aynı küçük matris işi KDA-S'de ve KDA-32'de (kaydır-topla yordamıyla) çevrim sayısıyla karşılaştırılacaktır. | Ö | H-5 |
-| FG-17 | Bekleme sırası, kuyruk konusunu göstermek için konsol istatistiklerinde bulunacaktır. Öğrenci arayüzünde yer almayacaktır; işi yapay zeka dağıtacaktır. Dairesel liste yazılıp T-08 ile sınanacak, ana akışta kullanılmayacaktır. | Ö | H-6 |
+| FG-17 | Dairesel kuyruk bekleme sırasını tutacak, konsol istatistiklerinde yalnız uzunluğu gösterilecektir; başa sarma T-07 ile sınanacaktır. Öğrenci arayüzünde yer almayacaktır; işi yapay zeka dağıtacaktır. Dairesel liste yazılıp T-08 ile sınanacak, ana akışta kullanılmayacaktır. | Ö | H-6 |
 | FG-18 | Eğitim hatasının değişimi grafik arayüzde gösterilecektir. | E | H-4 |
 | FG-19 | Öğrenci ve talepler, kullanıcının seçtiği CSV dosyalarından toplu yüklenebilecek; `ornek_veri` klasöründeki dosyalar açılışta kendiliğinden eklenecektir. | Ö | H-1 |
 | FG-20 | Öğrenci ihtiyacını tek cümleyle yazabilecek; kategori, aciliyet ve bina, kelime kurallarıyla desteklenen Anlam Ağı ile çıkarılacaktır. Sistemin emin olmadığı alan işaretlenecek, kullanıcı düzeltebilecektir. | Z | H-3 |
@@ -1630,7 +1630,7 @@ dongu:
 |---|---|---|
 | Dizi | L1, ağırlıklar, PE dizisi, sigmoid tablosu, geri bildirim defteri | Erişim O(1) |
 | Yığın | Geri alma | O(1) |
-| Dairesel kuyruk | Kaynak bekleme sırası (konsol) | O(1) |
+| Dairesel kuyruk | Bekleme sırası; konsolda uzunluğu gösterilir | O(1) |
 | Tek yönlü liste | Açık talepler | Arama O(n) |
 | Çift yönlü liste | Tamamlanan paylaşımlar | Düğümden iki yöne geçiş O(1) |
 | Dairesel liste | Yalnız testlerde; ana akışta kullanılmayacak | Sona ekleme O(1) |
@@ -2107,7 +2107,7 @@ Sabit destekçi seçme yöntemleri yalnızca kıyas için kullanılacaktır.
 | Yapı | Ders | Projedeki yeri |
 |---|---|---|
 | Dizi | MYM203 | Ağırlık matrisleri, PE dizisi |
-| Kuyruk | MYM203 | Kaynak bekleme sırası (konsol) |
+| Kuyruk | MYM203 | BFS rota araması; bekleme sırası (konsol) |
 | Max-Heap | MYM203 | Assembly öncelik puanına göre talep sırası |
 | Hash tablosu | MYM203 | Destekçi özniteliklerine erişim |
 | Graf | MYM203 | Dijkstra mesafesinin modele girmesi |
@@ -2570,7 +2570,7 @@ Aşağıdaki akış, ekranların ve modüllerin birlikte nasıl çalışacağın
 | 1 | Temel kavramlar | Talep, profil ve kaynak veri tipleri |
 | 2 | Diziler, özyineleme | Ağırlıklar, L1, ağaç dolaşmaları |
 | 3 | Yığın | Geri alma |
-| 4 | Kuyruk | Kaynak bekleme sırası (konsol) |
+| 4 | Kuyruk | BFS rota araması; bekleme sırası (konsol) |
 | 5 | Bağlı liste | Açık talepler |
 | 6 | Liste çeşitleri | Tamamlanan talepler; dairesel liste (yalnız testlerde) |
 | 7 | Ağaçlar | Fakülte, bölüm, ders, materyal |
