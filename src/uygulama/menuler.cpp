@@ -403,7 +403,7 @@ void MenuYazdir() {
               << "7. ASM / Karnaugh / 3-Talep Saat Darbesi\n"
               << "8. Kalicilik (.bin) Kaydet / Yukle\n"
               << "9. KDA-32 Islemci, Derleyici ve Veri Akimi\n"
-              << "10. Hazir Demo Verisi Yukle & 5 Adimli Canli Sunum\n"
+              << "10. Hazir Demo Verisi Yukle\n"
               << "11. 16 Maddelik Oz-Dogrulama (T-01..T-16) & Benchmark\n"
               << "12. Yapay Zeka: Oneri, Geri Bildirim, Model, KDA-S\n"
               << "0. Cikis\n"

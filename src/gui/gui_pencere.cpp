@@ -37,7 +37,6 @@ constexpr int HIT_BIN_YUKLE   = HIT_SIDEBAR_BASE + 23;
 constexpr int HIT_GERI_AL     = HIT_SIDEBAR_BASE + 24;
 
 // Ekran 7 (Test & Demo) Hit ID'leri
-constexpr int HIT_SUNUM_CALISTIR = HIT_EKRAN1_BASE + 1;
 constexpr int HIT_TEST_CALISTIR  = HIT_EKRAN6_BASE + 1;
 
 struct PencereBaglami {
@@ -589,24 +588,11 @@ LRESULT CALLBACK PencereYordami(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 } // namespace
 
-void EkranGenelBakisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
-                        D2D1_RECT_F alan, HitListesi& hitler) {
-    EkranTestBenchmarkCiz(c, tema, d, alan, hitler);
-}
-
-bool EkranGenelBakisTikla(GuiDurum& d, int hitId, bool sagTik) {
-    return EkranTestBenchmarkTikla(d, hitId, sagTik);
-}
-
 void EkranTestBenchmarkCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
                            D2D1_RECT_F alan, HitListesi& hitler) {
-    c.Yazi(L"T-01..T-22 + YZ-1 Kabul Matrisi, Karşılaştırma ve Demo",
-           D2D1::RectF(alan.left, alan.top, alan.right - 450.0f, alan.top + 32.0f),
+    c.Yazi(L"T-01..T-22 + YZ-1 Kabul Matrisi ve Karşılaştırma",
+           D2D1::RectF(alan.left, alan.top, alan.right - 240.0f, alan.top + 32.0f),
            c.baslik20, tema.yaziAna);
-
-    const D2D1_RECT_F sunumBtn = D2D1::RectF(alan.right - 442.0f, alan.top + 2.0f, alan.right - 234.0f, alan.top + 36.0f);
-    c.TintButon(sunumBtn, L"5 Adımlı Sunumu Çalıştır", tema.mavi, false,
-                hitler.HoverMi(HIT_SUNUM_CALISTIR), hitler, HIT_SUNUM_CALISTIR);
 
     const D2D1_RECT_F btn = D2D1::RectF(alan.right - 224.0f, alan.top + 2.0f, alan.right, alan.top + 36.0f);
     c.TintButon(btn, L"Testleri & Karşılaştırmayı Çalıştır", tema.yesil, true,
@@ -738,14 +724,6 @@ void EkranTestBenchmarkCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum&
 bool EkranTestBenchmarkTikla(GuiDurum& d, int hitId, bool /*sagTik*/) {
     if (hitId == HIT_TEST_CALISTIR) {
         TestVeBenchmarkCalistir(d);
-        return true;
-    }
-    if (hitId == HIT_SUNUM_CALISTIR) {
-        std::ostringstream oss;
-        kampus::uygulama::BesAdimliCanliSunum(d.sistem, oss);
-        CanliOzetYenile(d);
-        Kda32YenidenHesapla(d);
-        GunlukEkle(d, "5 adımlı canlı sunum tamamlandı: 0x3C2D0605, 118/+30, BST 100->AVL 7, CPI 16->10.");
         return true;
     }
     return false;

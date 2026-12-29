@@ -100,107 +100,13 @@ void HazirDemoVerisiYukle(KontrolBirimi& kontrol, std::ostream& os) {
     os << "[OK] 12 ogrenci profili, Sekil 3.4 (9 bina B0..B8) ve 6 talep yuklendi.\n";
 }
 
-void BesAdimliCanliSunum(KontrolBirimi& kontrol, std::ostream& os) {
-    os << "\n======================================================\n"
-       << "  5 ADIMLI CANLI SUNUM SENARYOSU (MYM203 + MYM205)\n"
-       << "======================================================\n";
-
-    // ADIM 1: 32-bit Paketleme (0x3C2D0605) + Hash & L1 Cache
-    os << "\n[ADIM 1] 32-bit Paketleme (x86 __asm) + Hash/L1 On Bellek\n";
-    const std::uint32_t pAsm = asm_cekirdek::Paketle_ASM(3, 12, 45, 6, 5);
-    const std::uint32_t pCpp = asm_cekirdek::Paketle_CPP(3, 12, 45, 6, 5);
-    const PaketVerisi coz = asm_cekirdek::Coz_ASM(pAsm);
-    kontrol.ProfilEkleVeyaGuncelle(1001u, pAsm);
-    std::uint32_t okunan = 0u;
-    bool hit = false;
-    kontrol.ProfilBul(1001u, okunan, hit);
-    os << "  Paketle_ASM(3,12,45,6,5) = 0x" << std::hex << std::uppercase << pAsm << std::dec
-       << " | C++ esit=" << (pAsm == pCpp ? "EVET" : "HAYIR")
-       << " | Coz=(" << static_cast<int>(coz.kategori) << "," << static_cast<int>(coz.aciliyet)
-       << "," << static_cast<int>(coz.bina) << "," << static_cast<int>(coz.donem)
-       << "," << static_cast<int>(coz.bayrak) << ")\n";
-    os << "  Hash + L1 Arama (ogr=1001): 0x" << std::hex << std::uppercase << okunan << std::dec
-       << " (" << (hit ? "L1 HIT" : "L1 MISS") << ")\n";
-
-    // ADIM 2: Boole 16 durum + Oncelik 118/+30 + Max-Heap + Engelsiz Dijkstra
-    os << "\n[ADIM 2] Boole 16 Durum + Oncelik Puani + Max-Heap + Engelsiz Dijkstra\n";
-    const bool boole16 = asm_cekirdek::Boole16DurumDogrula();
-    const std::int32_t puan118 = asm_cekirdek::OncelikPuani_ASM(12, 3, false, 45, 40);
-    const std::int32_t puanRef = asm_cekirdek::OncelikPuani_ASM(12, 3, true, 45, 40);
-    veri::MaxHeap mh;
-    mh.ekle(puan118, 101u);
-    mh.ekle(puanRef, 102u);
-    veri::HeapOgesi tepe{};
-    mh.cikarMax(tepe);
-
-    const veri::KampusGrafi g34 = Sekil34GrafiOlustur();
-    veri::YolSonucu normalYol{}, engelsizYol{};
-    g34.dijkstra(0, 3, normalYol, false);
-    g34.dijkstra(0, 3, engelsizYol, true);
-    os << "  Boole 16/16 ASM==CPP==Ham: " << (boole16 ? "GECTI" : "HATA") << '\n';
-    os << "  Oncelik(12,3,ref=0,45,40)=" << puan118 << ", ref=1 -> " << puanRef
-       << " (+30) | Max-Heap Tepe: Talep#" << tepe.id << " (" << tepe.oncelik << ")\n";
-    os << "  Sekil 3.4 B0->B3 Normal (Dijkstra): " << normalYol.toplamMesafe << "m | Engelsiz (Dijkstra): "
-       << engelsizYol.toplamMesafe << "m (B0->B4->B3)\n";
-
-    // ADIM 3: BST vs AVL + L1 Cakisma + Stack Undo
-    os << "\n[ADIM 3] 1..100 BST vs AVL + L1 Mod-16 Cakisma + Stack Undo\n";
-    veri::BSTAgaci bst;
-    veri::AVLAgaci avl;
-    for (int i = 1; i <= 100; ++i) {
-        bst.ekle(i, static_cast<std::uint32_t>(i));
-        avl.ekle(i, static_cast<std::uint32_t>(i));
-    }
-    asm_cekirdek::L1OnBellek l1Demo;
-    l1Demo.Yaz(1001u, 0x1111u);
-    std::uint32_t v = 0u;
-    const bool h1 = l1Demo.Oku(1001u, v);
-    l1Demo.Yaz(1017u, 0x2222u); // 1001 % 16 == 1017 % 16 == 9
-    const bool h2 = l1Demo.Oku(1001u, v);
-    veri::Yigin<int> undoDemo;
-    undoDemo.it(1);
-    undoDemo.it(2);
-    undoDemo.it(3);
-    int cikan = 0;
-    undoDemo.cikar(cikan);
-    os << "  BST yukseklik=" << bst.yukseklik() << " vs AVL yukseklik=" << avl.yukseklik()
-       << " (dengeli=" << (avl.dengeliMi() ? "EVET" : "HAYIR") << ")\n";
-    os << "  L1 Cakisma (1001 vs 1017, indeks 9): ilk=" << (h1 ? "HIT" : "MISS")
-       << ", cakisma sonrasi=" << (h2 ? "HIT" : "MISS") << " | Stack Undo kalan=" << undoDemo.boyut() << '\n';
-
-    // ADIM 4: .bin Kalicilik
-    os << "\n[ADIM 4] Ikili Kalicilik (.bin) Kaydet / Yukle Dogrulamasi\n";
-    const std::string demoYol = "veri/sunum_demo.bin";
-    const auto kSonuc = kontrol.Kaydet(demoYol);
-    const auto ySonuc = kontrol.Yukle(demoYol);
-    os << "  Kaydet: " << (kSonuc.basarili() ? "OK" : kSonuc.mesaj)
-       << " | Yukle: " << (ySonuc.basarili() ? "OK" : ySonuc.mesaj) << '\n';
-
-    // ADIM 5: KDA-32 ornek.kkd + 6 Komutluk Zincir 4 Senaryolu CPI
-    os << "\n[ADIM 5] KDA-32 ornek.kkd + 6 Komutluk Zincir 4 Senaryolu CPI\n";
-    const auto der = kda32::KkdDerle(kda32::OrnekKkdMetni(), false);
-    kda32::TekCevrimIslemci ref;
-    ref.Calistir(der.program);
-    const int* rs1 = der.degiskenTablosu.bul("s1");
-    const int* ru1 = der.degiskenTablosu.bul("u1");
-    const int* rk1 = der.degiskenTablosu.bul("k1");
-    os << "  ornek.kkd -> s1=" << (rs1 ? ref.R[*rs1] : 0u)
-       << ", u1=" << (ru1 ? ref.R[*ru1] : 0u)
-       << ", k1=" << (rk1 ? ref.R[*rk1] : 0u) << '\n';
-
-    const auto zincir = AltiKomutRawZincir();
-    const auto optZincir = kda32::OptimizeEt(zincir, false);
-    os << kda32::BoruHattiSimulatoru::DortSenaryoCpiTablosu(zincir, optZincir);
-}
-
 void MenuDemoVeSunum(KontrolBirimi& kontrol, log::SistemGunlugu& gunluk) {
     bool devam = true;
     while (devam) {
         std::cout << "\n=============================================\n"
-                  << "  MENU 10: HAZIR DEMO VE 5 ADIMLI SUNUM\n"
+                  << "  MENU 10: HAZIR DEMO VERISI\n"
                   << "=============================================\n"
                   << "1. Hazir Demo Verisi Yukle (12 Profil, 9 Bina, 6 Talep)\n"
-                  << "2. 5 Adimli Canli Sunum Senaryosunu Calistir\n"
                   << "0. Ana Menuye Don\n"
                   << "---------------------------------------------\n"
                   << "Seciminiz: ";
@@ -219,9 +125,6 @@ void MenuDemoVeSunum(KontrolBirimi& kontrol, log::SistemGunlugu& gunluk) {
         if (sec == 1) {
             HazirDemoVerisiYukle(kontrol, std::cout);
             gunluk.bilgi("Menu 10: Hazir demo verisi yuklendi.");
-        } else if (sec == 2) {
-            BesAdimliCanliSunum(kontrol, std::cout);
-            gunluk.bilgi("Menu 10: 5 adimli canli sunum calistirildi.");
         } else if (sec == 0) {
             devam = false;
         }

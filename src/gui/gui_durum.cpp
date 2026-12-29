@@ -739,7 +739,7 @@ void TestVeBenchmarkCalistir(GuiDurum& d) {
         ekle("T-20", "OrtakSaat ASM == C++", ok);
     }
     // T-21 dosya testi ayri test programinda (test_motor) calistirilir
-    ekle("T-21", "KDA1->KDA2 (test_motor)", false, true);
+    ekle("T-21", "Sürüm 1 dosyası (test_motor)", false, true);
     {
         // T-22: Esit puanda once acilan talep one gecer
         kampus::uygulama::DayanismaMotoru m;

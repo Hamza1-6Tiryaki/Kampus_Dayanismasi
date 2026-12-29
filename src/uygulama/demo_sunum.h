@@ -11,9 +11,6 @@ namespace kampus::uygulama {
 // 12 ogrenci profili, Sekil 3.4 (9 binali kampus grafi) ve 6 talep yukler.
 void HazirDemoVerisiYukle(KontrolBirimi& kontrol, std::ostream& os);
 
-// 5 adimli canli sunum senaryosunu tek tikla calistirir.
-void BesAdimliCanliSunum(KontrolBirimi& kontrol, std::ostream& os);
-
 // Menu 10 etkilesimli alt menusu
 void MenuDemoVeSunum(KontrolBirimi& kontrol, log::SistemGunlugu& gunluk);
 

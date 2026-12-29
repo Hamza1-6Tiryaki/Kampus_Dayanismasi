@@ -14,11 +14,7 @@ int PencereCalistir(HINSTANCE hInstance, int nCmdShow);
 // ciktiKlasoru bos degilse tum PNG dosyalarini o klasore kaydeder (--ekran-goruntusu / --screenshot).
 int OffscreenRenderTest(const std::wstring& ciktiKlasoru);
 
-// Ekran 1 (Genel Bakis & 5 Adimli Stepper) ve Ekran 6 (T-01..T-16 & Benchmark)
-void EkranGenelBakisCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
-                        D2D1_RECT_F alan, HitListesi& hitler);
-bool EkranGenelBakisTikla(GuiDurum& d, int hitId, bool sagTik);
-
+// Test & Demo ekrani: kabul matrisi (T-01..T-22, YZ-1) ve sure karsilastirmasi
 void EkranTestBenchmarkCiz(D2dCizici& c, const TemaPaleti& tema, const GuiDurum& d,
                            D2D1_RECT_F alan, HitListesi& hitler);
 bool EkranTestBenchmarkTikla(GuiDurum& d, int hitId, bool sagTik);

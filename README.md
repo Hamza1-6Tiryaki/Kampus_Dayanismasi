@@ -23,7 +23,7 @@ Visual Studio'da `KampusDayanisma.sln` dosyasını açıp platformu **Win32** se
 | Program | İçerik |
 |---|---|
 | `build\KampusDayanismaGUI.exe` | Öğrenci ekranları; F9 ile sunum modu (KDA-S, model, KDA-32) |
-| `build\KampusDayanisma.exe` | Konsol; 12. menü yapay zeka, 10. menü sunum |
+| `build\KampusDayanisma.exe` | Konsol; 12. menü yapay zeka, 10. menü hazır demo verisi |
 | `build\release\olcum_yz.exe` | Eğitim ve YZ-2, YZ-6, YZ-10 ölçümleri |
 | `build\release\olcum_uyum_saglama.exe` | Yeniden eğitim deneyi |
 | `build\release\olcum_basarim.exe` | Assembly/C++ süresi, NG-04, KDA-32/KDA-S kıyası |
@@ -48,7 +48,6 @@ Visual Studio'da `KampusDayanisma.sln` dosyasını açıp platformu **Win32** se
 | `src/gui` | Direct2D arayüz |
 | `test` | Testler ve ölçüm programları |
 | `ornek_veri` | Toplu yükleme için örnek CSV dosyaları ve üretici |
-| `eski_surum` | Kasım 2026'daki ilk sürüm ve sprint raporları; derlemeye katılmaz |
 
 Tasarım: `sistem_analizi_v2.md`. Test ve ölçüm sonuçları: `gerceklestirme_raporu.md`. İkisinin PDF'ini `python -X utf8 rapor_olustur.py` üretir.
 

@@ -23,7 +23,6 @@ namespace gui {
 // Ekranlar arasi cakismayan tiklama ID araliklari
 constexpr int HIT_SIDEBAR_BASE      = 100;
 constexpr int HIT_SUNUM_MODU        = 190;
-constexpr int HIT_EKRAN1_BASE       = 1000;
 constexpr int HIT_EKRAN2_BASE       = 2000;
 constexpr int HIT_EKRAN3_BASE       = 3000;
 constexpr int HIT_EKRAN4_BASE       = 4000;
