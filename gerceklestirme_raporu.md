@@ -17,7 +17,7 @@ Uygulama tamamlanmıştır. Aşağıdaki sonuçlar çalışan C++ sürümünden 
 | FG-11, FG-12 | Tamam; yeniden eğitimin ek kazancı yok | YZ-7 ve bölüm 4 |
 | FG-14 | Tamam | T-21, YZ-4, YZ-9 |
 | FG-15, FG-16 | Tamam | YZ-1, KDA-S ekranı, bölüm 5 |
-| FG-17 | Tamam | Konsol menüsü; öğrenci arayüzünden kaldırıldı |
+| FG-17 | Tamam | Kuyruk konsol istatistiklerinde, dairesel liste yalnız testlerde (T-08) |
 | FG-19 | Tamam | Dosya seçme penceresi, `test_gui` |
 | FG-20 | Tamam; gerçek öğrenci mesajıyla denenmedi | YZ-11, bölüm 3 |
 | FG-21, FG-22 | Tamam | YZ-12: `test_anlam`, `test_gui` |

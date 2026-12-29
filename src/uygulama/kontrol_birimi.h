@@ -96,7 +96,6 @@ private:
     // MYM203 bellek ici veri yapilari (sifir STL kapsayicisi)
     veri::HashTablosu<std::uint32_t, std::uint32_t> profiller_;
     DayanismaMotoru motor_;
-    veri::DaireselListe nobetSirasi_;
     veri::DaireselQueue<std::uint32_t> beklemeSirasi_;
     veri::HiyerarsikAgac kampusAgaci_;
     veri::BSTAgaci kaynakBst_;

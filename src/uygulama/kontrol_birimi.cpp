@@ -40,7 +40,6 @@ KontrolBirimi::KontrolBirimi(log::SistemGunlugu& gunluk)
       sayaclar_{},
       profiller_(HASH_TABLO_BOYUTU),
       motor_(),
-      nobetSirasi_(),
       beklemeSirasi_(32u),
       kampusAgaci_(),
       kaynakBst_(),
@@ -59,7 +58,6 @@ void KontrolBirimi::BellegiSifirla() {
     asm_cekirdek::SayaclariSifirla(sayaclar_);
     profiller_.temizle();
     motor_.sifirla();
-    nobetSirasi_.temizle();
     beklemeSirasi_.temizle();
     kaynakBst_.temizle();
     kaynakAvl_.temizle();
@@ -117,10 +115,6 @@ void KontrolBirimi::OrnekVeriYukle() {
     ProfilEkleVeyaGuncelle(ogr1, p1);
     ProfilEkleVeyaGuncelle(ogr2, p2);
     ProfilEkleVeyaGuncelle(ogr3, p3);
-
-    nobetSirasi_.sonaEkle(veri::ListeOgesi{ogr1, 45u});
-    nobetSirasi_.sonaEkle(veri::ListeOgesi{ogr2, 40u});
-    nobetSirasi_.sonaEkle(veri::ListeOgesi{ogr3, 50u});
 
     // BST/AVL karsilastirmasi icin ornek kaynaklar
     kaynakBst_.temizle();
@@ -483,7 +477,6 @@ void KontrolBirimi::IstatistikYazdir(std::ostream& os) const {
         os << "   #" << b.no << " ogrenci=" << b.ogrNo << " puan=" << b.oncelik << ' ' << DurumMetni(b.durum) << '\n';
     }
     os << "Tamamlananlar (DLL)  : " << motor_.gecmis(l.data(), static_cast<int>(l.size())) << '\n';
-    os << "Nobet Sirasi (CLL)   : " << nobetSirasi_.boyut() << '\n';
     os << "Bekleme Sirasi (FIFO): " << beklemeSirasi_.boyut() << '\n';
     os << "Geri Al (Stack)      : " << motor_.geriAlDerinligi() << '\n';
     os << "Hiyerarsik Agac      : " << kampusAgaci_.dugumSayisi()
@@ -513,7 +506,6 @@ void KontrolBirimi::VeriyiTemizle() {
     asm_cekirdek::SayaclariSifirla(sayaclar_);
     profiller_.temizle();
     motor_.sifirla();
-    nobetSirasi_.temizle();
     beklemeSirasi_.temizle();
 }
 
@@ -543,13 +535,11 @@ bool KontrolBirimi::AnlikUygula(const kalicilik::Anlik2& anlik, std::string& uya
     l1_.Temizle();
     asm_cekirdek::SayaclariSifirla(sayaclar_);
     profiller_.temizle();
-    nobetSirasi_.temizle();
     BeklemeSirasiKur();
     sayaclar_.toplamTalep = static_cast<std::uint32_t>(anlik.talepler.size());
     for (const kalicilik::ProfilKaydi& p : anlik.profiller) {
         profiller_.ekle(p.ogrNo, p.paket32);
         l1_.Yaz(p.ogrNo, p.paket32);
-        nobetSirasi_.sonaEkle(veri::ListeOgesi{p.ogrNo, asm_cekirdek::Coz_ASM(p.paket32).bina});
     }
     return true;
 }

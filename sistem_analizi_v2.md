@@ -686,7 +686,7 @@ Hedefler iki gruba ayrılır. H-1 – H-4 kullanıcının göreceği sonuçları
 | FG-14 | Profiller, talepler, geri bildirimler ve model ağırlıkları `.bin` dosyasında saklanacaktır. | Z | H-1, H-4 |
 | FG-15 | KDA-S'nin çalışması çevrim çevrim izlenebilecektir. | Z | H-5 |
 | FG-16 | Aynı küçük matris işi KDA-S'de ve KDA-32'de (kaydır-topla yordamıyla) çevrim sayısıyla karşılaştırılacaktır. | Ö | H-5 |
-| FG-17 | Bekleme sırası ve nöbet sırası, kuyruk ve dairesel liste konularını göstermek için konsol menüsünde bulunacaktır. Öğrenci arayüzünde yer almayacaktır; işi yapay zeka dağıtacaktır. | Ö | H-6 |
+| FG-17 | Bekleme sırası, kuyruk konusunu göstermek için konsol istatistiklerinde bulunacaktır. Öğrenci arayüzünde yer almayacaktır; işi yapay zeka dağıtacaktır. Dairesel liste yazılıp T-08 ile sınanacak, ana akışta kullanılmayacaktır. | Ö | H-6 |
 | FG-18 | Eğitim hatasının değişimi grafik arayüzde gösterilecektir. | E | H-4 |
 | FG-19 | Öğrenci ve talepler, kullanıcının seçtiği CSV dosyalarından toplu yüklenebilecek; `ornek_veri` klasöründeki dosyalar açılışta kendiliğinden eklenecektir. | Ö | H-1 |
 | FG-20 | Öğrenci ihtiyacını tek cümleyle yazabilecek; kategori, aciliyet ve bina, kelime kurallarıyla desteklenen Anlam Ağı ile çıkarılacaktır. Sistemin emin olmadığı alan işaretlenecek, kullanıcı düzeltebilecektir. | Z | H-3 |
@@ -1633,7 +1633,7 @@ dongu:
 | Dairesel kuyruk | Kaynak bekleme sırası (konsol) | O(1) |
 | Tek yönlü liste | Açık talepler | Arama O(n) |
 | Çift yönlü liste | Tamamlanan paylaşımlar | Düğümden iki yöne geçiş O(1) |
-| Dairesel liste | Gönüllü nöbeti (konsol) | Sonrakine geçiş O(1) |
+| Dairesel liste | Yalnız testlerde; ana akışta kullanılmayacak | Sona ekleme O(1) |
 | Hiyerarşik ağaç | Fakülte, bölüm, ders, materyal | Dolaşma O(n) |
 | BST | AVL ile karşılaştırma | En kötü O(n) |
 | AVL | Kaynak kataloğu | O(log n) |
@@ -2491,7 +2491,7 @@ Liste boşsa nedeni yazılacaktır: konu seçilmemiş olması, boş saat girilme
 
 Program 500 sentetik destekçi ve birkaç açık taleple açılacaktır. `ornek_veri` klasöründe öğrenci ve talep dosyaları varsa bunlar açılışta kendiliğinden eklenecek; böylece sistem binlerce kayıtla gösterilebilecektir. Destekçilerin yetkinliği, haftalık programı, sınav günleri ve geçmişi birbirinden farklı olacak, bir bölümü hiç görev almamış yeni gönüllülerden oluşacaktır.
 
-Nöbet, bekleme sırası, ayrı talep formu ve ayrı eşleştirme ekranı öğrenci arayüzünde bulunmayacaktır: işi yapay zeka dağıtacak, talep cümleyle açılacak, profil Hesabım'ın içinde olacaktır.
+Bekleme sırası, ayrı talep formu ve ayrı eşleştirme ekranı öğrenci arayüzünde bulunmayacaktır: işi yapay zeka dağıtacak, talep cümleyle açılacak, profil Hesabım'ın içinde olacaktır.
 
 Aşağıdaki çizimler yerleşim taslağıdır, tamamlanmış ekran görüntüsü değildir.
 
@@ -2572,7 +2572,7 @@ Aşağıdaki akış, ekranların ve modüllerin birlikte nasıl çalışacağın
 | 3 | Yığın | Geri alma |
 | 4 | Kuyruk | Kaynak bekleme sırası (konsol) |
 | 5 | Bağlı liste | Açık talepler |
-| 6 | Liste çeşitleri | Tamamlanan talepler; gönüllü nöbeti (konsol) |
+| 6 | Liste çeşitleri | Tamamlanan talepler; dairesel liste (yalnız testlerde) |
 | 7 | Ağaçlar | Fakülte, bölüm, ders, materyal |
 | 8 | Dolaşma, BST | Kaynak listeleme |
 | 9 | Algoritma ilişkileri | Big-O karşılaştırması |
